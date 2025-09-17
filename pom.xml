@@ -42,6 +42,12 @@
 			<email>japarejo@us.es</email>
 			<url>https://github.com/japarejo</url>
 		</developer>
+        <developer>
+            <name>Kim Sacher</name>
+            <email>kimsacher@yahoo.com</email>
+            <url>https://github.com/SacherKimberly</url>
+        </developer>
+
 	</developers>
 
 	<dependencies>
