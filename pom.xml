@@ -58,7 +58,11 @@
             <email>bausfabian@gmail.com</email>
             <url>https://github.com/fabian-baus</url>
         </developer>
-
+		<developer>
+			<name>Luc Hirte</name>
+			<email>luc.hirte@tum.de</email>
+			<url>https://github.com/lukischnuki04</url>
+		</developer>
 	</developers>
 
 	<dependencies>
