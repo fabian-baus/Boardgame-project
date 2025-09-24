@@ -37,7 +37,16 @@ function AppNavbar() {
                     </NavItem>
                 </>
             )
-        }        
+        }
+        if (role === "PLAYER") {
+            playerlinks = (
+                <>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
+                    </NavItem>
+                </>
+            )
+        }
     })
 
     if (!jwt) {
