@@ -1,9 +1,10 @@
 import { 
-    Table 
+    Table, Button
 } from "reactstrap";
 
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
+import { Link } from "react-router-dom";
 
 const imgnotfound = "https://cdn-icons-png.flaticon.com/512/5778/5778223.png"; 
 const jwt = tokenService.getLocalAccessToken();
@@ -48,7 +49,12 @@ export default function AchievementList() {
                             </tr> 
                         </thead> 
                         <tbody>{achievementList}</tbody> 
-                    </Table> 
+                    </Table>
+                    <Button outline color="success">
+                        <Link 
+                            to={'/achievements/new'}    className="btn sm"
+                            style={{ textDecoration: 'none'}}>Create achievement</Link>
+                    </Button>
                 </div> 
             </div> 
         </div> 

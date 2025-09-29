@@ -20,6 +20,7 @@ function AppNavbar() {
     }, [jwt])
 
     let adminLinks = <></>;
+    let playerLinks = <></>;
     let ownerLinks = <></>;
     let userLinks = <></>;
     let userLogout = <></>;
@@ -39,7 +40,7 @@ function AppNavbar() {
             )
         }
         if (role === "PLAYER") {
-            playerlinks = (
+            playerLinks = (
                 <>
                     <NavItem>
                         <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
@@ -104,6 +105,7 @@ function AppNavbar() {
                         {userLinks}
                         {adminLinks}
                         {ownerLinks}
+                        {playerLinks}
                     </Nav>
                     <Nav className="ms-auto mb-2 mb-lg-0" navbar>
                         {publicLinks}
