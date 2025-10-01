@@ -38,11 +38,6 @@
 	</properties>
 
 	<developers>
-		<developer>
-			<name>JAParejo</name>
-			<email>japarejo@us.es</email>
-			<url>https://github.com/japarejo</url>
-		</developer>
         <developer>
             <name>Kim Sacher</name>
             <email>kimsacher@yahoo.com</email>
@@ -62,6 +57,11 @@
 			<name>Luc Hirte</name>
 			<email>luc.hirte@tum.de</email>
 			<url>https://github.com/lukischnuki04</url>
+		</developer>
+		<developer>
+			<name>Tyler Kelsey</name>
+			<email>tyler.kelsey17@gmail.com</email>
+			<url>https://github.com/t-kelsey</url>
 		</developer>
 	</developers>
 
