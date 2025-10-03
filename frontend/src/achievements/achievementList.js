@@ -5,6 +5,9 @@ import {
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
 import { Link } from "react-router-dom";
+import deleteFromList from "../util/deleteFromList";
+import { useState } from "react";
+import getErrorModal from "./../util/getErrorModal";  
 
 const imgnotfound = "https://cdn-icons-png.flaticon.com/512/5778/5778223.png"; 
 const jwt = tokenService.getLocalAccessToken();
@@ -16,6 +19,9 @@ const jwt = tokenService.getLocalAccessToken();
 //     ]; 
 
 export default function AchievementList() { 
+    const [alerts, setAlerts] = useState([]); 
+    const [message, setMessage] = useState(null); 
+    const [visible, setVisible] = useState(false);  
     const [achievements, setAchievements] = useFetchState(
     [],
     `/api/v1/achievements`,
@@ -28,10 +34,28 @@ export default function AchievementList() {
                 <td className="text-center"> <img src={a.badgeImage? a.badgeImage : imgnotfound } alt={a.name} width="50px"/> </td> 
                 <td className="text-center"> {a.threshold} </td> 
                 <td className="text-center"> {a.metric} </td> 
-                <td className="text-center"> --- </td>
+                <td className="text-center">
+                    <Button outline color="warning">
+                        <Link 
+                            to={`/achievements/${a.id}`}    className="btn sm"
+                            style={{ textDecoration: 'none'}}>Edit</Link>
+                    </Button>
+                </td>
+                <td className="text-center">
+                    <Button outline color="danger" onClick={() => 
+                    deleteFromList(`/api/v1/achievements/${a.id}`, 
+                        a.id,  
+                        [achievements, setAchievements], 
+                        [alerts, setAlerts], 
+                        setMessage, 
+                        setVisible)}>
+                        Delete
+                    </Button>
+                </td>
             </tr> 
         ); 
     }); 
+    const modal = getErrorModal(setVisible, visible, message);
     return ( 
         <div> 
             <div className="admin-page-container"> 
