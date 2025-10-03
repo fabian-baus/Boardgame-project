@@ -103,7 +103,7 @@ export default function AchievementEdit() {
                         </Input> 
                     </div> 
                     <div className="custom-form-input"> 
-                        <Label for="theshold" className="custom-form-input-label"> Threshold value: </Label> 
+                        <Label for="threshold" className="custom-form-input-label"> Threshold value: </Label> 
                         <Input type="number" required name="threshold" id="threshold" value={achievement.threshold || ""} onChange={handleChange} className="custom-input" /> 
                     </div> 
                     <div className="custom-button-row"> 
