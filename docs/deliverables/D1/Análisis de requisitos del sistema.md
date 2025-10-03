@@ -332,37 +332,152 @@ Below are all the user stories to be implemented:
 
 
 ## Diagrama conceptual del sistema
-_En esta sección debe proporcionar un diagrama UML de clases que describa el modelo de datos a implementar en la aplicación. Este diagrama estará anotado con las restricciones simples (de formato/patrón, unicidad, obligatoriedad, o valores máximos y mínimos) de los datos a gestionar por la aplicación. _
 
-_Recuerde que este es un diagrama conceptual, y por tanto no se incluyen los tipos de los atributos, ni clases específicas de librerías o frameworks, solamente los conceptos del dominio/juego que pretendemos implementar_
-Ej:
 
 ```mermaid
 classDiagram
-    note "From Duck till Zebra"
-    Animal <|-- Duck
-    note for Duck "can fly\ncan swim\ncan dive\ncan help in debugging"
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : age
-    Animal : gender
-    class Duck{
-        beakColor        
+direction TB
+    class GameManager {
+        <<interface>>
     }
-    class Fish{
-       sizeInFeet
+
+    class Game {
     }
-    class Zebra{
-        is_wild
-        
+
+    class SceneManager {
+        <<interface>>
     }
+
+    class Menu {
+    }
+
+    class LoginMenu {
+    }
+
+    class SignupMenu {
+    }
+
+    class EditProfileMenu {
+    }
+
+    class StatisticsDisplay {
+    }
+
+    class AdminStatisticsEditMenu {
+    }
+
+    class MainMenu {
+    }
+
+    class Display {
+    }
+
+    class UI {
+        <<interface>>
+    }
+
+    class UIChat {
+    }
+
+    class UIGameInfo {
+    }
+
+    class UIPlayer {
+    }
+
+    class PauseMenu {
+    }
+
+    class GameCreationMenu {
+    }
+
+    class AdminGamesDisplay {
+    }
+
+    class AdminPlayerDisplay {
+    }
+
+    class GameObject {
+        <<interface>>
+    }
+
+    class Map {
+    }
+
+    class Hex {
+    }
+
+    class Sector {
+    }
+
+    class SystemHex {
+    }
+
+    class NonSystemHex {
+    }
+
+    class TriPrime {
+	    Unique
+    }
+
+    class Ship {
+    }
+
+    class Card {
+    }
+
+    class Expand {
+    }
+
+    class Explore {
+    }
+
+    class Exterminate {
+    }
+
+    class Player {
+    }
+
+    GameObject <|-- Ship
+    GameObject <|-- Card
+    GameObject <|-- Map
+    Map <|-- Sector : always 9
+    Map <|-- Hex : always 40
+    Hex <|-- SystemHex : always 25
+    Hex <|-- NonSystemHex : always 15
+    SystemHex <|-- TriPrime
+    Card <|-- Exterminate
+    Card <|-- Expand
+    Card <|-- Explore
+
+    UI <.. UIGameInfo
+    UI <.. UIPlayer
+    UI <.. UIChat
+
+    Menu <|-- LoginMenu
+    Menu <|-- EditProfileMenu
+    Menu <|-- MainMenu
+    Menu <|-- PauseMenu
+    Menu <|-- GameCreationMenu
+    Menu <|-- AdminStatisticsEditMenu
+    Menu <|-- SignupMenu
+
+    Display <|-- StatisticsDisplay
+    Display <|-- AdminGamesDisplay
+    Display <|-- AdminPlayerDisplay
+
+    SceneManager <.. Menu
+    SceneManager <.. Display
+
+    SceneManager <.. UI
+    SceneManager <.. Game
+    GameManager <|.. Game
+    Game <-- Map : Unique
+    Game <-- Player : always 3
+    Hex o-- Ship : max HexLevel + 1
+    Player o-- Ship : max 15
+    Player o-- Card : always - or 3
 ```
-_Si vuestro diagrama se vuelve demasiado complejo, siempre podéis crear varios diagramas para ilustrar todos los conceptos del dominio. Por ejemplo podríais crear un diagrama para cada uno de los módulos que quereis abordar. La única limitación es que hay que ser coherente entre unos diagramas y otros si nos referimos a las mismas clases_
-
-_Puede usar la herramienta de modelado que desee para generar sus diagramas de clases. Para crear el diagrama anterior nosotros hemos usado un lenguaje textual y librería para la generación de diagramas llamada Mermaid_
-
-_Si deseais usar esta herramienta para generar vuestro(s) diagramas con esta herramienta os proporcionamos un [enlace a la documentación oficial de la sintaxis de diagramas de clases de _ermaid](https://mermaid.js.org/syntax/classDiagram.html)_
-
 ## Reglas de Negocio
 ### R-< X > < Nombre Regla de negocio >
 _< Descripción de la restricción a imponer >_
@@ -374,5 +489,4 @@ El diagnóstico debe estar asociado a una enfermedad que es compatible con el ti
 …
 
 _Muchas de las reglas del juego se transformarán en nuestro caso en reglas de negocio, por ejemplo, “la carta X solo podrá jugarse en la ronda Y si en la ronda anterior se jugó la carta Z”, o “en caso de que un jugador quede eliminado el turno cambia de sentido”_
-
 
