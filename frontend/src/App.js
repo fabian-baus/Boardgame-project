@@ -14,8 +14,7 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import DeveloperList from "./developers";
-import AchievementList from "./achievements/achievementList";
-import AchievementEdit from "./achievements/achievementEdit";
+
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -50,9 +49,8 @@ function App() {
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
           <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
-          <Route path="/developers" element={<DeveloperList />} />
-          {/* <Route path="/achievements/:achievementId" exact={true} element={<PrivateRoute><AchievementEdit/></PrivateRoute>} />
-          <Route path="/achievements" exact={true} element={<PrivateRoute><AchievementList /></PrivateRoute>} /> */}
+            <Route path="/developers" exact={true} element={<PrivateRoute><DeveloperList /></PrivateRoute>} />
+
         </>)
     }
     if (role === "PLAYER") {
@@ -83,8 +81,9 @@ function App() {
   return (
     <div>
       <ErrorBoundary FallbackComponent={ErrorFallback} >
-        <AppNavbar />
-        <Routes>
+          <AppNavbar roles={roles} />
+
+          <Routes>
           <Route path="/" exact={true} element={<Home />} />
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />

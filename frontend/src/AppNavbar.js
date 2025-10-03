@@ -4,8 +4,10 @@ import { Link } from 'react-router-dom';
 import tokenService from './services/token.service';
 import jwt_decode from "jwt-decode";
 
-function AppNavbar() {
-    const [roles, setRoles] = useState([]);
+
+
+
+function AppNavbar({ roles = [] }) {
     const [username, setUsername] = useState("");
     const jwt = tokenService.getLocalAccessToken();
     const [collapsed, setCollapsed] = useState(true);
@@ -14,7 +16,6 @@ function AppNavbar() {
 
     useEffect(() => {
         if (jwt) {
-            setRoles(jwt_decode(jwt).authorities);
             setUsername(jwt_decode(jwt).sub);
         }
     }, [jwt])
@@ -87,6 +88,15 @@ function AppNavbar() {
                 <NavItem className="d-flex">
                     <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Logout</NavLink>
                 </NavItem>
+                {roles.includes("ADMIN") && (
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/developers">
+                            Developers
+                        </NavLink>
+                    </NavItem>
+                )}
+
+
             </>
         )
 
