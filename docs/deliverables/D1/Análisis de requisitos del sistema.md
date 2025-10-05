@@ -11,13 +11,14 @@ Fabian Baus (fabbau@alum.es.us)
 Anca Stanoev (ancsta@alum.us.es)
 Tyler Kelsey (not existing)
 
-_Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._ 
+_Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._
 
 ## Introducción
 
-_En esta sección debes describir de manera general cual es la funcionalidad del proyecto a rasgos generales. ¿Qué valor puede aportar? ¿Qué objetivos pretendemos alcanzar con su implementación? ¿Cuántos jugadores pueden intervenir en una partida como máximo y como mínimo? ¿Cómo se desarrolla normalmente una partida?¿Cuánto suelen durar?¿Cuando termina la partida?¿Cuantos puntos gana cada jugador o cual es el criterio para elegir al vencedor?_
+This project aims to provide a digital version of the game Pocket Imperium. It should resemble as closely as possible the original game and implement it with all its functionality and rules. Also it should implement a global statistic board and a social gaming feature to allow playing with your friends. All games must be played by a total of 3 players and take about 45 minutes. A game typically consists of 9 rounds, with each round strictly following the order of three phases: Plan, where players secretly select and order their command cards; Perform, where the commands are executed sequentially (Expand, Explore, Exterminate); Exploit, where players must sustain their fleets based on the system level and then score points by choosing sectors they occupy and collecting the value of controlled systems within them. The game concludes either after the completion of the ninth round or immediately if one player is completely eliminated (all ships removed from the board). Players accumulate points during each Exploit phase and after the ninth round a final scoring round is conducted where all remaining systems are scored at double their value, and the player who has amassed the highest total score is declared the winner.
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
+[Video explaining the rules of our game](https://www.youtube.com/watch?v=938qium71ec)
+
 
 ## Tipos de Usuarios / Roles
 
