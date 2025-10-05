@@ -3,7 +3,7 @@
 	xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>es.us.dp1</groupId>
-	<artifactId>lx-xy-2425-game-name</artifactId>
+	<artifactId>li-01-2526-pocket-imperium</artifactId>
 	<version>0.1.0.BUILD-SNAPSHOT</version>
 
 	<parent>
@@ -11,9 +11,10 @@
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.5.5</version>
 	</parent>
-	<name>DP1 Game Template</name>
+    <name>2025-2026-LI-1</name>
 
-	<properties>
+
+    <properties>
 		<!-- Generic properties -->
 		<java.version>21</java.version>
 		<maven.compiler.source>${java.version}</maven.compiler.source>
@@ -37,17 +38,31 @@
 	</properties>
 
 	<developers>
-		<developer>
-			<name>JAParejo</name>
-			<email>japarejo@us.es</email>
-			<url>https://github.com/japarejo</url>
-		</developer>
         <developer>
             <name>Kim Sacher</name>
             <email>kimsacher@yahoo.com</email>
             <url>https://github.com/SacherKimberly</url>
         </developer>
-
+        <developer>
+            <name>Anca Stanoev</name>
+            <email>anca.stanoev04@e-uvt.ro</email>
+            <url>https://github.com/ancastanoev</url>
+        </developer>
+        <developer>
+            <name>Fabian Baus</name>
+            <email>bausfabian@gmail.com</email>
+            <url>https://github.com/fabian-baus</url>
+        </developer>
+		<developer>
+			<name>Luc Hirte</name>
+			<email>luc.hirte@tum.de</email>
+			<url>https://github.com/lukischnuki04</url>
+		</developer>
+		<developer>
+			<name>Tyler Kelsey</name>
+			<email>tyler.kelsey17@gmail.com</email>
+			<url>https://github.com/t-kelsey</url>
+		</developer>
 	</developers>
 
 	<dependencies>
