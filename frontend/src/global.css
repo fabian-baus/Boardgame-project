@@ -1,19 +1,28 @@
-:root{
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Open+Sans:wght@300;400;600&display=swap');
+
+:root {
     --main-red-color: #c42323;
-    --main-blue-color: #2333c4;
-    --main-green-color: #23c483;
+    --main-blue-color: #072C26;
+    --main-green-color: #BAC080;
     --green-shadow-color: rgba(46, 229, 157, 0.4);
-    --blue-shadow-color: rgba(46, 92, 229, 0.4);
+    --blue-shadow-color: #072C26;
     --red-shadow-color: rgba(229, 46, 46, 0.4);
+
+    /* font variables */
+    --font-heading: 'Michroma', sans-serif;
+    --font-body: 'Open Sans', sans-serif;
 }
 
-@font-face {
-    font-family: 'american-typewriter'; /*a name to be used later*/
-    src: url('./static/fonts/American\ Typewriter\ Bold.ttf'); /*URL to font*/
-}
-
+/* ✅ Use Open Sans for everything by default */
 * {
-    font-family: 'american-typewriter';
+    font-family: var(--font-body);
+}
+
+/* ✅ Use Michroma for headings only */
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
 }
 
 /* div {
