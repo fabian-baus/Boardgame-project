@@ -146,7 +146,7 @@ Below are all the user stories to be implemented:
 ### HU-08: View Game State ([link to issue])
 |Description|
 |-----------|
-|As a Player, I want to view the current game state so that I can make informed decisions during my turn.|
+|As a Player, I want to view the current game state so that I can make informed decisions during my turn.| 
 
 |Mockups|
 |--------|
