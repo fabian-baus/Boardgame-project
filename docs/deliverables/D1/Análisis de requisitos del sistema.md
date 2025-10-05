@@ -497,7 +497,7 @@ Each placement during the initial deployment must consist of two ships, which mu
 #### R1.2 - Initial Deployment Occupancy:
 Ships must only be placed on a system in a sector that is unoccupied by any player. Also any player may only occupy one of the two Level 1 systems in any sector.
 
-####R1.3 - Player Count:
+#### R1.3 - Player Count:
 A game session consists of 3 players. These can either be real players or up to 2 AI-Players.
 
 ### R2 - Execution Order:
@@ -505,13 +505,13 @@ All chosen commands are performed in the following order : Expand, Explore, Exte
 
 ### R3 - Command Restrictions:
 
-####R3.1 - Expand:
+#### R3.1 - Expand:
 You may only add new ships to system hexes you control.
 
-####R3.2 - Explore:
+#### R3.2 - Explore:
 Each ship may only be involved in one fleet movement each round. Each fleet may move up to two hexes, but cannot move through any hexes occupied by another player. Players cannot move through the Tri-Prime, if a fleet moves into it, it must stop.
 
-####R3.3 - Exterminate:
+#### R3.3 - Exterminate:
 Each ship may only be involved in one invasion in each round. A player can only invade systems they do not control.
 
 ### R4 - Exploit Phase and Scoring:
