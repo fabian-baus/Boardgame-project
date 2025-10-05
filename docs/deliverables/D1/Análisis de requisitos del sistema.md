@@ -16,14 +16,23 @@ _En esta sección debes describir de manera general cual es la funcionalidad del
 
 ## Tipos de Usuarios / Roles
 
-< Nombre Rol >: < Breve descripción del rol >
+### 1. Guest User: 
+A non-authenticated User, that can registrate, read the documentation or watch public games. He can not create or join any games.
 
-_Ej1: Propietario: Dueño de una o varias mascota que viene a la clínica para mantenerla sana y cuidar de su salud._
+### 2.1 Player:
+An authenticated User with an account, that can create, join and watch any public games or those of his friends. He can send friend requests and accept game invitations.
 
-_Ej2: Veterinario: Profesional de la salud animal con titulación universitaria homologada, está registrado en la clínica y se encarga de realizar diagnósticos y recetar tratamientos. Además mantiene actualizado el vademécum._
+### 2.2 AI-Player:
+If a User cannot invite sufficient friends for a game or wants to play alone to practice, he can invite an AI-Player that will play the game instead of a real user.
 
-_Ej3: Administrador: Dueño de la clínica que se encarga de dar de alta veterinarios y gestionar la información registrada en la aplicación de la clínica._
+### 3. Game Master:
+The user that created a game is the game master and can kick players from a lobby, cancel games and invite other people to join the game.
 
+### 4. Admin:
+The admin has elevated privileges and can manually adjust game scores, ban players or accounts and introduce new rules or archievements.
+
+### 5. System:
+Takes on automatic tasks like giving out achievements once player reach sufficient scores for them, updates game scores and statistics and so on.
 
 
 ## Historias de Usuario
@@ -364,15 +373,50 @@ _Puede usar la herramienta de modelado que desee para generar sus diagramas de c
 _Si deseais usar esta herramienta para generar vuestro(s) diagramas con esta herramienta os proporcionamos un [enlace a la documentación oficial de la sintaxis de diagramas de clases de _ermaid](https://mermaid.js.org/syntax/classDiagram.html)_
 
 ## Reglas de Negocio
-### R-< X > < Nombre Regla de negocio >
-_< Descripción de la restricción a imponer >_
 
-_Ej:_ 
-### R1 – Diagnósticos imposibles
-El diagnóstico debe estar asociado a una enfermedad que es compatible con el tipo de mascota de su visita relacionada. Por ejemplo, no podemos establecer como enfermedad diagnosticada una otitis cuando la visita está asociada a una mascota que es un pez, porque éstos no tienen orejas ni oídos (y por tanto no será uno de los tipos de mascota asociados a la enfermedad otitis en el vademecum).
+### R1 - Setup:
 
-…
+#### R1.1 - Initial Ship Deployment:
+Each placement during the initial deployment must consist of two ships, which must only be placed on a Level 1 System.
 
-_Muchas de las reglas del juego se transformarán en nuestro caso en reglas de negocio, por ejemplo, “la carta X solo podrá jugarse en la ronda Y si en la ronda anterior se jugó la carta Z”, o “en caso de que un jugador quede eliminado el turno cambia de sentido”_
+#### R1.2 - Initial Deployment Occupancy:
+Ships must only be placed on a system in a sector that is unoccupied by any player. Also any player may only occupy one of the two Level 1 systems in any sector.
 
+####R1.3 - Player Count:
+A game session consists of 3 players. These can either be real players or up to 2 AI-Players.
 
+### R2 - Execution Order:
+All chosen commands are performed in the following order : Expand, Explore, Exterminate. If more than one player has chosent he same command, those will be executed in player order starting with the start player and going clockwise.
+
+### R3 - Command Restrictions:
+
+####R3.1 - Expand:
+You may only add new ships to system hexes you control.
+
+####R3.2 - Explore:
+Each ship may only be involved in one fleet movement each round. Each fleet may move up to two hexes, but cannot move through any hexes occupied by another player. Players cannot move through the Tri-Prime, if a fleet moves into it, it must stop.
+
+####R3.3 - Exterminate:
+Each ship may only be involved in one invasion in each round. A player can only invade systems they do not control.
+
+### R4 - Exploit Phase and Scoring:
+Each hex can sustain 1+(System Level) number of ships. Any ships beyond this limit will be removed. A player may only choose a sector to score if it is currently occupied by at least one ship. The Tri-Prime sector may not be chosen during the regular Exploit phase.
+
+### R5 - Game End Conditions:
+The game ends after 9 rounds. The game ends at the end of any round if all of one player's fleets are completely eliminated. During the final scoring, all systems score double their value.
+
+### R6 - Social functions:
+
+#### R6.1 - Friend Management:
+The System must allow for adding friends, inviting them and generating notifications when a Player receives a new friend or game invitation.
+
+#### R6.2 - Spectator:
+The System must provide a Spectator mode, so friends or anyone can watch, but not interact with a game.
+
+### R7 - User Management:
+
+#### R7.1 - Accounts:
+The system must ensure that registered username and email are unique. Guest users may not participate in any games.
+
+#### R7.2 - Parallel Games:
+The System must allow for participation in multiple games simultaneously. 
