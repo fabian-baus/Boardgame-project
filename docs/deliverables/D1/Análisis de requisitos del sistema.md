@@ -350,148 +350,106 @@ Below are all the user stories to be implemented:
 
 
 ```mermaid
+
+%%{init:{
+  "theme":"base",
+  "themeVariables":{
+    "primaryColor":"#eef4ff",
+    "tertiaryColor":"#f5f7fb",
+    "fontFamily":"Inter,Segoe UI,Roboto,sans-serif",
+    "lineColor":"#6b7280",
+    "textColor":"#111827"
+  }
+}}%%
+
 classDiagram
 direction TB
-    class GameManager {
-        <<interface>>
-    }
+hide methods
+hide attributes
 
-    class Game {
-    }
+class GameManager { <<interface>> }
+class SceneManager { <<interface>> }
+class Game
 
-    class SceneManager {
-        <<interface>>
-    }
+class UI { <<interface>> }
+class UIChat
+class UIGameInfo
+class UIPlayer
+class Display
+class StatisticsDisplay
+class AdminGamesDisplay
+class AdminPlayerDisplay
 
-    class Menu {
-    }
+class Menu
+class LoginMenu
+class SignupMenu
+class EditProfileMenu
+class AdminStatisticsEditMenu
+class MainMenu
+class PauseMenu
+class GameCreationMenu
 
-    class LoginMenu {
-    }
+class Player
+class AIPlayer
+class GameMaster
 
-    class SignupMenu {
-    }
+class GameObject { <<interface>> }
+class Map
+class Hex
+class SystemHex
+class Ship
+class Card
+class Exterminate
+class Expand
+class Explore
+class Sector
+class NonSystemHex
 
-    class EditProfileMenu {
-    }
 
-    class StatisticsDisplay {
-    }
+GameManager <|.. Game
+SceneManager <.. UI
+SceneManager <.. Display
+SceneManager <.. Menu
+SceneManager <.. Game
 
-    class AdminStatisticsEditMenu {
-    }
+UI <|.. UIChat
+UI <|.. UIGameInfo
+UI <|.. UIPlayer
+Display <|-- StatisticsDisplay
+Display <|-- AdminGamesDisplay
+Display <|-- AdminPlayerDisplay
 
-    class MainMenu {
-    }
+Menu <|-- LoginMenu
+Menu <|-- SignupMenu
+Menu <|-- EditProfileMenu
+Menu <|-- AdminStatisticsEditMenu
+Menu <|-- MainMenu
+Menu <|-- PauseMenu
+Menu <|-- GameCreationMenu
 
-    class Display {
-    }
 
-    class UI {
-        <<interface>>
-    }
+Player <|-- AIPlayer
+Player <|-- GameMaster
 
-    class UIChat {
-    }
+Game --> Player : always 3
+Game ..> Map : Unique
 
-    class UIGameInfo {
-    }
+GameObject <|-- Map
+GameObject <|-- Card
+GameObject <|-- Ship
 
-    class UIPlayer {
-    }
+Map <|-- Hex : always 40
+Map <|-- Sector : always 9
+Hex <|-- SystemHex : 25
+Hex <|-- NonSystemHex : 15
 
-    class PauseMenu {
-    }
+Card <|-- Exterminate
+Card <|-- Expand
+Card <|-- Explore
 
-    class GameCreationMenu {
-    }
-
-    class AdminGamesDisplay {
-    }
-
-    class AdminPlayerDisplay {
-    }
-
-    class GameObject {
-        <<interface>>
-    }
-
-    class Map {
-    }
-
-    class Hex {
-    }
-
-    class Sector {
-    }
-
-    class SystemHex {
-    }
-
-    class NonSystemHex {
-    }
-
-    class TriPrime {
-	    Unique
-    }
-
-    class Ship {
-    }
-
-    class Card {
-    }
-
-    class Expand {
-    }
-
-    class Explore {
-    }
-
-    class Exterminate {
-    }
-
-    class Player {
-    }
-
-    GameObject <|-- Ship
-    GameObject <|-- Card
-    GameObject <|-- Map
-    Map <|-- Sector : always 9
-    Map <|-- Hex : always 40
-    Hex <|-- SystemHex : always 25
-    Hex <|-- NonSystemHex : always 15
-    SystemHex <|-- TriPrime
-    Card <|-- Exterminate
-    Card <|-- Expand
-    Card <|-- Explore
-
-    UI <.. UIGameInfo
-    UI <.. UIPlayer
-    UI <.. UIChat
-
-    Menu <|-- LoginMenu
-    Menu <|-- EditProfileMenu
-    Menu <|-- MainMenu
-    Menu <|-- PauseMenu
-    Menu <|-- GameCreationMenu
-    Menu <|-- AdminStatisticsEditMenu
-    Menu <|-- SignupMenu
-
-    Display <|-- StatisticsDisplay
-    Display <|-- AdminGamesDisplay
-    Display <|-- AdminPlayerDisplay
-
-    SceneManager <.. Menu
-    SceneManager <.. Display
-
-    SceneManager <.. UI
-    SceneManager <.. Game
-    GameManager <|.. Game
-    Game <-- Map : Unique
-    Game <-- Player : always 3
-    Hex o-- Ship : max HexLevel + 1
-    Player o-- Ship : max 15
-    Player o-- Card : always - or 3
+Hex  "max HexLevel + 1" o-- " " Ship
+Player "max 15"         o-- " " Ship
+Player "always - or 3"  o-- " " Card
 ```
 ## Reglas de Negocio
 
