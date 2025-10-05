@@ -1,10 +1,15 @@
 # Documento de análisis de requisitos del sistema
 **Asignatura:** Diseño y Pruebas (Grado en Ingeniería del Software, Universidad de Sevilla)  
-**Curso académico:** <!-- p.ej., 2025/2026 -->  
-**Grupo/Equipo:** <!-- p.ej., L4-03 Equipo 33 -->  
-**Nombre del proyecto:** <!-- p. ej. Petris -->  
-**Repositorio:** <!-- URL del repo -->  
-**Integrantes (máx. 6):** <!-- Nombre Apellidos (US-Id / correo @us.es) -->
+**Curso académico:** 2025/2026 
+**Grupo/Equipo:** LI-01 
+**Nombre del proyecto:** Pocket Imperium  
+**Repositorio:** https://github.com/gii-is-DP1/dp1-2025-2026-li-1/ 
+**Integrantes (máx. 6):** 
+Kim Sacher (kimsac@alum.us.es
+Luc Henry Hirte (luchir@alum.es.us)
+Fabian Baus (fabbau@alum.es.us)
+Anca Stanoev (ancsta@alum.us.es)
+Tyler Kelsey (not existing)
 
 _Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._ 
 
