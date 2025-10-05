@@ -14,6 +14,8 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import DeveloperList from "./developers";
+import AchievementList from "./achievements/achievementList";
+import AchievementEdit  from "./achievements/achievementEdit";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
