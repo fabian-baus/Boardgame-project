@@ -1,93 +1,92 @@
-# Documentación del Uso de IA en el Proyecto
-**Asignatura:** Diseño y Pruebas (Grado en Ingeniería del Software, Universidad de Sevilla)  
-**Curso académico:** <!-- p.ej., 2025/2026 -->  
-**Grupo/Equipo:** <!-- p.ej., L4-03 Equipo 33 -->  
-**Nombre del proyecto:** <!-- p. ej. Petris -->  
-**Repositorio:** <!-- URL del repo -->  
-**Integrantes (máx. 6):** <!-- Nombre Apellidos (US-Id / correo @us.es) -->
+# Documentation of AI Usage in the Project
+**Course:** Design and Testing (Software Engineering Degree, University of Seville)  
+**Academic Year:** <!-- e.g., 2025/2026 -->  
+**Group/Team:** <!-- e.g., L4-03 Team 33 -->  
+**Project Name:** <!-- e.g., Petris -->  
+**Repository:** <!-- repo URL -->  
+**Members (max. 6):** <!-- Full Name (US-Id / @us.es email) -->
 
-## 1. Introducción
+## 1. Introduction
 
-Este documento describe el uso que se ha echo de la IA en el proyecto. El objetivo es ser transparentes sobre el uso de IA realizado. Como recordatorio, al alumnado incluimos un resumen de lo indicado en el Syllabus de la asignatura:
+This document describes the use of AI in the project. The goal is to be transparent about the use of AI. As a reminder to students, we include a summary of what is indicated in the course syllabus:
 
-### Declaración de Política y Compromiso
+### Policy Statement and Commitment
 
-> **Principios guía generales (resumen):**  
-> - **Dimensión Cognitiva:** El trabajo con IA **no** debe reducir su capacidad de pensar con claridad; úsela para **facilitar**—no obstaculizar—el aprendizaje.  
-> - **Dimensión Ética :** La utilización de IA debe ser **transparente** y **alineada** con la integridad académica.
+> **General Guiding Principles (summary):**
+> - **Cognitive Dimension:** Working with AI **should not** reduce your ability to think clearly; use it to **facilitate**—not hinder—learning.
+> - **Ethical Dimension:** The use of AI must be **transparent** and **aligned** with academic integrity.
 
-**Normas específicas de la asignatura:**
-- ✅ **IA para código:** Se permite usar tecnología generativa para **completar o generar ejemplos de código** en las tareas, pero **debe citarse explícitamente** la procedencia del mismo. Así mismo el alumno debe **entender** y poder **modificar bajo demanda** cualquier código entregado, siendo el responsable de cualquier comportamiento del código que ha conmitado, ante el profesor y sus compañeros. Recuerde: **Usted es responsable** de dicho código.
-- ❌ **IA para narrativa:** Salvo indicación en contrario, **no** se permite usar IA generativa para **redactar narrativa** de las entregas. Se puede usar como **recurso** durante el proceso, **no** para **responder por usted** a los ejercicios.
+**Specific Course Rules:**
+- ✅ **AI for Code:** The use of generative technology to **complete or generate code examples** in assignments is allowed, but the **source must be explicitly cited**. Likewise, the student must **understand** and be able to **modify on request** any code submitted, being responsible for any behavior of the committed code before the professor and their peers. Remember: **You are responsible** for this code.
+- ❌ **AI for Narrative:** Unless otherwise indicated, **AI may not** be used to **write narrative content** in submissions. It can be used as a **resource** during the process, but **not** to **answer on your behalf** in exercises.
 
-**Marco ético US:** Consulte y cumpla lo indicado en **Guías de Ética e IA** de la US: https://guiasbus.us.es/ia/etica
+**US Ethical Framework:** Consult and comply with what is indicated in the **Ethics and AI Guidelines** of the University of Seville: https://guiasbus.us.es/ia/etica
 
-**Rellenar este documento es Obligatorio:** La **documentación del uso de IA** es un **entregable** del proyecto.
+**Filling out this document is mandatory:** The **documentation of AI usage** is a **required deliverable** of the project.
 
-## Resumen por Sprint (1–4)
-### Sprint X — Resumen de uso de IA
+## Summary by Sprint (1–4)
+### Sprint X — Summary of AI Usage
 
-Usos registrados: <!-- nº -->
+Recorded uses: <!-- nº -->
 
-Ámbitos principales: <!-- p.ej., generación de pruebas, esqueletos de código, análisis y resolución de errores -->
+Main areas: <!-- e.g., test generation, code skeletons, analysis and error resolution -->
 
-Valor aportado: <!-- síntesis -->
+Added value: <!-- summary -->
 
-Riesgos relevantes y mitigaciones: <!-- síntesis -->
+Relevant risks and mitigations: <!-- summary -->
 
-Lecciones aprendidas: <!-- síntesis -->
+Lessons learned: <!-- summary -->
 
-Checklist de cumplimiento de uso ético de la IA del sprint X:
+Ethical AI use compliance checklist for sprint X:
 
-- [ ] Toda interacción significativa está en el Registro Detallado con enlace a conversación.
+- [ ] Every significant interaction is included in the Detailed Log with a link to the conversation.
 
-- [ ] No se usó IA para narrativa (o hay autorización documentada).
+- [ ] No AI was used for narrative (or documented authorization exists).
 
-- [ ] Toda pieza aceptada fue comprendida y verificada por humanos (tests/revisión).
+- [ ] Every accepted piece was understood and verified by humans (tests/review).
 
-- [ ] Citas/Atribuciones incluidas cuando corresponde.
+- [ ] Citations/Attributions included where applicable.
 
-- [ ] Se usó la IA sin dar datos personales/sensibles que puedieran quedar expuestos a herramientas externas.
+- [ ] AI was used without sharing personal/sensitive data that could be exposed to external tools.
 
-Repita esta subsección para Sprints 2, 3 y 4.
+Repeat this subsection for Sprints 2, 3 and 4.
 
-## Registro detallado de uso de AI por Sprint
+## Detailed Record of AI Usage by Sprint
 
-**Use una fila por “uso realmente significativo”** (idea sugerida por la IA, trozo de código importante modificado, depuración de error que no eras capaz de resolver por tu cuenta, generación de pruebas para el código de producción, etc.). No incluya filas para detalles nímios como el autocompletado de variables o signaturas de métodos, o la generación de código simple (recorridos y procesamiento de estructuras de datos, formateo  y/o creación de estilos CSS, etc.).
+**Use one row per “significant use”** (idea suggested by AI, important code fragment modified, debugging an error you couldn’t solve on your own, test generation for production code, etc.). Do not include trivial details such as variable autocompletion or method signatures, or simple code generation (loops and data structure processing, formatting and/or CSS style creation, etc.).
 
-### Sprint 1 registro detallado de uso de IA por sprint
+### Sprint 1 detailed record of AI usage by sprint
 
-| # | Fecha y hora | Sprint | Integrante(s) | **Herramienta & versión** | **Acceso** | **Enlace a conversación / Prompt** | **Finalidad** | **Artefactos afectados** | **Verificación humana** | **Riesgos & mitigaciones** | **Resultado** |
-|---:|--------------|:-----:|---------------|----------------------------|------------|------------------------------------|---------------|---------------------------|--------------------------|-----------------------------|---------------|
-| 1.1 | <!-- 04/09/2025 18:40 --> | 1 | <!-- Nombre --> | <!-- p.ej., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integración --> | <!-- URL al chat o prompt resumido --> | <!-- idea / código / depuración / pruebas / documentación técnica* --> | <!-- ficheros, issue, PR, commit --> | <!-- pruebas, revisión por pares, reasoning propio --> | <!-- plagio, licencias, datos personales; mitigación --> | <!-- aceptado / rechazado / aceptado con cambios parciales --> |
-
-
+|   # | Date and Time | Sprint | Member(s)    | **Tool & Version** | **Access** | **Link to Conversation / Prompt**                                             | **Purpose** | **Affected Artifacts** | **Human Verification** | **Risks & Mitigations** | **Result** |
+|----:|--------------|:------:|--------------|----------------------------|------------|-------------------------------------------------------------------------------|---------------|------------------------|--------------------------|-----------------------------|---------------|
+| 1.1 | 05/10/2025 20:16 |   1    | Kim Sacher   | ChatGPT (GPT-5, OpenAI, 2025) | web | Translate this document from Spanish to English, keeping the Markdown format. | Translated the IA usage document from Spanish to English | `docs/ai_usage.md`     | Checked and adjusted manually | Minor translation errors; reviewed by me | Accepted |
+| 1.2 | 05/10/2025 18:30 |   1    | Anca Stanoev | ChatGPT (GPT-5, OpenAI, 2025) | web | How to format UML so lines don’t overlap | Improved UML layout and readability | `deliverables/D1/Análisis de requisitos del sistema.md`     | Verified visually | None; manually reviewed after changes | Accepted |
 ### Sprint 2
 
-| # | Fecha y hora | Sprint | Integrante(s) | **Herramienta & versión** | **Acceso** | **Enlace a conversación / Prompt** | **Finalidad** | **Artefactos afectados** | **Verificación humana** | **Riesgos & modificaciones** | **Resultado** |
+| # | Date and Time | Sprint | Member(s) | **Tool & Version** | **Access** | **Link to Conversation / Prompt** | **Purpose** | **Affected Artifacts** | **Human Verification** | **Risks & Modifications** | **Result** |
 |---:|--------------|:-----:|---------------|----------------------------|------------|------------------------------------|---------------|---------------------------|--------------------------|-----------------------------|---------------|
-| 2.1 | <!-- 04/09/2025 18:40 --> | 2 | <!-- Nombre --> | <!-- p.ej., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integración --> | <!-- URL al chat o prompt resumido --> | <!-- idea / código / depuración / pruebas / documentación técnica* --> | <!-- ficheros, issue, PR, commit --> | <!-- pruebas, revisión por pares, reasoning propio --> | <!-- plagio, licencias, datos personales; mitigación --> | <!-- aceptado / rechazado / aceptado con cambios parciales --> |
+| 2.1 | <!-- 04/09/2025 18:40 --> | 2 | <!-- Name --> | <!-- e.g., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integration --> | <!-- URL to chat or summarized prompt --> | <!-- idea / code / debugging / tests / technical documentation* --> | <!-- files, issue, PR, commit --> | <!-- tests, peer review, own reasoning --> | <!-- plagiarism, licenses, personal data; mitigation --> | <!-- accepted / rejected / accepted with partial changes --> |
 
 ### Sprint 3
 
-| # | Fecha y hora | Sprint | Integrante(s) | **Herramienta & versión** | **Acceso** | **Enlace a conversación / Prompt** | **Finalidad** | **Artefactos afectados** | **Verificación humana** | **Riesgos & mitigaciones** | **Resultado** |
+| # | Date and Time | Sprint | Member(s) | **Tool & Version** | **Access** | **Link to Conversation / Prompt** | **Purpose** | **Affected Artifacts** | **Human Verification** | **Risks & Mitigations** | **Result** |
 |---:|--------------|:-----:|---------------|----------------------------|------------|------------------------------------|---------------|---------------------------|--------------------------|-----------------------------|---------------|
-| 3.1 | <!-- 04/09/2025 18:40 --> | 3 | <!-- Nombre --> | <!-- p.ej., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integración --> | <!-- URL al chat o prompt resumido --> | <!-- idea / código / depuración / pruebas / documentación técnica* --> | <!-- ficheros, issue, PR, commit --> | <!-- pruebas, revisión por pares, reasoning propio --> | <!-- plagio, licencias, datos personales; mitigación --> | <!-- aceptado / rechazado / aceptado con cambios parciales --> |
+| 3.1 | <!-- 04/09/2025 18:40 --> | 3 | <!-- Name --> | <!-- e.g., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integration --> | <!-- URL to chat or summarized prompt --> | <!-- idea / code / debugging / tests / technical documentation* --> | <!-- files, issue, PR, commit --> | <!-- tests, peer review, own reasoning --> | <!-- plagiarism, licenses, personal data; mitigation --> | <!-- accepted / rejected / accepted with partial changes --> |
 
 ### Sprint 4
 
-| # | Fecha y hora | Sprint | Integrante(s) | **Herramienta & versión** | **Acceso** | **Enlace a conversación / Prompt** | **Finalidad** | **Artefactos afectados** | **Verificación humana** | **Riesgos & mitigaciones** | **Resultado** |
+| # | Date and Time | Sprint | Member(s) | **Tool & Version** | **Access** | **Link to Conversation / Prompt** | **Purpose** | **Affected Artifacts** | **Human Verification** | **Risks & Mitigations** | **Result** |
 |---:|--------------|:-----:|---------------|----------------------------|------------|------------------------------------|---------------|---------------------------|--------------------------|-----------------------------|---------------|
-| 4.1 | <!-- 04/09/2025 18:40 --> | 4 | <!-- Nombre --> | <!-- p.ej., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integración --> | <!-- URL al chat o prompt resumido --> | <!-- idea / código / depuración / pruebas / documentación técnica* --> | <!-- ficheros, issue, PR, commit --> | <!-- pruebas, revisión por pares, reasoning propio --> | <!-- plagio, licencias, datos personales; mitigación --> | <!-- aceptado / rechazado / aceptado con cambios parciales --> |
+| 4.1 | <!-- 04/09/2025 18:40 --> | 4 | <!-- Name --> | <!-- e.g., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integration --> | <!-- URL to chat or summarized prompt --> | <!-- idea / code / debugging / tests / technical documentation* --> | <!-- files, issue, PR, commit --> | <!-- tests, peer review, own reasoning --> | <!-- plagiarism, licenses, personal data; mitigation --> | <!-- accepted / rejected / accepted with partial changes --> |
 
-## Conclusiones finales sobre el uso de la IA en el proyecto
-Aqui debéis reflexionar sobre el papel que ha tenido la IA en la realización de vuestro proyecto y las maneras que consideráis que son más adecuadas para su uso en este contexto. Si tenéis alguna curiosida o caso que sea reseñable y pueda ser útil que los profesor conozcamos de cara a orientar a otros compañeros a este respecto podéis incluirlas aquí también.
+## Final Conclusions on the Use of AI in the Project
+Here you should reflect on the role AI played in completing your project and the ways you consider most appropriate for its use in this context. If you have any curiosity or case that is noteworthy and may be useful for professors to know in order to guide other students in this regard, you may also include it here.
 
-## Anexo A) Inventario de Herramientas de IA
-|Herramienta|Versión/Modelo|Proveedor|Acceso (web/plugin/API)| Licencia/Plan | Observaciones|
+## Annex A) Inventory of AI Tools
+|Tool|Version/Model|Provider|Access (web/plugin/API)| License/Plan | Notes|
 |-----------|--------------|---------|-----------------------|---------------|--------------|
-|<!-- p.ej., ChatGPT (GPT-5) -->|<!-- 5 (2025)-->|<!-- OpenAI -->|<!-- web -->|<!-- pro -->|<!-- ... -->|
+|<!-- e.g., ChatGPT (GPT-5) -->|<!-- 5 (2025)-->|<!-- OpenAI -->|<!-- web -->|<!-- pro -->|<!-- ... -->|
 
-## Anexo B) Glosario de Finalidades
+## Annex B) Glossary of Purposes
 
-Idea/Exploración · Generación de Código funcional · Depuración / Diagnóstico · Generación de pruebas (unitarias/integración/e2e) · Diseño técnico · Documentación técnica (no narrativa) ·  Refactorización.
+Idea/Exploration · Functional Code Generation · Debugging / Diagnosis · Test Generation (unit/integration/e2e) · Technical Design · Technical Documentation (non-narrative) ·  Refactoring.
