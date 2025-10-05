@@ -109,9 +109,9 @@ Below are all the user stories to be implemented:
 |-----------|
 |As a Player, I want to choose the order of my cards at the start of my turn so that I can plan my strategy effectively.|
 
-|Mockups|
-|--------|
-|-|
+| Mockups                                          |
+|--------------------------------------------------|
+| ![Card Selection](../../mockups/Card_Selection.png) |
 
 |Interactions|
 |------------|
@@ -124,9 +124,9 @@ Below are all the user stories to be implemented:
 |-----------|
 |As a Player, I want to perform my game actions in turn so that the game progresses correctly and fairly.|
 
-|Mockups|
-|--------|
-|-|
+| Mockups                             |
+|-------------------------------------|
+| ![Game](../../mockups/Game.png) |
 
 |Interactions|
 |------------|
