@@ -1,26 +1,24 @@
-# Documento de análisis de requisitos del sistema
-**Asignatura:** Diseño y Pruebas (Grado en Ingeniería del Software, Universidad de Sevilla)  
-**Curso académico:** 2025/2026 
-**Grupo/Equipo:** LI-01 
-**Nombre del proyecto:** Pocket Imperium  
-**Repositorio:** https://github.com/gii-is-DP1/dp1-2025-2026-li-1/ 
-**Integrantes (máx. 6):** 
+# System requirements analysis document
+**Course:** Diseño y Pruebas (Grado en Ingeniería del Software, Universidad de Sevilla)  
+**Academic year:** 2025/2026 
+**Group:** LI-01 
+**Project Name:** Pocket Imperium  
+**Repository:** https://github.com/gii-is-DP1/dp1-2025-2026-li-1/ 
+**Members (máx. 6):** 
 Kim Sacher (kimsac@alum.us.es
 Luc Henry Hirte (luchir@alum.es.us)
 Fabian Baus (fabbau@alum.es.us)
 Anca Stanoev (ancsta@alum.us.es)
 Tyler Kelsey (not existing)
 
-_Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._
-
-## Introducción
+## Introduction
 
 This project aims to provide a digital version of the game Pocket Imperium. It should resemble as closely as possible the original game and implement it with all its functionality and rules. Also it should implement a global statistic board and a social gaming feature to allow playing with your friends. All games must be played by a total of 3 players and take about 45 minutes. A game typically consists of 9 rounds, with each round strictly following the order of three phases: Plan, where players secretly select and order their command cards; Perform, where the commands are executed sequentially (Expand, Explore, Exterminate); Exploit, where players must sustain their fleets based on the system level and then score points by choosing sectors they occupy and collecting the value of controlled systems within them. The game concludes either after the completion of the ninth round or immediately if one player is completely eliminated (all ships removed from the board). Players accumulate points during each Exploit phase and after the ninth round a final scoring round is conducted where all remaining systems are scored at double their value, and the player who has amassed the highest total score is declared the winner.
 
 [Video explaining the rules of our game](https://www.youtube.com/watch?v=938qium71ec)
 
 
-## Tipos de Usuarios / Roles
+## Roles
 
 ### 1. Guest User: 
 A non-authenticated User, that can registrate, read the documentation or watch public games. He can not create or join any games.
@@ -41,7 +39,7 @@ The admin has elevated privileges and can manually adjust game scores, ban playe
 Takes on automatic tasks like giving out achievements once player reach sufficient scores for them, updates game scores and statistics and so on.
 
 
-## Historias de Usuario
+## User Stories
 
 Below are all the user stories to be implemented:
 ### HU-01: Edit Profile ([link to issue])
@@ -346,7 +344,7 @@ Below are all the user stories to be implemented:
 
 
 
-## Diagrama conceptual del sistema
+## Conceptual Systems Diagram
 
 
 ```mermaid
@@ -451,7 +449,7 @@ Hex  "max HexLevel + 1" o-- " " Ship
 Player "max 15"         o-- " " Ship
 Player "always - or 3"  o-- " " Card
 ```
-## Reglas de Negocio
+## Buisness Rules
 
 ### R1 - Setup:
 
