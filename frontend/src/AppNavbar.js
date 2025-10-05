@@ -21,6 +21,7 @@ function AppNavbar({ roles = [] }) {
     }, [jwt])
 
     let adminLinks = <></>;
+    let playerLinks = <></>;
     let ownerLinks = <></>;
     let userLinks = <></>;
     let userLogout = <></>;
@@ -33,9 +34,21 @@ function AppNavbar({ roles = [] }) {
                     <NavItem>
                         <NavLink style={{ color: "white" }} tag={Link} to="/users">Users</NavLink>
                     </NavItem>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/developers">Developers</NavLink>
+                    </NavItem>
                 </>
             )
-        }        
+        }
+        if (role === "PLAYER") {
+            playerLinks = (
+                <>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
+                    </NavItem>
+                </>
+            )
+        }
     })
 
     if (!jwt) {
@@ -94,7 +107,7 @@ function AppNavbar({ roles = [] }) {
             <Navbar expand="md" dark color="dark">
                 <NavbarBrand href="/">
                     <img alt="logo" src="/logo1-recortado.png" style={{ height: 40, width: 40 }} />
-                    Your Game
+                    My Game
                 </NavbarBrand>
                 <NavbarToggler onClick={toggleNavbar} className="ms-2" />
                 <Collapse isOpen={!collapsed} navbar>
@@ -102,6 +115,7 @@ function AppNavbar({ roles = [] }) {
                         {userLinks}
                         {adminLinks}
                         {ownerLinks}
+                        {playerLinks}
                     </Nav>
                     <Nav className="ms-auto mb-2 mb-lg-0" navbar>
                         {publicLinks}
