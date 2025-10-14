@@ -365,72 +365,57 @@ direction TB
 hide methods
 hide attributes
 
-class GameManager { <<interface>> }
-class SceneManager { <<interface>> }
-class Game
+class Game{
+    roundNumber
+    currentPlayers
+    currentGameMaster
+}
 
-class UI { <<interface>> }
-class UIChat
-class UIGameInfo
-class UIPlayer
-class Display
-class StatisticsDisplay
-class AdminGamesDisplay
-class AdminPlayerDisplay
+class Player{
+    username
+    password
+    achievements
 
-class Menu
-class LoginMenu
-class SignupMenu
-class EditProfileMenu
-class AdminStatisticsEditMenu
-class MainMenu
-class PauseMenu
-class GameCreationMenu
-
-class Player
-class AIPlayer
+}
+class AIPlayer{
+    difficulty
+}
 class GameMaster
 
 class GameObject { <<interface>> }
 class Map
-class Hex
-class SystemHex
+class Hex{
+    coordinate
+    neighbours
+}
+class SystemHex{
+    SystemLevel
+    controlledBy
+}
+SystemHex --> Player
 class Ship
-class Card
+class Card{
+    type
+}
 class Exterminate
 class Expand
 class Explore
-class Sector
-class NonSystemHex
+class Sector{
+    Hexes
+}
 
-
-GameManager <|.. Game
-SceneManager <.. UI
-SceneManager <.. Display
-SceneManager <.. Menu
-SceneManager <.. Game
-
-UI <|.. UIChat
-UI <|.. UIGameInfo
-UI <|.. UIPlayer
-Display <|-- StatisticsDisplay
-Display <|-- AdminGamesDisplay
-Display <|-- AdminPlayerDisplay
-
-Menu <|-- LoginMenu
-Menu <|-- SignupMenu
-Menu <|-- EditProfileMenu
-Menu <|-- AdminStatisticsEditMenu
-Menu <|-- MainMenu
-Menu <|-- PauseMenu
-Menu <|-- GameCreationMenu
+class NonSystemHex{
+    
+}
 
 
 Player <|-- AIPlayer
 Player <|-- GameMaster
+Sector o-- Hex
 
 Game --> Player : always 3
 Game ..> Map : Unique
+Player --> Player
 
 GameObject <|-- Map
 GameObject <|-- Card
@@ -441,6 +426,7 @@ Map <|-- Sector : always 9
 Hex <|-- SystemHex : 25
 Hex <|-- NonSystemHex : 15
 
+Hex o-- Hex
 Card <|-- Exterminate
 Card <|-- Expand
 Card <|-- Explore
