@@ -11,7 +11,6 @@ function AppNavbar({ roles = [] }) {
     const [username, setUsername] = useState("");
     const jwt = tokenService.getLocalAccessToken();
     const [collapsed, setCollapsed] = useState(true);
-
     const toggleNavbar = () => setCollapsed(!collapsed);
 
     useEffect(() => {
@@ -73,6 +72,12 @@ function AppNavbar({ roles = [] }) {
             <>
                 <NavItem>
                     <NavLink style={{ color: "white" }} tag={Link} to="/dashboard">Dashboard</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/matches">Matches</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{color: "white" }} tag={Link} to="/game_dashboard">Games</NavLink>
                 </NavItem>
             </>
         )

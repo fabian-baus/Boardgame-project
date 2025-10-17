@@ -21,3 +21,14 @@ INSERT INTO appusers(id,username,password,authority) VALUES (16,'PYN2175','$2a$1
 INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (1,'Principiante','Si juegas 5 partidas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
 INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Si juegas 25 partidas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
 INSERT INTO achievement(id,name,description,threshold,metric) VALUES (3,'Experto','Si ganas 20 partidas',20.0,'VICTORIES');
+
+
+INSERT INTO match (creator_id,id,finish, start,name)VALUES (4,4,'2025-10-15 12:00:00','2025-10-15 10:00:00','JPA Finished Test Match');
+INSERT INTO match (creator_id,id,finish, start,name)VALUES (4,5,null,null,'JPA Waiting Test Match');
+INSERT INTO match (creator_id,id,finish, start,name)VALUES (4,6,null,'2025-10-15 12:00:00','JPA Playing Test Match');
+
+
+-- Linking the Match (ID 4) to its players using the join table
+INSERT INTO match_players (match_id, player_id) VALUES (4, 4); -- player1
+INSERT INTO match_players (match_id, player_id) VALUES (4, 5); -- player2
+INSERT INTO match_players (match_id, player_id) VALUES (4, 6); -- player3

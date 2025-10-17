@@ -89,9 +89,11 @@ public class SecurityConfiguration {
 			    .requestMatchers(HttpMethod.POST,"/api/v1/achievements/**").hasAuthority(PLAYER)
                 .requestMatchers(HttpMethod.PUT,"/api/v1/achievements/**").hasAuthority(PLAYER)
                 .requestMatchers(HttpMethod.DELETE,"/api/v1/achievements/**").hasAuthority(PLAYER)
-                
+
                 // API restringida para administradores
                 .requestMatchers("/api/v1/users/**").hasAuthority(ADMIN)
+                .requestMatchers("/api/v1/matches/**").hasAnyAuthority(PLAYER, ADMIN)
+
 
                 // El resto denegado
                 .anyRequest().denyAll()
