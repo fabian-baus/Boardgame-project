@@ -18,6 +18,7 @@ import AchievementList from "./achievements/achievementList";
 import AchievementEdit  from "./achievements/achievementEdit";
 import MatchList from "./match/MatchList";
 import GameDashboard from "./game_dashboard/gameDashboard";
+import Profile from "./profile/profile";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
@@ -81,6 +82,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/matches" element={<PrivateRoute><MatchList /></PrivateRoute>} />
         <Route path="/game_dashboard" element={<PrivateRoute><GameDashboard /></PrivateRoute>} />
+        <Route path="/profile" exact={true} element={<PrivateRoute><Profile /></PrivateRoute>} />
       </>
     )
   }

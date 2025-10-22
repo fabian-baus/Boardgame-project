@@ -20,6 +20,7 @@ public class Match extends NamedEntity {
     String name;
     LocalDateTime start;
     LocalDateTime finish;
+    String password;
     @ManyToOne
     @JoinColumn(name = "creator_id")
     User creator;

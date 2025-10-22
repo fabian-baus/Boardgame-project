@@ -24,7 +24,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import es.us.dp1.lx_yy_25_26.my_game.configuration.jwt.AuthEntryPointJwt;
 import es.us.dp1.lx_yy_25_26.my_game.configuration.jwt.AuthTokenFilter;
@@ -91,7 +90,7 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.DELETE,"/api/v1/achievements/**").hasAuthority(PLAYER)
 
                 // API restringida para administradores
-                .requestMatchers("/api/v1/users/**").hasAuthority(ADMIN)
+                .requestMatchers("/api/v1/users/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers("/api/v1/matches/**").hasAnyAuthority(PLAYER, ADMIN)
 
 

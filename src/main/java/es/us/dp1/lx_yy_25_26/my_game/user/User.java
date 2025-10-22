@@ -10,6 +10,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Getter
 @Setter
 @Entity
@@ -18,8 +20,11 @@ public class User extends BaseEntity {
 
 	@Column(unique = true)
 	String username;
-
+    String emailAdress;
+    int age;
+    LocalDate joinDate;
 	String password;
+    String nationality;
 
 	@NotNull
 	@ManyToOne(optional = false)
