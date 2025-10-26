@@ -31,8 +31,6 @@ import java.util.Set;
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Matches", description = "API for the management of Matches")
 public class MatchController {
-    private final UserService userService;
-    private final UserRepository userRepository;
 
     @Getter
     @Setter
@@ -40,26 +38,20 @@ public class MatchController {
     public static class PasswordObject {
         String password;
     }
+    @Getter
+    @Setter
+    public static class MatchCreation {
+        String password;
+        String name;
+    }
     MatchService matchService;
     @Autowired
-    public MatchController(MatchService matchService, UserService userService, UserRepository userRepository) {
+    public MatchController(MatchService matchService) {
         this.matchService = matchService;
-        this.userService = userService;
-        this.userRepository = userRepository;
     }
     @GetMapping
     public List<Match> getAllGames(@ParameterObject() @RequestParam(value="name",required = false) String name, @ParameterObject @RequestParam(value="status",required = false) String status){
-        List<Match> matches = matchService.getAllMatches();
-        if (status != null){
-            if (status.equals("finished")){
-                return matches.stream().filter(match -> match.finish!=null).toList();
-            } else if (status.equals("waiting")){
-                return matches.stream().filter(match -> match.start==null).toList();
-            } else if (status.equals("playing")){
-                return matches.stream().filter(match -> match.start!=null && match.finish == null).toList();
-            }
-        }
-        return matches;
+        return matchService.getMatchByStatus(status);
     }
 
     @GetMapping("/{id}")
@@ -71,14 +63,14 @@ public class MatchController {
     }
 
     @PostMapping()
-    public ResponseEntity<Match> createGame(@Valid @RequestBody Match m, User creator){
-        m=matchService.createMatch(creator, m);
+    public ResponseEntity<Match> createGame(@Valid @RequestBody MatchCreation m, java.security.Principal creator){
+        Match m1 =matchService.createMatch(creator.getName(), m.getName(), m.getPassword());
         URI location = ServletUriComponentsBuilder
             .fromCurrentRequest()
             .path("/{id}")
-            .buildAndExpand(m.getId())
+            .buildAndExpand(m1.getId())
             .toUri();
-        return ResponseEntity.created(location).body(m);
+        return ResponseEntity.created(location).body(m1);
     }
 
     @PutMapping(value="/{id}")

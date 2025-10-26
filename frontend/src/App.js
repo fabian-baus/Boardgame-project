@@ -19,6 +19,7 @@ import AchievementEdit  from "./achievements/achievementEdit";
 import MatchList from "./match/MatchList";
 import GameDashboard from "./game_dashboard/gameDashboard";
 import Profile from "./profile/profile";
+import CreateGame from "./game_dashboard/createGame";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
@@ -63,7 +64,7 @@ function App() {
         <>
           <Route path="/achievements" exact={true} element={<PrivateRoute><AchievementList /></PrivateRoute>} />
           <Route path="/achievements/:achievementId" exact={true} element={<PrivateRoute><AchievementEdit/></PrivateRoute>} />
-
+            <Route path={"/matches/new"} exact={true} element={<PrivateRoute><CreateGame /></PrivateRoute>} />
         </>)
     }
   })

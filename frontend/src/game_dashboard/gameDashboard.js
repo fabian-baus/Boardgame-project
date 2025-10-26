@@ -29,7 +29,7 @@ export default function GameDashboard() {
 
     function handleCreateGame() {
         console.log("Navigating to Create Game Form...");
-        navigate('/game-lobby');
+        navigate('/matches/new');
     }
 
     function handleJoinGame() {
