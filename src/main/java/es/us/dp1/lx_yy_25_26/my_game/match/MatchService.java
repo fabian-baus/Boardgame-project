@@ -82,6 +82,24 @@ public class MatchService {
     public Optional<Match> getMatchById(Integer id) {
         return matchRepository.findById(id);
     }
+    @Transactional(readOnly = true)
+    public List<Match> getMatchByStatus(String status){
+        List<Match> matches = matchRepository.findAll();
+        if (status != null){
+            switch (status) {
+                case "finished" -> {
+                    return matches.stream().filter(match -> match.finish != null).toList();
+                }
+                case "waiting" -> {
+                    return matches.stream().filter(match -> match.start == null).toList();
+                }
+                case "playing" -> {
+                    return matches.stream().filter(match -> match.start != null && match.finish == null).toList();
+                }
+            }
+        }
+        return matches;
+    }
 
     @Transactional
     public void delete(Integer id) {
@@ -89,10 +107,21 @@ public class MatchService {
     }
 
     @Transactional
-    public Match createMatch(User creator, Match match) {
-        match.setCreator(creator);
-        match.getPlayers().add(creator);
-        return matchRepository.save(match);
+    public Match createMatch(String creator, String name, String password) {
+        Match match = new Match();
+        Optional<User> creatorr = userRepository.findByUsername(creator);
+        System.out.println("sus");
+        if (creatorr.isPresent()) {
+            match.setName(name);
+            match.setPassword(password);
+            User s = creatorr.get();
+            match.setCreator(s);
+            match.getPlayers().add(s);
+            return matchRepository.save(match);
+        } else {
+            throw new ResourceNotFoundException("User not found");
+        }
+
     }
 
 }
