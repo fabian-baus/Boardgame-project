@@ -2,29 +2,50 @@ package es.us.dp1.lx_yy_25_26.my_game.match;
 
 
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1/matches")
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Matches", description = "API for the management of Matches")
 public class MatchController {
+    private final UserService userService;
+    private final UserRepository userRepository;
+
+    @Getter
+    @Setter
+    @EqualsAndHashCode()
+    public static class PasswordObject {
+        String password;
+    }
     MatchService matchService;
     @Autowired
-    public MatchController(MatchService matchService) {
+    public MatchController(MatchService matchService, UserService userService, UserRepository userRepository) {
         this.matchService = matchService;
+        this.userService = userService;
+        this.userRepository = userRepository;
     }
     @GetMapping
     public List<Match> getAllGames(@ParameterObject() @RequestParam(value="name",required = false) String name, @ParameterObject @RequestParam(value="status",required = false) String status){
@@ -50,8 +71,8 @@ public class MatchController {
     }
 
     @PostMapping()
-    public ResponseEntity<Match> createGame(@Valid @RequestBody Match m){
-        m=matchService.save(m);
+    public ResponseEntity<Match> createGame(@Valid @RequestBody Match m, User creator){
+        m=matchService.createMatch(creator, m);
         URI location = ServletUriComponentsBuilder
             .fromCurrentRequest()
             .path("/{id}")
@@ -67,7 +88,16 @@ public class MatchController {
         matchService.save(mToUpdate);
         return ResponseEntity.noContent().build();
     }
-
+    @PostMapping(value = "/join/{id}")
+    public ResponseEntity<Void> joinGame(@PathVariable("id")Integer id, java.security.Principal principal, @RequestBody PasswordObject password ){
+        matchService.joinMatch(principal.getName(), id, password.getPassword());
+        return ResponseEntity.ok().build();
+    }
+    @DeleteMapping(value = "/exit/{id}")
+    public ResponseEntity<Void> exitGame(@PathVariable("id")Integer id, java.security.Principal principal){
+        matchService.exitGame(id, principal.getName());
+        return ResponseEntity.ok().build();
+    }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteGame(@PathVariable("id")Integer id){
         if(getMatchById(id)!=null)

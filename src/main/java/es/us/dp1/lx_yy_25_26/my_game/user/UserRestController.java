@@ -15,6 +15,7 @@
  */
 package es.us.dp1.lx_yy_25_26.my_game.user;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -37,6 +38,7 @@ import es.us.dp1.lx_yy_25_26.my_game.auth.payload.response.MessageResponse;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -76,6 +78,7 @@ class UserRestController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<User> create(@RequestBody @Valid User user) {
+        user.setJoinDate(LocalDate.now());
 		User savedUser = userService.saveUser(user);
 		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
 	}
