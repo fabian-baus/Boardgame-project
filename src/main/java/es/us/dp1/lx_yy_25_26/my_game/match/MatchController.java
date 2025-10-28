@@ -54,7 +54,7 @@ public class MatchController {
         return matchService.getMatchByStatus(status);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/getMatch/{id}")
     public Match getMatchById(@PathVariable("id")Integer id){
         Optional<Match> m=matchService.getMatchById(id);
         if(!m.isPresent())
@@ -80,20 +80,26 @@ public class MatchController {
         matchService.save(mToUpdate);
         return ResponseEntity.noContent().build();
     }
+
     @PostMapping(value = "/join/{id}")
     public ResponseEntity<Void> joinGame(@PathVariable("id")Integer id, java.security.Principal principal, @RequestBody PasswordObject password ){
         matchService.joinMatch(principal.getName(), id, password.getPassword());
         return ResponseEntity.ok().build();
     }
-    @DeleteMapping(value = "/exit/{id}")
+    @PostMapping(value = "/remove/{id}")
+    public ResponseEntity<Void> removePlayer(@PathVariable("id") Integer MatchId, java.security.Principal principal, @RequestBody User player){
+        matchService.removePlayer(principal.getName(), MatchId, player);
+        return ResponseEntity.ok().build();
+    }
+    @PostMapping(value = "/exit/{id}")
     public ResponseEntity<Void> exitGame(@PathVariable("id")Integer id, java.security.Principal principal){
         matchService.exitGame(id, principal.getName());
         return ResponseEntity.ok().build();
     }
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGame(@PathVariable("id")Integer id){
+    public ResponseEntity<Void> deleteGame(@PathVariable("id")Integer id, java.security.Principal principal){
         if(getMatchById(id)!=null)
-            matchService.delete(id);
+            matchService.delete(getMatchById(id), principal.getName());
         return ResponseEntity.noContent().build();
     }
 }

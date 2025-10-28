@@ -21,6 +21,7 @@ import GameDashboard from "./game_dashboard/gameDashboard";
 import Profile from "./profile/profile";
 import CreateGame from "./game_dashboard/createGame";
 import GameView from "./game_dashboard/GameView";
+import GameLobby from "./game_dashboard/gameLobby";
 
 
 
@@ -59,7 +60,7 @@ function App() {
                     <Route path="/users/:username" exact={true}
                            element={<PrivateRoute><UserEditAdmin/></PrivateRoute>}/>
                     <Route path="/developers" exact={true} element={<PrivateRoute><DeveloperList/></PrivateRoute>}/>
-
+                    <Route path={"/game-lobby/:id"} exact={true} element={<PrivateRoute><GameLobby /></PrivateRoute>} />
                 </>)
         }
         if (role === "PLAYER") {
@@ -69,6 +70,7 @@ function App() {
                     <Route path="/achievements/:achievementId" exact={true}
                            element={<PrivateRoute><AchievementEdit/></PrivateRoute>}/>
                     <Route path={"/matches/new"} exact={true} element={<PrivateRoute><CreateGame/></PrivateRoute>}/>
+                    <Route path={"/game-lobby/:id"} exact={true} element={<PrivateRoute><GameLobby /></PrivateRoute>} />
                 </>)
         }
     })

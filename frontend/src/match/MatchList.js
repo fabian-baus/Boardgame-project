@@ -12,6 +12,27 @@ const user = tokenService.getUser();
 
 export default function MatchList() {
     const navigate = useNavigate();
+    function handleDeleteGame(match){
+        const url = "/api/v1/matches/" + match.id;
+        const isConfirmed = window.confirm("Are you sure you want to delete the game?");
+        if (isConfirmed) {
+            fetch(url, {
+                method: "DELETE",
+                headers: {"Content-Type": "application/json", "Authorization": `Bearer ${jwt}`},
+                body: JSON.stringify({})
+            }).then(res => {
+                if (res.status === 204) {
+                    setId(Date.now().toString());
+                    setMessage("Game successfully deleted")
+                    setVisible(true)
+                } else {
+                    setMessage("Something went wrong")
+                    setVisible(true)
+                }
+            })
+        }
+        return navigate("./")
+    }
     const handleJoinMatch = (match) => {
         let password = null;
         if (match.password != null){
@@ -46,7 +67,7 @@ export default function MatchList() {
         const isConfirmed = window.confirm("Are you sure you want to exit the game?");
         if (isConfirmed) {
             fetch(backend_url, {
-                method: "DELETE",
+                method: "POST",
                 headers: {"Content-Type": "application/json", "Authorization": `Bearer ${jwt}`},
                 body: JSON.stringify({})
             }).then(res => {
@@ -60,6 +81,9 @@ export default function MatchList() {
             setMessage("Leaving cancelled")
             setVisible(true)
         }
+    }
+    const handleViewMatch = (match) => {
+      navigate("/game-lobby/" + match.id);
     }
     const [searchParams] = useSearchParams();
     const [message, setMessage] = useState(null);
@@ -90,9 +114,7 @@ export default function MatchList() {
                     <td className="text-center">{match.creator ? match.creator.username : ''}</td>
                     <td className="text-center">{players}</td>
                     <td className="text-center">
-                        <ButtonGroup>
-                            {actionButton(match, handleJoinMatch, handleExitMatch)}
-                        </ButtonGroup>
+                        {actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame)}
                     </td>
                 </tr>
             );
@@ -127,7 +149,7 @@ export default function MatchList() {
         </div>
     );
 }
-function actionButton (match, handleJoinMatch, handleExitMatch) {
+function actionButton (match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame) {
     const userInMatch = match.players.some(p => p.username === user.username);
     const matchStarted = (match.start != null);
     const isPrivate = match.password != null;
@@ -153,14 +175,48 @@ function actionButton (match, handleJoinMatch, handleExitMatch) {
             View
         </Button>)
     } else if (!matchStarted && userInMatch) {
-        button = (<Button
-            size="sm"
-            color="danger"
-            aria-label={"join " + match.name}
-            onClick={() => {handleExitMatch(match)}}
-        >
-            Exit
-        </Button>)
+        if (match.creator.username === user.username) {
+            button = (
+                <ButtonGroup>
+                    <Button
+                        size="sm"
+                        color="danger"
+                        aria-label={"join " + match.name}
+                        onClick={() => {handleDeleteGame(match)}}
+                    >
+                        Delete
+                    </Button>
+                    <Button
+                        size="sm"
+                        color="secondary"
+                        aria-label={"join " + match.name}
+                        to={"/archive/" + match.id}
+                        onClick={() => {handleViewMatch(match)}}
+                    >
+                        View
+                    </Button></ButtonGroup>)
+        } else {
+            button = (
+                <ButtonGroup>
+                    <Button
+                        size="sm"
+                        color="danger"
+                        aria-label={"join " + match.name}
+                        onClick={() => {handleExitMatch(match)}}
+                    >
+                        Exit
+                    </Button>
+                    <Button
+                        size="sm"
+                        color="secondary"
+                        aria-label={"join " + match.name}
+                        to={"/archive/" + match.id}
+                        onClick={() => {handleViewMatch(match)}}
+                    >
+                        View
+                    </Button>
+                </ButtonGroup>)
+        }
     } else if (matchStarted && userInMatch && match.finish == null) {
         button = (<Button
             size="sm"
