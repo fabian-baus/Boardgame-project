@@ -73,7 +73,18 @@ public class MatchService {
             matchRepository.save(m.get());
         }
     }
-
+    @Transactional
+    public void removePlayer(String requestor, int matchId, User player){
+        Match m = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User host = userRepository.findByUsername(requestor)
+            .orElseThrow(() -> new ResourceNotFoundException("Host not found"));
+        if (m.creator.getUsername().equals(host.getUsername())) {
+            exitGame(matchId, player.getUsername());
+        } else {
+            throw new AccessDeniedException("You are not the host of this match");
+        }
+    }
     @Transactional(readOnly = true)
     public Optional<Match> getMatchById(Integer id) {
         return matchRepository.findById(id);
@@ -99,8 +110,8 @@ public class MatchService {
     }
 
     @Transactional
-    public void delete(Integer id) {
-        matchRepository.deleteById(id);
+    public void delete(Match match, String requester) {
+        if (match.creator.getUsername().equals(requester)) matchRepository.deleteById(match.getId());
     }
 
     @Transactional
