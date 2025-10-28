@@ -1,0 +1,15 @@
+{
+  "name": "TRI_PRIME",
+  "rotatable": false,
+  "flippable": false,
+  "hexes": [
+    { "localIndex": 0, "system": "III" },
+    { "localIndex": 1, "system": "III" },
+    { "localIndex": 2, "system": "III" },
+    { "localIndex": 3, "system": "III" }
+  ],
+  "edges": [
+    [0,1],
+    [1,2]
+  ]
+}

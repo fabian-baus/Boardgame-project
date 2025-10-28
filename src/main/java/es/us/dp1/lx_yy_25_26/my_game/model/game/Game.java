@@ -13,7 +13,6 @@ public final class Game {
 
     private final Board board;
     private final Rules rules;
-    private final long seed;
 
     // STATE
     private final List<PlayerId> playerIds = new ArrayList<>(3);
@@ -34,7 +33,6 @@ public final class Game {
     public Game(Board board, Rules rules, long seed) {
         this.board = Objects.requireNonNull(board);
         this.rules = Objects.requireNonNull(rules);
-        this.seed  = seed;
     }
 
     // LOBBY
@@ -54,7 +52,7 @@ public final class Game {
             throw new IllegalStateException("Need exactly 3 players to start");
         round = 1;
         startPlayerIndex = 0;
-        board.initializeBoard(seed);
+        board.initializeBoard();
         board.placeStartingPositions(playerIds);
         phase = GamePhase.PLAN;
         System.out.println("Game #" + gameNumber + " started (Round " + round + ")");
