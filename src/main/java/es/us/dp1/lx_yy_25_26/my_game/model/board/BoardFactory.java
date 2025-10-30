@@ -28,7 +28,7 @@ final class BoardFactory {
         List<SectorTemplate> otherTemplates = new ArrayList<>();
 
         for (SectorTemplate t : allTemplates) {
-            if ("TRI_PRIME".equalsIgnoreCase(t.name())) {
+            if ("TRI_PRIME".equalsIgnoreCase(t.getName())) {
                 triPrimeTpl = t;
             } else {
                 otherTemplates.add(t);

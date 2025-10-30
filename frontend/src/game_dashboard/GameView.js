@@ -1,5 +1,7 @@
-import { Container, Row, Col, Card } from "reactstrap";
+import React, { useState, useEffect } from "react";
+import { Container, Row, Col } from "reactstrap";
 import CommandPlanner from "./CommandPlanner";
+import BoardView from "./BoardView";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -14,6 +16,31 @@ const COLORS = {
 };
 
 export default function GameView() {
+    
+    // State for holding ALL sector data (an array)
+    const [allSectors, setAllSectors] = useState(null);
+    const [error, setError] = useState(null);
+
+    // Fetch all sector data when component mounts
+    useEffect(() => {
+        async function fetchAllSectorData() {
+            try {
+                // Fetch ALL templates from the root endpoint
+                const res = await fetch("/api/v1/sector-templates");
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                }
+                const data = await res.json(); // data is now an array
+                setAllSectors(data);
+            } catch (err) {
+                console.error("Failed to fetch sector data:", err);
+                setError(err.message);
+            }
+        }
+        
+        fetchAllSectorData();
+    }, []); // Empty array means this runs once on mount
 
     async function handleSubmit(order) {
         const matchId = 4;     // TODO
@@ -62,28 +89,14 @@ export default function GameView() {
                 style={{ maxWidth: "1400px" }}
             >
                 <Col md="6" className="d-flex justify-content-center mb-4 mb-md-0">
-                    <Card
-                        className="d-flex align-items-center justify-content-center text-white"
-                        style={{
-                            width: "100%",
-                            height: "500px",
-                            borderRadius: "1.25rem",
-                            backgroundColor: COLORS.cardBackground,
-                            border: `2px solid ${COLORS.indigo}`,
-                            boxShadow: "0 20px 25px -5px rgba(0,0,0,0.3)",
-                            fontSize: "1.25rem",
-                            color: COLORS.lightGrayText,
-                        }}
-                    >
-                        <div className="text-center">
-                            <p style={{ fontWeight: "bold", color: COLORS.indigo }}>
-                                Board Placeholder
-                            </p>
-                            <p style={{ fontSize: "0.95rem" }}>
-                                (Game board will be rendered here)
-                            </p>
-                        </div>
-                    </Card>
+                    {/* Pass the *entire array* of sectors.
+                      BoardView's internal logic will handle loading/error states.
+                    */}
+                    <BoardView
+                        sectors={allSectors}
+                        error={error}
+                        COLORS={COLORS}
+                    />
                 </Col>
                 <Col md="6">
                     <CommandPlanner
