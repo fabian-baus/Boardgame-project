@@ -3,7 +3,7 @@ package es.us.dp1.lx_yy_25_26.my_game;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootApplication()
+@SpringBootApplication(scanBasePackages = "es.us.dp1.lx_yy_25_26.my_game")
 public class GameApplication {
 
 	public static void main(String[] args) {

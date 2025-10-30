@@ -14,7 +14,7 @@ public class Board {
     private boolean wired = false;
 
     public void initializeBoard() {
-        BoardFactory.buildStandardInto(this);
+        BoardFactory.populateStandardLayout(this);
     }
 
     public void placeStartingPositions(List<PlayerId> players) {

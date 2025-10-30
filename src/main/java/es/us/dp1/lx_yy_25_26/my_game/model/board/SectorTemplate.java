@@ -1,15 +1,48 @@
 package es.us.dp1.lx_yy_25_26.my_game.model.board;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
-/**
- * Loads sector templates from JSON files in the resources directory.
- */
-public record SectorTemplate(
-    String name,
-    boolean rotatable,
-    boolean flippable,
-    List<HexDef> hexes,
-    List<int[]> edges
-) {
-    public record HexDef(int localIndex, SystemLevel system) {}
+// Converted from record to class for wider compatibility
+public class SectorTemplate {
+
+    private final String name;
+    private final boolean flippable;
+    private final List<HexDef> hexes;
+
+    @JsonCreator // Tells Jackson to use this constructor for deserialization
+    public SectorTemplate(
+        @JsonProperty("name") String name,
+        @JsonProperty("flippable") boolean flippable,
+        @JsonProperty("hexes") List<HexDef> hexes
+    ) {
+        this.name = name;
+        this.flippable = flippable;
+        this.hexes = hexes;
+    }
+
+    // Standard getters
+    public String getName() { return name; }
+    public boolean isFlippable() { return flippable; }
+    public List<HexDef> getHexes() { return hexes; }
+
+
+    // --- Inner class for HexDef ---
+    public static class HexDef {
+        private final int x;
+        private final int y;
+
+        @JsonCreator
+        public HexDef(
+            @JsonProperty("x") int x,
+            @JsonProperty("y") int y
+        ) {
+            this.x = x;
+            this.y = y;
+        }
+
+        public int getX() { return x; }
+        public int getY() { return y; }
+    }
 }
