@@ -32,8 +32,8 @@ const Hexagon = ({ left, top, children, COLORS }) => (
       style={{
         clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
         backgroundColor: COLORS.appBackground,
-        width: `calc(100% - 4px)`,
-        height: `calc(100% - 4px)`,
+        width: `100%`,
+        height: `100%`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -60,7 +60,6 @@ const SectorView = ({ sector, COLORS }) => {
   const { hexes } = sector;
 
   // --- Calculate Bounds ---
-  // Add defensive || 0 in case hexes is empty, preventing Infinity
   const minX = hexes.length > 0 ? Math.min(...hexes.map(h => h.x)) : 0;
   const minY = hexes.length > 0 ? Math.min(...hexes.map(h => h.y)) : 0;
 
@@ -69,7 +68,6 @@ const SectorView = ({ sector, COLORS }) => {
 
   // Pre-calculate positions and find max bounds
   const positionedHexes = hexes.map((hex, i) => {
-    // Add defensive || 0 to hex coordinates
     const normX = (hex.x || 0) - minX;
     const normY = (hex.y || 0) - minY;
 
@@ -77,18 +75,15 @@ const SectorView = ({ sector, COLORS }) => {
     const pixelTop = normY * VERT_SPACING_PX;
 
     if (pixelLeft > maxPixelLeft) maxPixelLeft = pixelLeft;
-    if (pixelTop > maxPixelTop) maxPixelTop = pixelTop; // This was the 'top' bug, ensuring it's fixed
+    if (pixelTop > maxPixelTop) maxPixelTop = pixelTop;
 
     return { hex, i, pixelLeft, pixelTop };
   });
 
-  // Calculate the container size based on content, removing all padding
-  // Add defensive || 0 to prevent NaN from calculations
   const containerWidth = (maxPixelLeft || 0) + HEX_WIDTH_PX;
   const containerHeight = (maxPixelTop || 0) + HEX_HEIGHT_PX;
   // --- End Calculate Bounds ---
 
-  // DEBUGGING: Check for NaN
   if (isNaN(containerWidth) || isNaN(containerHeight)) {
       console.error("SectorView Crash Detected:", { sector, maxPixelLeft, maxPixelTop, containerWidth, containerHeight });
   }
@@ -99,9 +94,8 @@ const SectorView = ({ sector, COLORS }) => {
         position: 'relative',
         width: `${containerWidth}px`,
         height: `${containerHeight}px`,
-        overflow: 'hidden',
+        overflow: 'visible',
         boxSizing: 'border-box',
-        // Make the container itself invisible
       }}
     >
       {positionedHexes.map(({ hex, i, pixelLeft, pixelTop }) => {
