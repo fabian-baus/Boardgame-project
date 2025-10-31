@@ -15,12 +15,33 @@ const Placeholder = ({ message, color, COLORS }) => (
 // --- Constants for Hexagonal Grid Offset ---
 const HEX_GRID_ROW_OFFSET_Y_PX = -18; // Adjust vertically to interlock
 const HEX_GRID_ROW_OFFSET_X_PX = 31;  // Adjust horizontally for staggering
-const HEX_GRID_COL_MARGIN_LEFT_PX = -31; // Negative margin to pull columns together
+// --- Use 0, as this logic was moved to transform ---
+const HEX_GRID_COL_MARGIN_LEFT_PX = 0; 
 
-// --- NEW Constant to re-center the grid ---
-// This counter-acts the rightward shift from the middle row's offset
-const ADJUST_GRID_X = -10; // Adjust this value to 'eye-ball' the center
+// --- Constant to re-center the grid ---
+const ADJUST_GRID_X = 20; // Adjust this value to 'eye-ball' the center
 const ADJUST_GRID_Y = 20;
+
+const INDIVIDUAL_ADJUSTMENTS = [
+  { x: 45, y: 0 }, // Cell 0 (Top-Left)
+  { x: 16, y: 0 }, // Cell 1 (Top-Middle)
+  { x: -28, y: 0 }, // Cell 2 (Top-Right)
+  
+  { x: 0, y: 0 }, // Cell 3 (Mid-Left)
+  { x: -31, y: 0 }, // Cell 4 (Mid-Middle)
+  { x: -44, y: 0 }, // Cell 5 (Mid-Right)
+
+  { x: 45, y: 0 }, // Cell 6 (Bottom-Left)
+  { x: 16, y: 0 }, // Cell 7 (Bottom-Middle)
+  { x: -28, y: 0 }, // Cell 8 (Bottom-Right)
+];
+
+// --- Hitbox Size ---
+const HITBOX_WIDTH_PX = 82;
+const HITBOX_HEIGHT_PX = 105;
+
+// --- Negative margin for columns (moved to transform) ---
+const COL_TRANSFORM_OFFSET_PX = -31;
 
 export default function BoardView({ sectors, error, COLORS }) {
     
@@ -34,9 +55,22 @@ export default function BoardView({ sectors, error, COLORS }) {
         if (sectors.length === 0) {
             return <Placeholder message="No sectors found." COLORS={COLORS} />;
         }
+
+        // --- Sort sectors to ensure consistent order ---
+        const sortedSectors = [...sectors].sort((a, b) => {
+            const idA = a.id || a.name || '';
+            const idB = b.id || b.name || '';
+            const numA = parseInt(String(idA).replace(/[^0-9]/g, ''), 10);
+            const numB = parseInt(String(idB).replace(/[^0-9]/g, ''), 10);
+
+            if (!isNaN(numA) && !isNaN(numB)) {
+                return numA - numB;
+            }
+            return String(idA).localeCompare(String(idB));
+        });
         
-        // Ensure we always have 9 sectors for a 3x3 display, pad with null if less
-        const displaySectors = Array.from({ length: 9 }, (_, i) => sectors[i] || null);
+        // Ensure we always have 9 sectors for a 3x3 display
+        const displaySectors = Array.from({ length: 9 }, (_, i) => sortedSectors[i] || null);
 
 
         return (
@@ -45,38 +79,66 @@ export default function BoardView({ sectors, error, COLORS }) {
                     display: 'grid',
                     gridTemplateColumns: 'repeat(3, auto)',
                     justifyContent: 'center',
-                    alignContent: 'center', // Vertically center the grid
-                    gap: '0rem', // No direct gap, we use transforms for spacing
+                    alignContent: 'center', 
+                    gap: '0rem', 
                     width: '100%',
                     height: '100%',
-                    padding: '0rem', // Reset padding for easier centering
-                    boxSizing: 'border-box', // More predictable layout
-                    overflow: 'hidden', // Hide any overflow from transforms
+                    padding: '0rem', 
+                    boxSizing: 'border-box', 
+                    overflow: 'hidden', 
                     position: 'relative', 
-                    // --- MODIFIED: Apply a counter-transform to re-center ---
                     transform: `translateX(${ADJUST_GRID_X}px) translateY(${ADJUST_GRID_Y}px)`,
                 }}
             >
                 {displaySectors.map((sector, index) => {
-                    if (!sector) return <div key={`empty-${index}`} />; // Render empty div for missing sectors
+                    if (!sector) return <div key={`empty-${index}`} />; 
 
                     const row = Math.floor(index / 3);
-                    const col = index % 3; // Get the column index
+                    const col = index % 3;
+                    
+                    const individualAdjust = INDIVIDUAL_ADJUSTMENTS[index] || { x: 0, y: 0 };
                     
                     let transform = 'scale(1)';
                     let zIndex = 1;
-                    let marginLeft = '0px';
+                    
+                    let baseTranslateX = 0;
+                    let baseTranslateY = 0;
 
-                    if (col === 1 || col === 2) {
-                        marginLeft = `${HEX_GRID_COL_MARGIN_LEFT_PX}px`;
+                    if (row === 1) { // Middle row
+                        baseTranslateX = HEX_GRID_ROW_OFFSET_X_PX;
+                        baseTranslateY = HEX_GRID_ROW_OFFSET_Y_PX;
+                    } else if (row === 2) { // Bottom row
+                        baseTranslateY = HEX_GRID_ROW_OFFSET_Y_PX * 2;
                     }
 
-                    // Apply offset to specific rows for the hex pattern
-                    if (row === 1) { // Middle row (indices 3, 4, 5)
-                        transform += ` translateY(${HEX_GRID_ROW_OFFSET_Y_PX}px) translateX(${HEX_GRID_ROW_OFFSET_X_PX}px)`;
-                    } else if (row === 2) { // Bottom row (indices 6, 7, 8)
-                        transform += ` translateY(${HEX_GRID_ROW_OFFSET_Y_PX * 2}px)`; // Shift down twice as much
+                    let finalTranslateX = baseTranslateX + individualAdjust.x;
+                    const finalTranslateY = baseTranslateY + individualAdjust.y;
+                    
+                    // --- Re-add column offset logic ---
+                    if (col === 1) {
+                        finalTranslateX += COL_TRANSFORM_OFFSET_PX;
+                    } else if (col === 2) {
+                         finalTranslateX += COL_TRANSFORM_OFFSET_PX * 2;
                     }
+                    // --- End re-add ---
+
+                    transform += ` translateY(${finalTranslateY}px) translateX(${finalTranslateX}px)`;
+                    
+                    // --- Define the filter styles ---
+                    const baseFilter = `
+                        drop-shadow(1.5px 0 0 ${COLORS.indigo})
+                        drop-shadow(-1.5px 0 0 ${COLORS.indigo})
+                        drop-shadow(0 1.5px 0 ${COLORS.indigo})
+                        drop-shadow(0 -1.5px 0 ${COLORS.indigo})
+                    `;
+                    
+                    const hoverFilter = `
+                        drop-shadow(2px 0 0 ${COLORS.emerald})
+                        drop-shadow(-2px 0 0 ${COLORS.emerald})
+                        drop-shadow(0 2px 0 ${COLORS.emerald})
+                        drop-shadow(0 -2px 0 ${COLORS.emerald})
+                    `;
+                    // --- End filter styles ---
                     
                     return (
                         <div
@@ -85,27 +147,47 @@ export default function BoardView({ sectors, error, COLORS }) {
                                 display: 'grid',
                                 placeItems: 'center',
                                 position: 'relative', 
-                                transform: transform, // Initial transform state
+                                transform: transform, 
                                 zIndex: zIndex,
-                                marginLeft: marginLeft, // Apply horizontal margin
-                                transition: 'transform 0.2s ease-out, z-index 0.2s ease-out, margin-left 0.2s ease-out',
+                                // --- Apply base filter ---
+                                filter: baseFilter,
+                                transition: 'transform 0.2s ease-out, z-index 0.2s ease-out, filter 0.2s ease-out',
+                                pointerEvents: 'none', 
                             }}
                             onMouseEnter={e => {
                                 const currentTarget = e.currentTarget;
                                 currentTarget.style.zIndex = 10;
                                 const currentTransform = currentTarget.style.transform;
                                 currentTarget.style.transform = `scale(1.2) ${currentTransform.replace('scale(1)', '').trim()}`;
+                                // --- Apply hover filter ---
+                                currentTarget.style.filter = hoverFilter;
                             }}
                             onMouseLeave={e => {
                                 const currentTarget = e.currentTarget;
                                 currentTarget.style.zIndex = 1;
                                 currentTarget.style.transform = transform; 
+                                // --- Revert to base filter ---
+                                currentTarget.style.filter = baseFilter;
                             }}
                         >
-                            <SectorView 
-                                sector={sector} 
-                                COLORS={COLORS} 
+                            {/* Hitbox Div */}
+                            <div 
+                                style={{
+                                    position: 'absolute',
+                                    width: `${HITBOX_WIDTH_PX}px`,
+                                    height: `${HITBOX_HEIGHT_PX}px`,
+                                    zIndex: 5,
+                                    pointerEvents: 'auto',
+                                }}
                             />
+
+                            {/* Visual Sector Div */}
+                            <div style={{ pointerEvents: 'none' }}>
+                                <SectorView 
+                                    sector={sector} 
+                                    COLORS={COLORS} 
+                                />
+                            </div>
                         </div>
                     );
                 })}
