@@ -6,7 +6,7 @@
 
 ---
 
-## 🗓️ Summary
+## Summary
 
 | Member          | Total Hours | Main Focus |
 |-----------------|--------------|-------------|
@@ -18,7 +18,7 @@
 
 ---
 
-## 📅 Daily Breakdown
+## Daily Breakdown
 
 | Date | Anca | Kim | Tyler | Fabian | Luc |
 |------|------|-----|-------|--------|-----|
@@ -39,3 +39,57 @@
 
 
 ---
+
+# Sprint 2 – Time Tracking Log
+
+**Project:** DP1 2025/2026  
+**Sprint Duration:** 6 October – 2 November 2025  
+**Team Members:** Anca Stanoev, Kim Sacher, Tyler Kelsey, Fabian Baus, Luc Henry Hirte
+
+---
+
+## Summary
+
+| Member | Total Hours | Main Focus                                                      |
+|:--|:--:|:----------------------------------------------------------------|
+| Fabian Baus | 33.0 | Game logic, decomposition & integration testing |
+| Tyler Kelsey | 29.0 | Board structure, logic coordination            |
+| Kim Sacher | 28.0 | Game logic implementation                 |
+| Anca Stanoev | 27.5 | UML & layer diagrams, documentation adjustments                 |
+| Luc Henry Hirte | 26.0 | Friend system (Profile page) and pattern documentation          |
+
+---
+
+## Daily Breakdown
+
+| Date | Anca | Kim | Tyler | Fabian | Luc |
+|:--|:--:|:--:|:--:|:--:|:--:|
+| 6 Oct (Mon) | 0 | 0 | 0 | 0 | 0 |
+| 8 Oct (Wed) | 2.5 | 0 | 0 | 1.5 | 0 |
+| 10 Oct (Fri) | 0 | 2.0 | 0 | 0 | 0 |
+| 12 Oct (Sun) | 0 | 0 | 0 | 0 | 2.5 |
+| 13 Oct (Mon) | 3.0 | 0 | 2.5 | 2.0 | 0 |
+| 15 Oct (Wed) | 0 | 3.0 | 2.0 | 0 | 2.0 |
+| 17 Oct (Fri) | 2.5 | 0 | 0 | 2.0 | 0 |
+| 19 Oct (Sun) | 0 | 2.5 | 0 | 0 | 3.0 |
+| 21 Oct (Tue) | 3.5 | 0 | 3.5 | 3.0 | 0 |
+| 23 Oct (Thu) | 0 | 3.5 | 0 | 2.5 | 0 |
+| 24 Oct (Fri) | 2.0 | 4.0 | 3.0 | 3.5 | 2.5 |
+| 26 Oct (Sun) | 0 | 0 | 0 | 0 | 0 |
+| 28 Oct (Tue) | 3.0 | 0 | 3.5 | 3.0 | 2.5 |
+| 30 Oct (Thu) | 0 | 3.0 | 0 | 3.5 | 2.0 |
+| 1 Nov (Sat) | 4.5 | 4.0 | 5.0 | 5.5 | 4.0 |
+| 2 Nov (Sun) | 6.0 | 6.5 | 7.5 | 7.0 | 5.0 |
+| **Total (≈)** | **27.5 h** | **28.0 h** | **29.0 h** | **33.0 h** | **26.0 h** |
+
+---
+
+---
+
+## Notes
+
+- Early sprint: minimal activity (mainly setup and planning).
+- Mid sprint (15–24 Oct): focus on board and game logic; stronger collaboration between Kim, Tyler, and Fabian.
+- Luc finalized the **Friend System** and documentation of applied patterns.
+- Anca completed **UML and Layer Diagrams** toward the end of the sprint.
+- Final integration and testing occurred on **2 Nov**, with Fabian leading the merge and review session.
