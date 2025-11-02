@@ -19,7 +19,7 @@ const COLORS = {
 
 const ALL_CARDS = ["EXPAND", "EXPLORE", "EXTERMINATE"];
 
-export default function CommandPlanner({ onSubmit, disabled = false, colorClass = "emerald" }) {
+export default function CommandPlanner({ game, onSubmit, disabled = false, colorClass = "emerald" }) {
     const [order, setOrder] = useState([]);
     const matchId = getIdFromUrl(2);
     const color = colorClass === "emerald" ? COLORS.emerald : COLORS.indigo;
@@ -27,12 +27,13 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
     const jwt = tokenService.getLocalAccessToken();
     const user = tokenService.getUser();
     const remaining = ALL_CARDS.filter(c => !order.includes(c));
-    const [editing, setEditing] = useState(true);
+    const currentPlayer = game.players.find(pr => pr.user.id === user.id);
+    const hasSubmittedPlan = currentPlayer?.plan?.length > 0;
 
     const add = c => !disabled && order.length < 3 && setOrder([...order, c]);
     const remove = i => !disabled && setOrder(order.filter((_, idx) => idx !== i));
     const move = (i, d) => {
-        if (disabled || !editing) return;
+        if (disabled || hasSubmittedPlan) return;
         const j = i + d;
         if (j < 0 || j >= order.length) return;
         const copy = [...order];
@@ -43,7 +44,6 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
     const submit = () => {
         if (!disabled && order.length === 3) {
             onSubmit?.(order, user, matchId, jwt);
-            setEditing(false);
         }
     }
 
@@ -69,7 +69,7 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
                             {remaining.map(c => (
                                 <Button
                                     key={c}
-                                    disabled={!editing || disabled || order.length >= 3}
+                                    disabled={hasSubmittedPlan || disabled || order.length >= 3}
                                     onClick={() => add(c)}
                                     className="fw-bold border-0"
                                     style={{
@@ -106,9 +106,9 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
                                 >
                                     <span>{i + 1}. {c}</span>
                                     <div className="d-flex gap-2">
-                                        <Button size="sm" disabled={!editing || i === 0} onClick={() => move(i, -1)} style={{ backgroundColor: COLORS.iconBackground }}>↑</Button>
-                                        <Button size="sm" disabled={!editing || i === order.length - 1} onClick={() => move(i, 1)} style={{ backgroundColor: COLORS.iconBackground }}>↓</Button>
-                                        <Button size="sm" disabled={!editing} onClick={() => remove(i)} style={{ backgroundColor: "#8b0000" }}>×</Button>
+                                        <Button size="sm" disabled={hasSubmittedPlan || i === 0} onClick={() => move(i, -1)} style={{ backgroundColor: COLORS.iconBackground }}>↑</Button>
+                                        <Button size="sm" disabled={hasSubmittedPlan || i === order.length - 1} onClick={() => move(i, 1)} style={{ backgroundColor: COLORS.iconBackground }}>↓</Button>
+                                        <Button size="sm" disabled={hasSubmittedPlan} onClick={() => remove(i)} style={{ backgroundColor: "#8b0000" }}>×</Button>
                                     </div>
                                 </ListGroupItem>
                             ))}
@@ -129,15 +129,15 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
                 </Row>
 
                 <div className="d-flex gap-3 mt-4">
-                    {submitCardsButton(editing, setEditing, submit, reset, order, color, hover)}
+                    {submitCardsButton(submit, reset, order, color, hover, hasSubmittedPlan)}
                 </div>
             </CardBody>
         </Card>
     );
 }
-function submitCardsButton(editing, setEditing, submit, reset, order, color, hover) {
+function submitCardsButton(submit, reset, order, color, hover, hasSubmittedPlan) {
     let button;
-    if (editing) {
+    if (!hasSubmittedPlan) {
             button = (
                 <>
                     <Button onClick={reset} disabled={order.length === 0}

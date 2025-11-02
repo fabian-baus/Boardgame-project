@@ -74,7 +74,7 @@ export default function GameView() {
 
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const updatedGame = await res.json();
-            setGame(updatedGame);
+            setRefetch(Date.now().toString());
             console.log("Plan successfully submitted:", updatedGame);
         } catch (err) {
             console.error("Failed to submit plan:", err);
@@ -142,13 +142,13 @@ function actionBoard(game, setGame, onPlansSubmit, onInitialSubmit) {
         return (<CommandPlanner
             onSubmit={onPlansSubmit}
             colorClass="emerald"
+            game={game}
         />)
     } else if (game.phase === "INITIAL_PLACING") {
         return (
             <InitialPlacing
                 onSubmit={onInitialSubmit}
                 game={game}
-                setGame={setGame}
                 />
         )
     }
