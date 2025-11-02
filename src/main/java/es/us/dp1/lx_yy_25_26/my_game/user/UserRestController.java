@@ -18,8 +18,6 @@ package es.us.dp1.lx_yy_25_26.my_game.user;
 import java.time.LocalDate;
 import java.util.List;
 
-import jakarta.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +36,7 @@ import es.us.dp1.lx_yy_25_26.my_game.auth.payload.response.MessageResponse;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -62,7 +60,7 @@ class UserRestController {
 		} else
 			res = (List<User>) userService.findAll();
 		return new ResponseEntity<>(res, HttpStatus.OK);
-	}
+	}	
 
 	@GetMapping("authorities")
 	public ResponseEntity<List<Authorities>> findAllAuths() {
@@ -74,6 +72,13 @@ class UserRestController {
 	public ResponseEntity<User> findById(@PathVariable("id") Integer id) {
 		return new ResponseEntity<>(userService.findUser(id), HttpStatus.OK);
 	}
+
+	@GetMapping("/search")
+	public ResponseEntity<List<User>> searchByUsername(@RequestParam String username) {
+		List<User> users = userService.searchUser(username);
+		return new ResponseEntity<>(users, HttpStatus.OK);
+	}
+
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
