@@ -11,7 +11,7 @@ export default function SearchFriends() {
         if (!searchTerm.trim()) return;
         setLoading(true);
         try {
-            const response = await api.get(`/api/users/search?username=${searchTerm}`);
+            const response = await api.get(`/users/search?username=${searchTerm}`);
             setResults(response.data);
         } catch (error) {
             console.error("Error searching friends:", error);

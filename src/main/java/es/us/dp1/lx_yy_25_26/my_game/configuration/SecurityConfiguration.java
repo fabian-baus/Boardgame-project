@@ -1,12 +1,5 @@
 package es.us.dp1.lx_yy_25_26.my_game.configuration;
 
-import static org.springframework.security.config.Customizer.withDefaults;
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import static org.springframework.security.config.Customizer.withDefaults;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -86,6 +80,7 @@ public class SecurityConfiguration {
                 // API restringida para usuarios autenticados
                 .requestMatchers(HttpMethod.GET,"/api/v1/achievements").authenticated()
                 .requestMatchers(HttpMethod.GET,"/api/v1/achievements/**").authenticated()
+                .requestMatchers(HttpMethod.GET,"/api/v1/friends/**").authenticated()
 
                 // API restringida para jugadores
 			    .requestMatchers(HttpMethod.POST,"/api/v1/achievements/**").hasAuthority(PLAYER)

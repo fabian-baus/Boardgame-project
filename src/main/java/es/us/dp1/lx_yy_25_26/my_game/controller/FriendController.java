@@ -1,6 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,16 +11,15 @@ import org.springframework.web.bind.annotation.RestController;
 import es.us.dp1.lx_yy_25_26.my_game.services.FriendService;
 import lombok.RequiredArgsConstructor;
 
-
-
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
-@RequestMapping("/api/friends")
+@RequestMapping("/api/v1/friends")
 @RequiredArgsConstructor
 
 public class FriendController {
     private final FriendService friendService;
 
-    @PostMapping("/request")
+    @GetMapping("/request")
     public ResponseEntity<?> sendFriendRequest(@RequestParam Integer senderId, @RequestParam Integer receiverId) {
         try {
             friendService.sendFriendRequest(senderId, receiverId);
@@ -29,7 +29,7 @@ public class FriendController {
         }
     }
 
-    @PostMapping("/accept")
+    @GetMapping("/accept")
     public ResponseEntity<?> acceptFriendRequest(@RequestParam Long requestId) {
         try {
             friendService.acceptFriendRequest(requestId);
@@ -46,7 +46,5 @@ public class FriendController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
-    }
-
-    
+    }    
 }

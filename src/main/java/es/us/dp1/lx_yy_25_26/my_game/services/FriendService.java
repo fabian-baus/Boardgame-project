@@ -3,6 +3,7 @@ package es.us.dp1.lx_yy_25_26.my_game.services;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_yy_25_26.my_game.entities.FriendRequest;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Friendship;
@@ -10,12 +11,10 @@ import es.us.dp1.lx_yy_25_26.my_game.repositories.FriendRequestRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.FriendshipRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-
 public class FriendService {
     private final FriendRequestRepository friendRequestRepository;
     private final FriendshipRepository friendshipRepository;
@@ -60,7 +59,7 @@ public class FriendService {
     @Transactional
     public List<User> getFriendsList(Integer userId) {
         User user = userRepository.findById(userId).orElseThrow();
-        List<Friendship> friendships = friendshipRepository.findByUserId(user);
+        List<Friendship> friendships = friendshipRepository.findByUser(user);
         return friendships.stream().map(Friendship::getFriend).toList();
     }
 }
