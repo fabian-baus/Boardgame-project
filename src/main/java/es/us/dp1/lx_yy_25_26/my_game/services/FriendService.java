@@ -1,19 +1,17 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+
+import org.springframework.stereotype.Service;
 
 import es.us.dp1.lx_yy_25_26.my_game.entities.FriendRequest;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Friendship;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.FriendRequestRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.FriendshipRepository;
-
-import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import lombok.RequiredArgsConstructor;
-
+import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +21,7 @@ public class FriendService {
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
 
+    @Transactional
     public void sendFriendRequest(Integer senderId, Integer receiverId) {
         if (senderId.equals(receiverId)) {
             throw new IllegalArgumentException("Cannot send friend request to oneself.");
@@ -45,6 +44,7 @@ public class FriendService {
         friendRequestRepository.save(friendRequest);
     }
 
+    @Transactional
     public void acceptFriendRequest(Long requestId) {
         FriendRequest friendRequest = friendRequestRepository.findById(requestId).orElseThrow();
         if (friendRequest.getStatus() != FriendRequest.RequestStatus.PENDING) {
@@ -57,6 +57,7 @@ public class FriendService {
         friendshipRepository.save(new Friendship(friendRequest.getReceiver(), friendRequest.getSender()));
     }
 
+    @Transactional
     public List<User> getFriendsList(Integer userId) {
         User user = userRepository.findById(userId).orElseThrow();
         List<Friendship> friendships = friendshipRepository.findByUserId(user);
