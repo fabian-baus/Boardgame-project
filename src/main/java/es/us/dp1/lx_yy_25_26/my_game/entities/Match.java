@@ -59,4 +59,13 @@ public class Match extends NamedEntity {
         gamePlayer.setScore(0);
         this.players.add(gamePlayer);
     }
+    public void removePlayer(User user) {
+        if (this.phase != GamePhase.LOBBY) {
+            throw new IllegalStateException("Match is not in LOBBY phase.");
+        }
+        if (this.players.stream().noneMatch(gp -> gp.getUser().equals(user))) {
+            throw new IllegalStateException("Player not in match");
+        }
+        this.players.removeIf(gp -> gp.getUser().equals(user));
+    }
 }

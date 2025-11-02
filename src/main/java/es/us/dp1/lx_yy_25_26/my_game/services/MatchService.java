@@ -75,7 +75,7 @@ public class MatchService {
         Optional<Match> m = matchRepository.findById(id);
         Optional<User> u = userRepository.findByUsername(username);
         if (m.isPresent() && u.isPresent()) {
-            m.get().addPlayer(u.get());
+            m.get().removePlayer(u.get());
             matchRepository.save(m.get());
         }
     }
@@ -165,8 +165,12 @@ public class MatchService {
         System.out.println("[PLAN] matchId=" + matchId + " playerId=" + playerId + " commands=" + commands);
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        GamePlayer gamePlayer = match.getPlayers().stream().filter(p -> p.getId() == playerId).findFirst()
+        System.out.println();
+        GamePlayer gamePlayer = match.getPlayers().stream().filter(p -> p.getUser().getId() == playerId).findAny()
             .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
+        if (gamePlayer.getPlan().size() == 3) {
+            throw new IllegalStateException("Already submitted plans for this round");
+        }
         gamePlayer.setPlan(commands);
         gamePlayerRepository.save(gamePlayer);
         if (allPlansSubmitted(matchId)) match.setPhase(GamePhase.PERFORM);
@@ -178,7 +182,7 @@ public class MatchService {
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
        List<GamePlayer> gamePlayers = match.getPlayers();
        for (GamePlayer gamePlayer : gamePlayers) {
-           if (gamePlayer.getPlan() == null) {return false;}
+           if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}
        }
        return true;
     }

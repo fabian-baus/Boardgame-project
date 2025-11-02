@@ -86,6 +86,7 @@ export default function MatchList() {
       navigate("/game-lobby/" + match.id);
     }
     const handleViewOngoingMatch = (match) => {
+        //TODO authorization
         navigate("/game/" + match.id);
     }
     const [searchParams] = useSearchParams();
