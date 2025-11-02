@@ -2,7 +2,7 @@ package es.us.dp1.lx_yy_25_26.my_game.controller;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlanRequest;
-import es.us.dp1.lx_yy_25_26.my_game.match.MatchService;
+import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

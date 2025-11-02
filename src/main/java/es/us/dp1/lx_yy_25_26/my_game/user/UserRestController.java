@@ -89,6 +89,12 @@ class UserRestController {
 		RestPreconditions.checkNotNull(userService.findUser(id), "User", "ID", id);
 		return new ResponseEntity<>(this.userService.updateUser(user, id), HttpStatus.OK);
 	}
+    @PostMapping(value = "/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<User> updateUser (@PathVariable("id") Integer id, @RequestBody @Valid User user) {
+        RestPreconditions.checkNotNull(userService.findUser(id), "User", "ID", id);
+        return new ResponseEntity<>(this.userService.updateUser(user, id), HttpStatus.OK);
+    }
 
 	@DeleteMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)

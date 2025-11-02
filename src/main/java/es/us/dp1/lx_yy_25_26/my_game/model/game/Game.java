@@ -1,6 +1,5 @@
-package es.us.dp1.lx_yy_25_26.my_game.model.game;
+/*package es.us.dp1.lx_yy_25_26.my_game.model.game;
 
-import es.us.dp1.lx_yy_25_26.my_game.model.board.Board;
 import es.us.dp1.lx_yy_25_26.my_game.model.player.PlayerId;
 
 import java.util.*;
@@ -10,8 +9,6 @@ public final class Game {
 
     private static final AtomicInteger COUNTER = new AtomicInteger(0);
     private final int gameNumber = COUNTER.incrementAndGet();
-
-    private final Board board;
     private final Rules rules;
 
     // STATE
@@ -157,3 +154,4 @@ public final class Game {
         return Collections.unmodifiableMap(score);
     }
 }
+*/

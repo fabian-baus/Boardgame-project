@@ -24,7 +24,7 @@ export default function Profile() {
     const handleSaveChanges = (dataToSave) => {
         fetch(backend_url, {
             headers: {"Content-Type": "application/json", "Authorization": `Bearer ${jwt}`},
-            method: "PUT",
+            method: "POST",
             body: JSON.stringify(dataToSave),
         }).then(r => {
             if (r.status === 200) {

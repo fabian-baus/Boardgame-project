@@ -15,19 +15,23 @@ INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES
 INSERT INTO achievement(id,name,description,threshold,metric) VALUES (3,'Experto','Si ganas 20 partidas',20.0,'VICTORIES');
 
 
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,4,'2025-10-15 12:00:00','2025-10-15 10:00:00','JPA Finished Test Match', 'sus');
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,5,null,null,'JPA Waiting Test Match', null);
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,6,null,'2025-10-15 12:00:00','JPA Playing Test Match', 'sus');
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,7,'2025-10-15 12:00:00','2025-10-15 10:00:00','JPA Finished Test Match wo player1', 'sus');
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,8,null,null,'JPA Waiting Test Match wo player1', null);
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,9,null,'2025-10-15 12:00:00','JPA Playing Test Match wo player1', 'sus');
+-- Updated match inserts with new fields: phase, round, start_player_index, current_perform_index
+INSERT INTO match (creator_id, id, finish, start, name, password, phase, round, start_player_index, current_perform_index) VALUES
+(4, 4, '2025-10-15 12:00:00', '2025-10-15 10:00:00', 'JPA Finished Test Match', 'sus', 'FINISHED', 9, 0, 0),
+(4, 5, null, null, 'JPA Waiting Test Match', null, 'LOBBY', 0, 0, 0),
+(4, 6, null, '2025-10-15 12:00:00', 'JPA Playing Test Match', 'sus', 'PLAN', 1, 0, 0),
+(4, 7, '2025-10-15 12:00:00', '2025-10-15 10:00:00', 'JPA Finished Test Match wo player1', 'sus', 'FINISHED', 9, 0, 0),
+(4, 8, null, null, 'JPA Waiting Test Match wo player1', null, 'LOBBY', 0, 0, 0),
+(4, 9, null, '2025-10-15 12:00:00', 'JPA Playing Test Match wo player1', 'sus', 'PLAN', 1, 0, 0),
+(4, 3, null, null, 'JPA starting 3 players Test Match', 'sus', 'LOBBY', 0, 0, 0),
+(4, 10, null, null, 'JPA Waiting Test Match wo player1', 'sus', 'LOBBY', 0, 0, 0);
 
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,10,null,null,'JPA Waiting Test Match wo player1', 'sus');
 
--- Linking the Match (ID 4) to its players using the join table
-INSERT INTO match_players (match_id, player_id) VALUES (4, 4); -- player1
-INSERT INTO match_players (match_id, player_id) VALUES (4, 5); -- player2
-INSERT INTO match_players (match_id, player_id) VALUES (4, 6); -- player3
-
-INSERT INTO match_players (match_id, player_id) VALUES (5, 4);
-INSERT INTO match_players (match_id, player_id) VALUES (6, 4);
+INSERT INTO game_player (id, match_id, user_id, score) VALUES (1, 4, 4, 0 ); -- player1
+INSERT INTO game_player (id, match_id, user_id, score) VALUES (2, 4, 5, 0 ); -- MFG6187
+INSERT INTO game_player (id, match_id, user_id, score) VALUES (3, 4, 6, 0 ); -- FJK5023
+INSERT INTO game_player (id, match_id, user_id, score) VALUES (4, 3, 4, 0 ); -- player1
+INSERT INTO game_player (id, match_id, user_id, score) VALUES (5, 3, 5, 0 ); -- MFG6187
+INSERT INTO game_player (id, match_id, user_id, score) VALUES (6, 3, 6, 0 ); -- FJK5023
+INSERT INTO game_player (id, match_id, user_id, score) VALUES (7, 5, 4, 0 ); -- player1
+INSERT INTO game_player (id, match_id, user_id, score) VALUES (8, 6, 4, 0 ); -- player1

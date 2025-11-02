@@ -1,0 +1,61 @@
+package es.us.dp1.lx_yy_25_26.my_game.entities;
+
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
+import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@Getter
+@Setter
+@Entity
+@EqualsAndHashCode(of = "id")
+public class Match extends NamedEntity {
+    LocalDateTime start;
+    LocalDateTime finish;
+    String password;
+    @ManyToOne
+    @JoinColumn(name = "creator_id")
+    User creator;
+
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
+    List<GamePlayer> players = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    private GamePhase phase;
+    private int round;
+    private int startPlayerIndex;
+    private int currentPerformIndex;
+
+
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL)
+    @OrderBy("boardIndex ASC")
+    private List<BoardSector> sectors = new ArrayList<>();
+
+    public void addPlayer(User user) {
+        if (this.phase != GamePhase.LOBBY) {
+            throw new IllegalStateException("Match is not in LOBBY phase.");
+        }
+        if (this.players.size() >= 3) {
+            throw new MatchFullException("Game already full");
+        }
+        if (this.players.stream().anyMatch(gp -> gp.getUser().equals(user))) {
+            throw new IllegalStateException("Player already added");
+        }
+
+        GamePlayer gamePlayer = new GamePlayer();
+        gamePlayer.setUser(user);
+        gamePlayer.setMatch(this);
+        gamePlayer.setScore(0);
+        this.players.add(gamePlayer);
+    }
+}

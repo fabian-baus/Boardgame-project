@@ -1,10 +1,10 @@
-package es.us.dp1.lx_yy_25_26.my_game.match;
+package es.us.dp1.lx_yy_25_26.my_game.controller;
 
 
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
-import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -14,17 +14,13 @@ import lombok.Setter;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1/matches")
@@ -101,5 +97,10 @@ public class MatchController {
         if(getMatchById(id)!=null)
             matchService.delete(getMatchById(id), principal.getName());
         return ResponseEntity.noContent().build();
+    }
+    @PostMapping("start/{id}")
+    public ResponseEntity<Void> startGame(@PathVariable("id")Integer id, java.security.Principal principal){
+        matchService.startMatch(id);
+        return ResponseEntity.ok().build();
     }
 }
