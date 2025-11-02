@@ -37,7 +37,7 @@ public final class BoardService {
         List<SectorTemplate> otherTemplates = new ArrayList<>();
 
         for (SectorTemplate t : allTemplates) {
-            if ("TRI_PRIME".equalsIgnoreCase(t.getName())) {
+            if ("SECTOR4".equalsIgnoreCase(t.getName())) {
                 triPrimeTpl = t;
             } else {
                 otherTemplates.add(t);

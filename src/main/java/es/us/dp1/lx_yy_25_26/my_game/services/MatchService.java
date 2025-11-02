@@ -1,6 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
@@ -146,7 +147,7 @@ public class MatchService {
         }
 
         boardService.populateStandardLayout(match);
-        match.setPhase(GamePhase.PLAN);
+        match.setPhase(GamePhase.INITIAL_PLACING);
         match.setRound(1);
         match.setStart(LocalDateTime.now());
         return matchRepository.save(match);
@@ -168,9 +169,54 @@ public class MatchService {
             .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
         gamePlayer.setPlan(commands);
         gamePlayerRepository.save(gamePlayer);
+        if (allPlansSubmitted(matchId)) match.setPhase(GamePhase.PERFORM);
         return toDto(match);
     }
 
+    private boolean allPlansSubmitted (int matchId){
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+       List<GamePlayer> gamePlayers = match.getPlayers();
+       for (GamePlayer gamePlayer : gamePlayers) {
+           if (gamePlayer.getPlan() == null) {return false;}
+       }
+       return true;
+    }
+
+    @Transactional
+    public MatchDto submitInitialPlacement(int matchId, PlacingDto m, String username) {
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (match.getPhase() != GamePhase.INITIAL_PLACING) {
+            throw new IllegalStateException("Game not in placement phase");
+        }
+        User player = match.getPlayers().get(match.getCurrentPerformIndex()).getUser();
+        if (player.getUsername().equals(user.getUsername())) {
+            //TODO add logic to save ship placement in match
+            return toDto(incrementPerformIndex(match));
+        }
+        else throw new AccessDeniedException("It is not your turn");
+    }
+
+    private Match incrementPerformIndex(Match match) {
+        if (match.getPlacementRound() >= 2 || match.getCurrentPerformIndex() > 2) {
+            throw new IllegalStateException("An error occured");
+        }
+        if ((match.getPlacementRound() == 1 && match.getCurrentPerformIndex() == 2)){
+            match.setPhase(GamePhase.PLAN);
+            match.setPlacementRound(2);
+            match.setCurrentPerformIndex(3);
+        } else if (match.getCurrentPerformIndex() == 2) {
+            match.setCurrentPerformIndex(0);
+            match.setPlacementRound(1);
+        } else {
+            match.setCurrentPerformIndex(match.getCurrentPerformIndex() + 1);
+        }
+        return matchRepository.save(match);
+    }
     @Transactional
     public MatchDto performStep(int matchId) {
         Match match = matchRepository.findById(matchId)

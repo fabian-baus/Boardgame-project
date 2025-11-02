@@ -1,8 +1,11 @@
 package es.us.dp1.lx_yy_25_26.my_game.controller;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlanRequest;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,6 +28,12 @@ public class GameController {
     @PostMapping("/{matchId}/plan")
     public MatchDto submitPlan(@PathVariable int matchId, @RequestBody PlanRequest req) {
         return matchService.submitPlan(matchId, req.playerId(), req.commands());
+    }
+
+    /** INITIAL PLACING: Spieler plazieren ihre ersten schiffe */
+    @PostMapping("/{matchId}/placing")
+    public MatchDto submitPlacing(@PathVariable int matchId, @RequestBody PlacingDto placing, java.security.Principal requester) {
+        return matchService.submitInitialPlacement(matchId, placing, requester.getName());
     }
 
     /** PERFORM: Einen Perform-Schritt (0..2) ausführen */
