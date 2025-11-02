@@ -33,6 +33,7 @@ public class Match extends NamedEntity {
     @Enumerated(EnumType.STRING)
     private GamePhase phase;
     private int round;
+    private int placementRound;
     private int startPlayerIndex;
     private int currentPerformIndex;
 

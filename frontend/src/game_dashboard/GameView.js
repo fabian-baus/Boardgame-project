@@ -3,6 +3,9 @@ import { Container, Row, Col } from "reactstrap";
 import CommandPlanner from "./CommandPlanner";
 import BoardView from "./BoardView";
 import getIdFromUrl from "../util/getIdFromUrl";
+import InitialPlacing from "./InitialPlacing";
+import useFetchState from "../util/useFetchState";
+import tokenService from "../services/token.service";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -17,11 +20,23 @@ const COLORS = {
 };
 
 export default function GameView() {
-    
+    const user = tokenService.getUser();
+    const jwt = tokenService.getLocalAccessToken();
     // State for holding ALL sector data (an array)
     const [allSectors, setAllSectors] = useState(null);
     const [error, setError] = useState(null);
+    const [message, setMessage] = useState(null);
+    const [visible, setVisible] = useState(false);
+    const [refetch, setRefetch] = useState(Date.now().toString());
     const id = getIdFromUrl(2);
+    const [game, setGame] = useFetchState(
+        [],
+        "/api/v1/matches/getMatch/" + id,
+        jwt,
+        setMessage,
+        setVisible,
+        refetch
+    )
     // Fetch all sector data when component mounts
     useEffect(() => {
         async function fetchAllSectorData() {
@@ -44,7 +59,7 @@ export default function GameView() {
         fetchAllSectorData();
     }, []); // Empty array means this runs once on mount
 
-    async function handleSubmit(order, user, matchId, jwt) {
+    async function handleSubmitPlans(order, user, matchId, jwt) {
         const playerId = user.id;
 
         try {
@@ -59,12 +74,26 @@ export default function GameView() {
 
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const updatedGame = await res.json();
+            setGame(updatedGame);
             console.log("Plan successfully submitted:", updatedGame);
         } catch (err) {
             console.error("Failed to submit plan:", err);
         }
     }
 
+    async function handleInitialPlacing() {
+        try{
+            const res = await fetch(`/api/v1/matches/${id}/placing`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${jwt}` },
+                body: JSON.stringify({}),
+            })
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            setRefetch(Date.now().toString());
+        } catch (err) {
+            console.error("Failed to submit plan:", err);
+        }
+    }
     return (
         <Container
             fluid
@@ -101,12 +130,26 @@ export default function GameView() {
                     />
                 </Col>
                 <Col md="6">
-                    <CommandPlanner
-                        onSubmit={handleSubmit}
-                        colorClass="emerald"
-                    />
+                    {actionBoard(game, setGame, handleSubmitPlans, handleInitialPlacing)}
                 </Col>
             </Row>
         </Container>
     );
+}
+
+function actionBoard(game, setGame, onPlansSubmit, onInitialSubmit) {
+    if (game.phase === "PLAN") {
+        return (<CommandPlanner
+            onSubmit={onPlansSubmit}
+            colorClass="emerald"
+        />)
+    } else if (game.phase === "INITIAL_PLACING") {
+        return (
+            <InitialPlacing
+                onSubmit={onInitialSubmit}
+                game={game}
+                setGame={setGame}
+                />
+        )
+    }
 }

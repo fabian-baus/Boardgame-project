@@ -55,6 +55,17 @@ export default function BoardView({ sectors, error, COLORS }) {
         if (sectors.length === 0) {
             return <Placeholder message="No sectors found." COLORS={COLORS} />;
         }
+        const sortedSectors = [...sectors.sectorTemplates].sort((a, b) => {
+            const idA = a.id || a.name || '';
+            const idB = b.id || b.name || '';
+            const numA = parseInt(String(idA).replace(/[^0-9]/g, ''), 10);
+            const numB = parseInt(String(idB).replace(/[^0-9]/g, ''), 10);
+            if (!isNaN(numA) && !isNaN(numB)) {
+                return numA - numB;
+            }
+            return String(idA).localeCompare(String(idB));
+        });
+        const displaySectors = Array.from({ length: 9 }, (_, i) => sortedSectors[i] || null);
 
         return (
             <div 
@@ -73,7 +84,7 @@ export default function BoardView({ sectors, error, COLORS }) {
                     transform: `translateX(${ADJUST_GRID_X}px) translateY(${ADJUST_GRID_Y}px)`,
                 }}
             >
-                {sectors.sectorTemplates.map((sector, index) => {
+                {displaySectors.map((sector, index) => {
                     if (!sector) return <div key={`empty-${index}`} />; 
 
                     const row = Math.floor(index / 3);
