@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Container, Row, Col } from "reactstrap";
 import CommandPlanner from "./CommandPlanner";
 import BoardView from "./BoardView";
+import getIdFromUrl from "../util/getIdFromUrl";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -20,18 +21,19 @@ export default function GameView() {
     // State for holding ALL sector data (an array)
     const [allSectors, setAllSectors] = useState(null);
     const [error, setError] = useState(null);
-
+    const id = getIdFromUrl(2);
     // Fetch all sector data when component mounts
     useEffect(() => {
         async function fetchAllSectorData() {
             try {
                 // Fetch ALL templates from the root endpoint
-                const res = await fetch("/api/v1/sector-templates");
+                const res = await fetch("/api/v1/sector-templates/sectors/" + id );
 
                 if (!res.ok) {
                     throw new Error(`HTTP ${res.status}: ${res.statusText}`);
                 }
                 const data = await res.json(); // data is now an array
+                console.log(data);
                 setAllSectors(data);
             } catch (err) {
                 console.error("Failed to fetch sector data:", err);
@@ -42,14 +44,13 @@ export default function GameView() {
         fetchAllSectorData();
     }, []); // Empty array means this runs once on mount
 
-    async function handleSubmit(order) {
-        const matchId = 4;     // TODO
-        const playerId = "P1"; // TODO
+    async function handleSubmit(order, user, matchId, jwt) {
+        const playerId = user.id;
 
         try {
             const res = await fetch(`/api/v1/matches/${matchId}/plan`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${jwt}` },
                 body: JSON.stringify({
                     playerId,
                     commands: order,
@@ -96,6 +97,7 @@ export default function GameView() {
                         sectors={allSectors}
                         error={error}
                         COLORS={COLORS}
+                        matchId={id}
                     />
                 </Col>
                 <Col md="6">

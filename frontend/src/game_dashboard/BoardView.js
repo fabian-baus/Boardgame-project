@@ -44,7 +44,7 @@ const HITBOX_HEIGHT_PX = 105;
 const COL_TRANSFORM_OFFSET_PX = -31;
 
 export default function BoardView({ sectors, error, COLORS }) {
-    
+
     const renderContent = () => {
         if (error) {
             return <Placeholder message={`Error: ${error}`} color="#ef4444" COLORS={COLORS} />;
@@ -55,23 +55,6 @@ export default function BoardView({ sectors, error, COLORS }) {
         if (sectors.length === 0) {
             return <Placeholder message="No sectors found." COLORS={COLORS} />;
         }
-
-        // --- Sort sectors to ensure consistent order ---
-        const sortedSectors = [...sectors].sort((a, b) => {
-            const idA = a.id || a.name || '';
-            const idB = b.id || b.name || '';
-            const numA = parseInt(String(idA).replace(/[^0-9]/g, ''), 10);
-            const numB = parseInt(String(idB).replace(/[^0-9]/g, ''), 10);
-
-            if (!isNaN(numA) && !isNaN(numB)) {
-                return numA - numB;
-            }
-            return String(idA).localeCompare(String(idB));
-        });
-        
-        // Ensure we always have 9 sectors for a 3x3 display
-        const displaySectors = Array.from({ length: 9 }, (_, i) => sortedSectors[i] || null);
-
 
         return (
             <div 
@@ -90,7 +73,7 @@ export default function BoardView({ sectors, error, COLORS }) {
                     transform: `translateX(${ADJUST_GRID_X}px) translateY(${ADJUST_GRID_Y}px)`,
                 }}
             >
-                {displaySectors.map((sector, index) => {
+                {sectors.sectorTemplates.map((sector, index) => {
                     if (!sector) return <div key={`empty-${index}`} />; 
 
                     const row = Math.floor(index / 3);

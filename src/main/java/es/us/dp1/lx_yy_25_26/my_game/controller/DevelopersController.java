@@ -1,4 +1,4 @@
-package es.us.dp1.lx_yy_25_26.my_game.developers;
+package es.us.dp1.lx_yy_25_26.my_game.controller;
 
 import java.io.FileReader;
 import java.io.IOException;

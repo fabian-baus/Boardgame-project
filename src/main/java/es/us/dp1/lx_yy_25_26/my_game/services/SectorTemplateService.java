@@ -1,5 +1,7 @@
-package es.us.dp1.lx_yy_25_26.my_game.model.board;
+package es.us.dp1.lx_yy_25_26.my_game.services;
 
+import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
+import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplateLoader;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,16 +18,16 @@ public class SectorTemplateService {
     public SectorTemplateService() {
         System.out.println("--- [SectorTemplateService] Loading Sector Templates ---");
         List<SectorTemplate> templates = SectorTemplateLoader.loadAll();
-        
+
         this.templatesByName = templates.stream()
                 .collect(Collectors.toMap(
                         SectorTemplate::getName, // Use getter
                         Function.identity()
                 ));
-        
+
         // --- ADDED LOGGING ---
         System.out.println("--- [SectorTemplateService] Successfully loaded " + templatesByName.size() + " templates ---");
-        templatesByName.keySet().forEach(name -> 
+        templatesByName.keySet().forEach(name ->
             System.out.println("    > Loaded template key: \"" + name + "\"")
         );
         System.out.println("---------------------------------------------------------");

@@ -85,6 +85,9 @@ export default function MatchList() {
     const handleViewMatch = (match) => {
       navigate("/game-lobby/" + match.id);
     }
+    const handleViewOngoingMatch = (match) => {
+        navigate("/game/" + match.id);
+    }
     const [searchParams] = useSearchParams();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
@@ -102,7 +105,7 @@ export default function MatchList() {
     const matchesList =
         matches.map((match) => {
             const status = !match.start ? 'Waiting' : (match.finish ? 'Finished' : 'In Progress');
-            const players = match.players ? match.players.map(p => p.username).join(', ') : '';
+            const players = match.players ? match.players.map(p => p.user.username).join(', ') : '';
 
             return (
                 <tr key={match.id}>
@@ -114,7 +117,7 @@ export default function MatchList() {
                     <td className="text-center">{match.creator ? match.creator.username : ''}</td>
                     <td className="text-center">{players}</td>
                     <td className="text-center">
-                        {actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame)}
+                        {actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame, handleViewOngoingMatch)}
                     </td>
                 </tr>
             );
@@ -149,8 +152,8 @@ export default function MatchList() {
         </div>
     );
 }
-function actionButton (match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame) {
-    const userInMatch = match.players.some(p => p.username === user.username);
+function actionButton (match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame, handleViewOngoingMatch) {
+    const userInMatch = match.players.some(p => p.user.username === user.username);
     const matchStarted = (match.start != null);
     const isPrivate = match.password != null;
     let button = null;
@@ -222,10 +225,9 @@ function actionButton (match, handleJoinMatch, handleExitMatch, handleViewMatch,
             size="sm"
             color="success"
             aria-label={"join " + match.name}
-            disabled={true}
-            to={"/game-lobby/" + match.id}
+            onClick={() => {handleViewOngoingMatch(match)}}
         >
-            Playing...
+            View
         </Button>)
     }
     return button;

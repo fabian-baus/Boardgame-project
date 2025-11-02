@@ -1,7 +1,10 @@
-package es.us.dp1.lx_yy_25_26.my_game.webapp; // Check your package name (e.g., .webapp)
+package es.us.dp1.lx_yy_25_26.my_game.controller; // Check your package name (e.g., .webapp)
 
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorDto;
+import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
 import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
-import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplateService;
+import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
+import es.us.dp1.lx_yy_25_26.my_game.services.SectorTemplateService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,9 +19,11 @@ import java.util.Optional; // Import Optional
 public class SectorTemplateController {
 
     private final SectorTemplateService sectorTemplateService;
+    private final BoardService boardService;
 
-    public SectorTemplateController(SectorTemplateService sectorTemplateService) {
+    public SectorTemplateController(SectorTemplateService sectorTemplateService, BoardService boardService) {
         this.sectorTemplateService = sectorTemplateService;
+        this.boardService = boardService;
     }
 
     @GetMapping
@@ -26,6 +31,10 @@ public class SectorTemplateController {
         return ResponseEntity.ok(sectorTemplateService.getAllTemplates());
     }
 
+    @GetMapping("/sectors/{id}")
+    public ResponseEntity<SectorDto> getSectorTemplateById(@PathVariable int id) {
+        return ResponseEntity.ok(boardService.getMatchSectorOrdering(id, new SectorDto()));
+    }
     @GetMapping("/{name}")
     public ResponseEntity<SectorTemplate> getSectorTemplate(@PathVariable String name) {
         // Use the new Optional-based method
