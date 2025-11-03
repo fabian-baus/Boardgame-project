@@ -1,10 +1,15 @@
 # System Design Document
-**Subject:** Design and Testing (Software Engineering Degree, University of Seville)  
-**Academic year:** <!-- e.g., 2025/2026 -->  
-**Group/Team:** <!-- e.g., L4-03 Team 33 -->  
-**Project name:** <!-- e.g., Petris -->  
-**Repository:** <!-- repo URL -->  
-**Members (max. 6):** <!-- Name Surname (US-Id / email @us.es) -->
+**Course:** Diseño y Pruebas (Grado en Ingeniería del Software, Universidad de Sevilla)  
+**Academic year:** 2025/2026 
+**Group:** LI-01 
+**Project Name:** Pocket Imperium  
+**Repository:** https://github.com/gii-is-DP1/dp1-2025-2026-li-1/ 
+**Members (máx. 6):** 
+Kim Sacher (kimsac@alum.us.es
+Luc Henry Hirte (luchir@alum.es.us)
+Fabian Baus (fabbau@alum.es.us)
+Anca Stanoev (ancsta@alum.us.es)
+Tyler Kelsey (not existing)
 
 
 
