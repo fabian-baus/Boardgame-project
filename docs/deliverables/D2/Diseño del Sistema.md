@@ -166,13 +166,13 @@ $\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associ
 
 $\color{magenta}{\textsf{Header - Displays the current round of the game as well as the current phase of the game. This information is passed down via the game state of GameView. }}$
 
-$\color{purple}{\textsf{CommandBoard – Displays all available cards as well as the selected card order. Once the command order is selected the two buttons to either reset or submit the command order are enabled. The functionality to submit the plan is being passed down from game view. It manages a state to store the order of the chosen cards.}}$
-
-$\color{orange}{\textsf{[ Selected Order ] – Displays the currently chosen order. Receives a state from CommandBoard to keep the order of the cards. Includes the description of each chosen command as well as buttons on the right to move commands up, down and remove them from the selected commands. }}$
+🟪 CommandBoard – Displays all available cards as well as the selected card order. Once the command order is selected the two buttons to either reset or submit the command order are enabled. The functionality to submit the plan is being passed down from game view. It manages a state to store the order of the chosen cards.
 
 $\color{purple}{\textsf{[ CommandCard ] – Displays a Card with different text that can be chosen by the player.}}$
 
-$\color{darkblue}{\textsf{ButtonRow  – Contains a button to reset and submit a selected command order. The buttons are disabled if a plan has already been submitted, the submit button is furthermore disabled if not 3 cards were chosen. The information (logged in user, previously submitted plans, functionality for submit button) to perform these checks is being passed down. After submitting a plan a player needs to wait for the rest to submit their plans.}}$
+🟧 [ Selected Order ] – Displays the currently chosen order. Receives a state from CommandBoard to keep the order of the cards. Includes the description of each chosen command as well as buttons on the right to move commands up, down and remove them from the selected commands.
+
+🟦 ButtonRow  – Contains a button to reset and submit a selected command order. The buttons are disabled if a plan has already been submitted, the submit button is furthermore disabled if not 3 cards were chosen. The information (logged in user, previously submitted plans, functionality for submit button) to perform these checks is being passed down. After submitting a plan a player needs to wait for the rest to submit their plans.
 
 $\color{white}{\textsf{BoardCard – Shows the current State including all hexes, placed ships and systems of the board, which is being passed down as game state from GameView. All hexes have coordinates, so the game state can be updated accordingly when players place ships. Each hex should therefore be a button that, on submit displays a ship that has been placed. The logic to propagate placements is also being passed down from GameView. After all plans have been submitted, players are chosen according to the rules to move, add or remove ships from the board.}}$
 
