@@ -47,6 +47,16 @@ public class FriendController {
         }
     }
 
+    @PostMapping("/decline")
+    public ResponseEntity<?> declineFriendRequest(@RequestParam Long requestId) {
+        try {
+            friendService.declineFriendRequest(requestId);
+            return ResponseEntity.ok("Friend request declined.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
     @GetMapping("/list")
     public ResponseEntity<?> getFriendsList(@RequestParam Integer userId) {
         try {

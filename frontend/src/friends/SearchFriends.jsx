@@ -15,7 +15,7 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
             const response = await api.get(`/users/search?username=${searchTerm}`, {
                 headers: { Authorization: `Bearer ${jwt}` },
             });
-            setResults(response.data);
+            setResults(response.data.slice(0, 5)); // limit to first 5 results
         } catch (error) {
             console.error("Error searching friends:", error);
             setMessage("Error searching friends.");
@@ -31,20 +31,21 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
         setReceiverId(userId);
     };
 
-const handleAddFriend = async (receiverId) => {
-    try {
-        await api.post(
-            `/friends/request`,
-            { senderId, receiverId },
-            { headers: { Authorization: `Bearer ${jwt}` } }
-        );
-        setMessage("Friend request sent!");
-        setVisible(true);
-    } catch (error) {
-        setMessage("Error sending friend request.");
-        setVisible(true);
-    }
-};
+    const handleAddFriend = async (receiverId) => {
+                
+        try {
+            await api.post(
+                `/friends/request`,
+                { senderId, receiverId },
+                { headers: { Authorization: `Bearer ${jwt}` } }
+            );
+            setMessage("Friend request sent!");
+            setVisible(true);
+        } catch (error) {
+            setMessage("Error sending friend request.");
+            setVisible(true);
+        }
+    };
 
     return (
         <div className="mb-6">

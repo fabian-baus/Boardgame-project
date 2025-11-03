@@ -37,7 +37,7 @@ public class FriendRequest {
     public enum RequestStatus {
         PENDING,
         ACCEPTED,
-        REJECTED
+        DECLINED
     }
 
     private LocalDateTime createdAt = LocalDateTime.now();

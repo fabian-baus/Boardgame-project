@@ -5,7 +5,7 @@ import FriendsList from "./FriendsList";
 import FriendRequests from "./FriendRequests";
 import SearchFriends from "./SearchFriends";
 
-import { ListGroup } from "react-bootstrap";
+import { Card, Container, Row, Col } from "react-bootstrap";
 import useFetchState from "../util/useFetchState";
 
 const user = tokenService.getUser();
@@ -33,14 +33,6 @@ export default function Friends() {
         setVisible
     );
 
-    const [friendRequests, setFriendRequests] = useFetchState(
-        [],
-        `/api/v1/friends/request?userId=${user.id}&receiverId=${receiverId}`,
-        jwt,
-        setMessage,
-        setVisible
-    );
-
     const [pendingRequests, setPendingRequests] = useFetchState(
         [],
         `/api/v1/friends/pending?userId=${user.id}`,
@@ -58,22 +50,137 @@ export default function Friends() {
     );
 
     return (
-        <div className="max-w-xl mx-auto mt-8 p-4 border rounded-lg shadow-lg">
-            <h2 className="text-2xl font-bold mb-4">Friends</h2>
-            <div className="mb-6">
-                {/* search section */}
-                <SearchFriends searchResults={searchResults} setSearchResults={setSearchResults} jwt={jwt} setMessage={setMessage} setVisible={setVisible} setReceiverId={setReceiverId}/>
-                {/* request section */}
-                <FriendRequests friendRequests={pendingRequests} jwt={jwt} setMessage={setMessage} setVisible={setVisible} />
-                </div>
-                {/* friends list section */}
-                <FriendsList friends={friends} setFriends={setFriends} jwt={jwt} setMessage={setMessage} setVisible={setVisible} />
-                {visible && message && (
-                <div className="mt-4 p-3 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded">
-                    {message}
-                </div>
-            )}
-            
-        </div>
+        <Container
+            fluid
+            className="d-flex justify-content-center align-items-center"
+            style={{
+                minHeight: '100vh',
+                backgroundColor: COLORS.appBackground,
+                padding: '3rem 1rem',
+                fontFamily: 'system-ui, -apple-system, sans-serif',
+            }}
+        >
+
+            <Card
+                className="shadow-lg"
+                style={{
+                    maxWidth: '90vw',
+                    minHeight: '80vh',
+                    marginTop: '-3rem',
+                    width: '90%',
+                    borderRadius: '1.5rem',
+                    backgroundColor: COLORS.cardBackground,
+                    border: `2px solid ${COLORS.emerald}`,
+                }}
+            >
+                <Card.Body className="p-4">
+                    <Row className="g-4">
+                        <Col xs={12}>
+                            <Card.Title
+                                as="h3"
+                                className="fw-bold text-center mb-4"
+                                style={{ color: COLORS.emerald }}
+                            >
+                                Friends
+                            </Card.Title>
+                        </Col>
+
+                        <Col xs={12}>
+                            <Card
+                                className="p-3 border-0 shadow-sm"
+                                style={{
+                                    backgroundColor: COLORS.cardBackground,
+                                    borderRadius: '1rem',
+                                }}
+                            >
+                                <Card.Title
+                                    as="h5"
+                                    className="mb-3"
+                                    style={{ color: COLORS.emerald }}
+                                >
+                                    Search Friends
+                                </Card.Title>
+                                <SearchFriends
+                                    searchResults={searchResults}
+                                    setSearchResults={setSearchResults}
+                                    jwt={jwt}
+                                    setMessage={setMessage}
+                                    setVisible={setVisible}
+                                    setReceiverId={setReceiverId}
+                                />
+                            </Card>
+                        </Col>
+
+                        <Col xs={12} md={6}>
+                            <Card
+                                className="p-3 border-0 shadow-sm h-100"
+                                style={{
+                                    backgroundColor: COLORS.cardBackground,
+                                    borderRadius: '1rem',
+                                }}
+                            >
+                                <Card.Title
+                                    as="h5"
+                                    className="mb-3"
+                                    style={{ color: COLORS.emerald }}
+                                >
+                                    Friend Requests
+                                </Card.Title>
+                                <FriendRequests
+                                    friendRequests={pendingRequests}
+                                    jwt={jwt}
+                                    setMessage={setMessage}
+                                    setVisible={setVisible}
+                                />
+                            </Card>
+                        </Col>
+
+                        <Col xs={12} md={6}>
+                            <Card
+                                className="p-3 border-0 shadow-sm h-100"
+                                style={{
+                                    backgroundColor: COLORS.cardBackground,
+                                    borderRadius: '1rem',
+                                }}
+                            >
+                                <Card.Title
+                                    as="h5"
+                                    className="mb-3"
+                                    style={{ color: COLORS.emerald }}
+                                >
+                                    Your Friends
+                                </Card.Title>
+                                <FriendsList
+                                    friends={friends}
+                                    setFriends={setFriends}
+                                    jwt={jwt}
+                                    setMessage={setMessage}
+                                    setVisible={setVisible}
+                                />
+                            </Card>
+                        </Col>
+
+                        {visible && message && (
+                            <Col xs={12}>
+                                <Card
+                                    className="p-3 border-0 shadow-sm"
+                                    style={{
+                                        backgroundColor: COLORS.iconBackground,
+                                        borderRadius: '1rem',
+                                    }}
+                                >
+                                    <Card.Text
+                                        className="text-center"
+                                        style={{ color: COLORS.lightGrayText }}
+                                    >
+                                        {message}
+                                    </Card.Text>
+                                </Card>
+                            </Col>
+                        )}
+                    </Row>
+                </Card.Body>
+            </Card>
+        </Container>
     );
 }

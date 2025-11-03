@@ -57,6 +57,16 @@ public class FriendService {
     }
 
     @Transactional
+    public void declineFriendRequest(Long requestId) {
+        FriendRequest friendRequest = friendRequestRepository.findById(requestId).orElseThrow();
+        if (friendRequest.getStatus() != FriendRequest.RequestStatus.PENDING) {
+            throw new IllegalArgumentException("Friend request is not pending.");
+        }
+        friendRequest.setStatus(FriendRequest.RequestStatus.DECLINED);
+        friendRequestRepository.save(friendRequest);
+    }
+
+    @Transactional
     public List<User> getFriendsList(Integer userId) {
         User user = userRepository.findById(userId).orElseThrow();
         List<Friendship> friendships = friendshipRepository.findByUser(user);

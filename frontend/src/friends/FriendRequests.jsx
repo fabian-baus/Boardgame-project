@@ -2,8 +2,16 @@ import React, { useEffect, useState } from "react";
 import api from "../services/api";
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
+import { Card, ListGroup, Button, Spinner } from "react-bootstrap";
 
 //                 <FriendRequests friendRequests={friendRequests} setFriendRequests={setFriendRequests} jwt={jwt} setMessage={setMessage} setVisible={setVisible} />
+
+const COLORS = {
+    cardBackground: '#2d3748',
+    emerald: '#10b981',
+    lightGrayText: '#d1d5db',
+    iconBackground: '#4a5568',
+};
 
 export default function FriendRequests({jwt, setMessage, setVisible }) {
     const [loading, setLoading] = useState(false);
@@ -53,28 +61,94 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
         }
     };
 
-    return (
-        <div className="mb-6">
-            <h3 className="text-xl font-semibold mb-2">Pending Friend Requests</h3>
+    const handleDecline = async (requestId) => {
+        try {
+            await api.post(
+                `/friends/decline?requestId=${requestId}`,
+                { requestId },
+                { headers: { Authorization: `Bearer ${jwt}` } }
+            );
+            setMessage("Friend request declined.");
+            setVisible(true);
+            fetchPendingRequests();
+        } catch (error) {
+            console.error("Error declining friend request:", error);
+            setMessage("Error declining friend request.");
+            setVisible(true);
+        }
+    };
+
+return (
+        <Card
+            className="border-0 shadow-sm p-3"
+            style={{
+                backgroundColor: COLORS.cardBackground,
+                borderRadius: '1rem',
+                color: COLORS.lightGrayText,
+            }}
+        >
+            <Card.Title
+                as="h5"
+                className="fw-bold mb-3"
+                style={{ color: COLORS.emerald }}
+            >
+                Pending Friend Requests
+            </Card.Title>
+
             {loading ? (
-                <p>Loading...</p>
+                <div className="d-flex justify-content-center align-items-center py-4">
+                    <Spinner animation="border" variant="success" />
+                </div>
             ) : pendingRequests.length === 0 ? (
-                <p>No pending friend requests.</p>
+                <Card.Text className="text-center" style={{ color: COLORS.lightGrayText }}>
+                    No pending friend requests.
+                </Card.Text>
             ) : (
-                <ul>
+                <ListGroup variant="flush" style={{ backgroundColor: COLORS.cardBackground }}>
                     {pendingRequests.map((request) => (
-                        <li key={request.id} className="mb-2 flex justify-between items-center">
+                        <ListGroup.Item
+                            key={request.id}
+                            className="d-flex justify-content-between align-items-center border-0"
+                            style={{
+                                backgroundColor: COLORS.cardBackground,
+                                color: COLORS.lightGrayText,
+                                borderBottom: `1px solid ${COLORS.iconBackground}`,
+                            }}
+                        >
                             <span>{request.senderUsername}</span>
-                            <button
-                                onClick={() => handleAccept(request.id)}
-                                className="bg-blue-500 text-white px-3 py-1 rounded"
-                            >
-                                Accept
-                            </button>
-                        </li>
+                            <div className="d-flex gap-2">
+                                {/* ✅ Emerald accept button */}
+                                <Button
+                                    variant="success"
+                                    size="sm"
+                                    onClick={() => handleAccept(request.id)}
+                                    className="fw-bold"
+                                    style={{
+                                        backgroundColor: COLORS.emerald,
+                                        borderColor: COLORS.emerald,
+                                    }}
+                                >
+                                    Accept
+                                </Button>
+
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => handleDecline(request.id)}
+                                    className="fw-bold"
+                                    style={{
+                                        backgroundColor: COLORS.iconBackground,
+                                        borderColor: COLORS.lightGrayText,
+                                        color: COLORS.lightGrayText,
+                                    }}
+                                >
+                                    Decline
+                                </Button>
+                            </div>
+                        </ListGroup.Item>
                     ))}
-                </ul>
+                </ListGroup>
             )}
-        </div>
+        </Card>
     );
 }
