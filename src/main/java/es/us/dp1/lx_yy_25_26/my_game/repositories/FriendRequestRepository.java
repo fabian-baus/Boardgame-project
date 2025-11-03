@@ -10,9 +10,10 @@ import es.us.dp1.lx_yy_25_26.my_game.user.User;
 
 
 public interface FriendRequestRepository extends CrudRepository<FriendRequest, Long> {
-    List<FriendRequest> findByReceiverAndStatus(User receiverId, FriendRequest.RequestStatus status);
-    List<FriendRequest> findBySenderAndStatus(User senderId, FriendRequest.RequestStatus status);
-    Optional<FriendRequest> findBySenderAndReceiver(User senderId, User receiverId);
+    List<FriendRequest> findByReceiverAndStatus(User receiver, FriendRequest.RequestStatus status);
+    List<FriendRequest> findBySenderAndStatus(User sender, FriendRequest.RequestStatus status);
+    Optional<FriendRequest> findBySenderAndReceiver(User sender, User receiver);
+
 }
 
 

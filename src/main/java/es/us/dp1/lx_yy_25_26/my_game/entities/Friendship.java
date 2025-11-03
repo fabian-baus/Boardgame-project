@@ -12,6 +12,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+
+
 
 @Entity
 @Data
@@ -19,6 +23,8 @@ import lombok.Data;
     @UniqueConstraint(columnNames = {"user_id", "friend_id"})
 })
 
+@Getter
+@Setter
 public class Friendship {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)

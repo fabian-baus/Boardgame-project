@@ -4,14 +4,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.FriendRequestDto;
 import es.us.dp1.lx_yy_25_26.my_game.services.FriendService;
 import lombok.RequiredArgsConstructor;
 
-@CrossOrigin(origins = "http://localhost:3000")
+
+
+@CrossOrigin(
+    origins = "http://localhost:3000",
+    methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS}
+)
 @RestController
 @RequestMapping("/api/v1/friends")
 @RequiredArgsConstructor
@@ -19,17 +27,17 @@ import lombok.RequiredArgsConstructor;
 public class FriendController {
     private final FriendService friendService;
 
-    @GetMapping("/request")
-    public ResponseEntity<?> sendFriendRequest(@RequestParam Integer senderId, @RequestParam Integer receiverId) {
+    @PostMapping("/request")
+    public ResponseEntity<?> sendFriendRequest(@RequestBody FriendRequestDto request) {
         try {
-            friendService.sendFriendRequest(senderId, receiverId);
+            friendService.sendFriendRequest(request.getSenderId(), request.getReceiverId());
             return ResponseEntity.ok("Friend request sent.");
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    @GetMapping("/accept")
+    @PostMapping("/accept")
     public ResponseEntity<?> acceptFriendRequest(@RequestParam Long requestId) {
         try {
             friendService.acceptFriendRequest(requestId);
@@ -46,5 +54,14 @@ public class FriendController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
-    }    
+    }
+
+    @GetMapping("/pending")
+    public ResponseEntity<?> getPendingRequests(@RequestParam Integer userId) {
+        try {
+            return ResponseEntity.ok(friendService.getPendingRequests(userId));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

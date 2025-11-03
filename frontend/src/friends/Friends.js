@@ -11,7 +11,13 @@ import useFetchState from "../util/useFetchState";
 const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
-
+const COLORS = {
+    appBackground: '#1a1d29',
+    cardBackground: '#2d3748',
+    emerald: '#10b981',
+    lightGrayText: '#d1d5db',
+    iconBackground: '#4a5568',
+};
 
 export default function Friends() {
     const [message, setMessage] = useState(null);
@@ -35,6 +41,14 @@ export default function Friends() {
         setVisible
     );
 
+    const [pendingRequests, setPendingRequests] = useFetchState(
+        [],
+        `/api/v1/friends/pending?userId=${user.id}`,
+        jwt,
+        setMessage,
+        setVisible
+    );
+
     const [searchResults, setSearchResults] = useFetchState(
         [],
         `/api/v1/users/search?username=${user.username}`,
@@ -50,7 +64,7 @@ export default function Friends() {
                 {/* search section */}
                 <SearchFriends searchResults={searchResults} setSearchResults={setSearchResults} jwt={jwt} setMessage={setMessage} setVisible={setVisible} setReceiverId={setReceiverId}/>
                 {/* request section */}
-                <FriendRequests friendRequests={friendRequests} setFriendRequests={setFriendRequests} jwt={jwt} setMessage={setMessage} setVisible={setVisible} />
+                <FriendRequests friendRequests={pendingRequests} jwt={jwt} setMessage={setMessage} setVisible={setVisible} />
                 </div>
                 {/* friends list section */}
                 <FriendsList friends={friends} setFriends={setFriends} jwt={jwt} setMessage={setMessage} setVisible={setVisible} />

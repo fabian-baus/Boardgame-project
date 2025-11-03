@@ -62,4 +62,10 @@ public class FriendService {
         List<Friendship> friendships = friendshipRepository.findByUser(user);
         return friendships.stream().map(Friendship::getFriend).toList();
     }
+
+    @Transactional
+    public List<FriendRequest> getPendingRequests(Integer userId) {
+        User user = userRepository.findById(userId).orElseThrow();
+    return friendRequestRepository.findByReceiverAndStatus(user, FriendRequest.RequestStatus.PENDING);
+}
 }
