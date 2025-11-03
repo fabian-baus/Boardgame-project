@@ -166,11 +166,13 @@ $\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associ
 
 $\color{magenta}{\textsf{Header - Displays the current round of the game as well as the current phase of the game. This information is passed down via the game state of GameView. }}$
 
-$$
-\color{purple}{\textsf{
-CommandBoard – Displays all available cards as well as the selected card order once these are selected and two buttons to either reset or submit the command order. The functionality to submit the plan is being passed down from game view. It manages a state to store the order of the chosen cards.
-}}
-$$
+$\textcolor{purple}{
+CommandBoard – Displays all available cards.
+Shows the selected card order once cards are chosen.
+Includes two buttons to either reset or submit the command order.
+The functionality to submit the plan is passed down from GameView.
+CommandBoard maintains a state to store the order of the chosen cards.
+}$
 $\color{purple}{\textsf{[ CommandCard ] – Displays a Card with different text that can be chosen by the player.}}$
 
 $\color{orange}{\textsf{[ Selected Order ] – Displays the currently chosen order. Receives a state from CommandBoard to keep the order of the cards. Includes the description of each chosen command as well as buttons on the right to move commands up, down and remove them from the selected commands. }}$
