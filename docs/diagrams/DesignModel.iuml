@@ -1,5 +1,5 @@
 @startuml
-title Domain/Design Diagram (Styled · Navigability · Error Links)
+title Domain Model
 
 left to right direction
 skinparam linetype ortho
