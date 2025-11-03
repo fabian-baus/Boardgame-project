@@ -74,25 +74,132 @@ In this case, since mermaid does not support the definition of packages, we have
 In this section we will process the game board mockup (or mockups if the board changes in the different phases of the game). We will label the areas of each of the screens to identify components to implement. For each mockup, the component hierarchy tree will be specified, as well as, for each component, the state it needs to maintain, the API calls it must perform, and the global configuration parameters we consider each specific component needs to use.
 For example, for the user metrics visualization screen in a hypothetical social game module:
 
-![Descomposición en componentes de la interfaz de estadísticas](https://github.com/gii-is-DP1/react-petclinic/assets/756431/12b36c37-39ed-422e-b8d9-56c94753cbdc)
+![Game Dashboard](../../../src/main/resources/images/Game_dashboard.png)
 
  App – Main component of the application
 
-$\color{orange}{\textsf{NavBar – Side navigation bar}}$
+Game Dashboard - Main component of this mockup. Defines the onSubmit functions for the action cards and returns the page to the App component.
+$\color{red}{\textsf{NavBar – Navigation bar at the top}}$
 
-$\color{darkred}{\textsf{[ NavButton ]. Displays a navigation button with an associated icon.}}$
+$\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associated textual description.}}$
 
-$\color{darkblue}{\textsf{UserNotificationArea – Area for notifications and identification of the current user}}$
+$\color{white}{\textsf{Header - Displays the Header of the current page}}$
 
-$\color{blue}{\textsf{MetricsBar – In this component the main game metrics are displayed. 4 metrics will be shown: games played, points earned, total time, and cards played.}}$
+$\color{purple}{\textsf{ActionCardTable – In this component the action cards will be displayed in seperate columns. There will be one row for creating a game and one for joining an existing game.}}$
 
-$\color{darkgreen}{\textsf{[ MetricWell ] – Provides the value and the weekly increment of a specific metric. }}$
+$\color{magenta}{\textsf{[ ActionCard ] – Displays an action card. Needs to maintain the states for hovering the card and button, so the card and button expand when hovered. Uses configured functions from the Main Container to handle navigation on submit of the buttons.}}$
 
-$\color{purple}{\textsf{GamesEvolutionChart – Shows the trend of evolution in the last 4 months regarding games played, won, lost, and abandoned.}}$
 
-$\color{yellow}{\textsf{PopularCardsChart – Shows the proportion of the N (configuration parameter) most played cards in the game by the player.}}$
+![Game Dashboard](../../../src/main/resources/images/Profile.png)
 
-$\color{red}{\textsf{FrequentCoPlayersTable – Shows the players with whom most games have been played (in groups of M, where M is a parameter defined by the component’s configuration). Specifically, the name, date of the last game, player’s location, percentage of games played by both in which the user has won, and whether the player is a friend of the user will be displayed.}}$ 
+App – Main component of the application
+
+$\color{red}{\textsf{NavBar – Navigation bar at the top}}$
+
+$\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associated textual description.}}$
+
+$\color{magenta}{\textsf{ProfileCard - Main component of this mockup. Defines the onSubmit functions for the saving changes, discarding changes and editing the profile picture and returns the page built of the components to the App component. It handles the user State and for that performs and api call to get the user. It also defines the functions to save changes on profile information and profile picture and passes them down. It contains one big profile Card that contains to the left a row with the profile picture and editing options. On the right row it contains in the upper columns user information and in the lower column the most important user statistics. }}$
+
+$\color{yellow}{\textsf{ProfileStatistics – This Card contains a List with Profile Statistics. It performs an api call to the statistics endpoint to get the necessary inforamtion.}}$
+
+$\color{black}{\textsf{[ StatisticsItem ] – Displays one of the three main statistics (Games Played, Win Rate and Total Score). These props are passed down from the profileStatistics Component.}}$
+
+$\color{purple}{\textsf{[ ProfileInformation ] – This card contains Information about the user, specifically the immutable username and the mutable email-adress, age and nationality, which are displayed in an editable list. This information gets passed down from the Main Component that handles the user state. It has a button to save changes and needs to manage a state that decides whether the user is editing or not and thus enable or disable editing in the list items. To save the changes it makes an api call via a fucntion that is passed down from the Main Component.}}$
+
+$\color{white}{\textsf{[ InformationItem ] – This item contains the information and gets the editing state form the Profile Component. If editing is enabled, every item except username can be edited otherwise editing is disabled.}}$
+
+$\color{darkred}{\textsf{[ ProfileSidebar ] – This sidebar displays the profile picture as well as username and role of the player. This information gets passed down from the main component. It also contains a button to edit the profile picture.}}$
+
+![Game Dashboard](../../../src/main/resources/images/Game_Lobby.png)
+
+App – Main component of the application
+
+GameLobby - Main component of this mockup. Performs an api call to get the game information from the backend and handles the match state. Defines the page with header, a player card list and two button rows below. Passes the functions to kick players, delete, exit or start a game down and returns the rendered page.
+
+$\color{red}{\textsf{NavBar – Navigation bar at the top}}$
+
+$\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associated textual description.}}$
+
+$\color{white}{\textsf{Header - Displays the match name and the number of missing players. This information is passed down from the Main Component.}}$
+
+$\color{green}{\textsf{ProfileCardTable – Returns a table of playercards that contain the player information. Contains at maximum 3 playercards. Information about the current players is passed down from the main Component.}}$
+
+$\color{magenta}{\textsf{[ ProfileCardItem ] – Defines a playercard that contains and displays the profile picture, the username and the kind of player (host/player). Displays a remove player button if the player logged-in is the host of the game. The information needed as well as the function to kick a player from a match is passed down. Handles the state if a mouse enters the card to enhance visuals.}}$
+
+$\color{purple}{\textsf{ Startbutton  – Displays a button to start the match. If the logged-in user is the host it displays a startbutton, that is disabled until 3 players are in the lobby, for all other players it just renders a paragraph saying "waiting for host to start the game". The function to start a game as well as the user information and the logged-in user information is passed down from the main component. }}$
+
+$\color{green}{\textsf{ Footer  – Displays a table with two rows, containing either a button to leave the lobby or the game.}}$
+
+$\color{darkblue}{\textsf{[ FooterRowItem ] – Displays a button with functionality that is passed down. It is either a button to leave the lobby and return to the matchlist, without leaving the game or to leave/delete the game. The button to delete the game is only shown if the logged-in user is the host of the game. All functionality like user information and functions to leave the lobby and match are passed down.}}$
+
+![Game Dashboard](../../../src/main/resources/images/Game_Initial.png)
+
+App – Main component of the application
+
+GameView - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children.
+
+InitialView - Receives all functionality passed down by GameView and passes it on to its children to aggregate it as a card and returns this whole card.
+
+$\color{red}{\textsf{NavBar – Navigation bar at the top}}$
+
+$\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associated textual description.}}$
+
+$\color{white}{\textsf{Header - Displays the match name and the current phase. This information is passed down from GameView.}}$
+
+$\color{magenta}{\textsf{DistributeActionCard – Is displayed during the initial ship-distribution phase. Shows a Card that has a button to finish the turn. This button is disabled unless 2 ships were placed and does not show if it is not the logged-in users turn. The function that is executed on submit of this button is being passed down from GameView.}}$
+
+$\color{purple}{\textsf{BoardCard – Shows the current State including all hexes, placed ships and systems of the board, which is being passed down as game state from GameView. All hexes have coordinates, so the game state can be updated accordingly when players place ships. Each hex should therefore be a button that, on submit displays a ship that has been placed. The logic to propagate placements is also being passed down from GameView. }}$
+
+$\color{green}{\textsf{[ Hex ] –  Each hex of the board is clickable to add ships to it. Functionality to save ship placement is being passed down.}}$
+
+![Game Dashboard](../../../src/main/resources/images/Game_Plan.png)
+
+App – Main component of the application
+
+GameView - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children.
+
+PlanView - Receives all functionality passed down by GameView and passes it on to its children to aggregate it as a card and returns this whole card.
+
+$\color{red}{\textsf{NavBar – Navigation bar at the top}}$
+
+$\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associated textual description.}}$
+
+$\color{magenta}{\textsf{Header - Displays the current round of the game as well as the current phase of the game. This information is passed down via the game state of GameView. }}$
+
+🟪 CommandBoard – Displays all available cards as well as the selected card order. Once the command order is selected the two buttons to either reset or submit the command order are enabled. The functionality to submit the plan is being passed down from game view. It manages a state to store the order of the chosen cards.
+
+$\color{purple}{\textsf{[ CommandCard ] – Displays a Card with different text that can be chosen by the player.}}$
+
+🟧 [ Selected Order ] – Displays the currently chosen order. Receives a state from CommandBoard to keep the order of the cards. Includes the description of each chosen command as well as buttons on the right to move commands up, down and remove them from the selected commands.
+
+🟦 ButtonRow  – Contains a button to reset and submit a selected command order. The buttons are disabled if a plan has already been submitted, the submit button is furthermore disabled if not 3 cards were chosen. The information (logged in user, previously submitted plans, functionality for submit button) to perform these checks is being passed down. After submitting a plan a player needs to wait for the rest to submit their plans.
+
+$\color{white}{\textsf{BoardCard – Shows the current State including all hexes, placed ships and systems of the board, which is being passed down as game state from GameView. All hexes have coordinates, so the game state can be updated accordingly when players place ships. Each hex should therefore be a button that, on submit displays a ship that has been placed. The logic to propagate placements is also being passed down from GameView. After all plans have been submitted, players are chosen according to the rules to move, add or remove ships from the board.}}$
+
+$\color{green}{\textsf{[ Hex ] –  Each hex of the board is clickable to add ships to it. Functionality to save ship placement is being passed down.}}$
+
+![Game Dashboard](../../../src/main/resources/images/Game_End.png)
+
+App – Main component of the application
+
+GameView - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children. At the end of the game it displays the EndView.
+
+EndView - Receives all functionality passed down by GameView and passes it on to its children to aggregate it as a page and returns this whole card.
+
+$\color{orange}{\textsf{NavBar – Navigation bar at the top}}$
+
+$\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associated textual description.}}$
+
+$\color{white}{\textsf{Ranking - Displays 3 cards with the positioning of each player. The information is passed down via the game state.}}$
+
+$\color{magenta}{\textsf{ButtonRow – Displays two rows with a button each. One button to play again, which would add the same players in a lobby again if all players press this button and one button to start a new game. This functionality is passed down from GameView.}}$
+
+$\color{red}{\textsf{StatisticsCard – Shows a Statistics card, containing for one the duration of the match and 3 additional cards displaying the sectors lost and conquered of each player.}}$
+
+$\color{green}{\textsf{[ TimeCard ] –  Displays a card that shows the time of the game played. The game information is passed town from the main component.}}$
+
+$\color{blue}{\textsf{[ PlayerCard ] –  Displays a card for each player that participated in the game and the sectors conquered and lost for each one. It also displays the winner and the fastest and slowest player. The necessary information is also being passed down via the game state from gameView. }}$
+
 
 ## Design and Architectural Patterns Applied
 In this section specify the set of design and architectural patterns applied during the project. To specify the application of each pattern, you can use the following template:

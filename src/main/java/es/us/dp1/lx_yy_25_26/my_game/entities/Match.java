@@ -55,6 +55,7 @@ public class Match extends NamedEntity {
 
         GamePlayer gamePlayer = new GamePlayer();
         gamePlayer.setUser(user);
+        gamePlayer.setName(user.getUsername());
         gamePlayer.setMatch(this);
         gamePlayer.setScore(0);
         this.players.add(gamePlayer);

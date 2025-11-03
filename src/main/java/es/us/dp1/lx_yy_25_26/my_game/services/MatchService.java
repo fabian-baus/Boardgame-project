@@ -165,7 +165,6 @@ public class MatchService {
         System.out.println("[PLAN] matchId=" + matchId + " playerId=" + playerId + " commands=" + commands);
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        System.out.println();
         GamePlayer gamePlayer = match.getPlayers().stream().filter(p -> p.getUser().getId() == playerId).findAny()
             .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
         if (gamePlayer.getPlan().size() == 3) {
