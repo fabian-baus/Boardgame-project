@@ -55,7 +55,7 @@
 | Fabian Baus | 33.0 | Game logic, decomposition & integration testing |
 | Tyler Kelsey | 29.0 | Board structure, logic coordination            |
 | Kim Sacher | 28.0 | Game logic implementation                 |
-| Anca Stanoev | 27.5 | UML & layer diagrams, documentation adjustments                 |
+| Anca Stanoev | 27.5 | UML & layer diagrams, documentation adjustments, game logic contribution                 |
 | Luc Henry Hirte | 26.0 | Friend system (Profile page) and pattern documentation          |
 
 ---
