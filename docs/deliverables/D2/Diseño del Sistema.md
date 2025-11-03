@@ -274,6 +274,84 @@ As a group we would like to be able to test with a sufficient set of real data, 
 *Justification of the adopted solution*  
 As we consider layered architecture fundamental and we don’t want to give up agile work during application development, we selected design alternative 1.c.  
 
+### Decision 2: Use of a layered architecture (Controller–Service–Repository)
+#### Problem Description
+To manage code complexity and promote scalability, we needed to decide how to structure the backend modules (controllers, services, repositories). Some early prototypes mixed persistence logic directly in controllers.
+
+#### Evaluated solution alternatives:  
+Alternative 2.a: Implement controllers that directly access the repository layer.
+Advantages: Simple and fast for small applications.
+Disadvantages: Violates separation of concerns, hard to test, and difficult to maintain.
+
+Alternative 2.b: Introduce a service layer to encapsulate business logic, ensuring that controllers only handle HTTP communication.
+Advantages: Clear separation between API, logic, and persistence; easier testing and reuse of logic.
+Disadvantages: Slightly more boilerplate code.
+
+#### Justification of the adopted solution:
+
+We chose Alternative 2.b, adding a dedicated service layer. This enables unit testing of services without controllers and supports future scalability (e.g., adding caching, validation, or asynchronous operations).
+
+### Decision 3: Template System for Sector Generation
+Problem description:
+
+In Pocket Imperium, the central and outer sectors have predefined layouts (system types, starting positions, etc.). We needed a way to generate these sectors consistently at game initialization without hardcoding their structures.
+
+#### Evaluated solution alternatives:
+
+Alternative 3.a: Hardcode all sector layouts in code.
+Advantages: Fast to implement.
+Disadvantages: Difficult to modify or reuse; not scalable.
+
+Alternative 3.b: Create Sector Template entities with metadata for system types and hex layouts, loaded from configuration or the database.
+Advantages: Reusable templates, easy to extend with new maps.
+Disadvantages: Requires more setup.
+
+#### Justification of the adopted solution:
+
+We chose Alternative 3.b, defining SectorTemplate entities that describe the hex layout, system distribution, and coordinates.
+During game initialization, the backend instantiates actual Sector objects based on these templates.
+This approach allows custom maps and facilitates future expansions with new sector types or random generation.
+
+### Design Decision 4: User Profile Data Structure
+#### Problem description:
+
+User profiles must persist across games, storing statistics like total victories, defeats, and ELO rating. We needed a structure that allows easy updates after each match without redundancy.
+
+#### Evaluated solution alternatives:
+
+Alternative 4.a: Store minimal data (username, password) and compute statistics on demand.
+Advantages: Simpler data model.
+Disadvantages: Requires expensive queries across match history.
+
+Alternative 4.b: Maintain a UserProfile entity linked to a UserAccount, storing aggregated statistics updated after each game.
+Advantages: Fast lookups, easier to show leaderboards.
+Disadvantages: Requires updates after every match.
+
+#### Justification of the adopted solution:
+
+We implemented Alternative 4.b, introducing a UserProfile entity linked 1:1 with User.
+The profile includes fields for matches played, victories, defeats, and average ranking. After each completed game, the backend updates these aggregates via the ProfileService.
+
+### Decision 5: Player–Game Relationship
+#### Problem description:
+
+Each player can participate in multiple games, but each game must maintain references to its participants for synchronization and scoring.
+
+#### Evaluated solution alternatives:
+
+Alternative 5.a: Store user IDs directly within the Game entity.
+Advantages: Simple schema.
+Disadvantages: Limits flexibility for player-specific data in each match.
+
+Alternative 5.b: Introduce a PlayerInGame join entity linking User and Game, storing game-specific information.
+Advantages: Supports per-game customization and clear relationships.
+Disadvantages: Slightly more complex schema.
+
+#### Justification of the adopted solution:
+
+We implemented Alternative 5.b, defining a PlayerInGame entity with references to both User and Game.
+This design allows tracking player state, command choices, and final results individually, simplifying synchronization and scoring logic during turn resolution.
+
 ## Applied Refactorings
 
 If you have made refactorings in your code, you can document them using the following format:
