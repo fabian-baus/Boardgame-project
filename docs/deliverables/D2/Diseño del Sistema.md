@@ -199,6 +199,20 @@ Applied throughout the backend to organize the system into **Controller**, **Ser
 Improves maintainability and scalability by isolating logic in distinct layers, facilitating testing and allowing changes in one layer without affecting others.  
 
 ---
+### **Pattern: Model-View-Controller (MVC)** 
+
+**Type:** Architectural
+
+**Application Context** 
+Applied in applications with user interfaces to enforce a separation of concerns. It divides the application into three interconnected components: the Model (manages data and business logic), the View (the UI that displays the data), and the Controller (handles user input and updates the Model or View).
+
+**Classes or packages created**
+e.g. `GameView`, `GameController`, `MatchService`
+
+**Advantages achieved by applying the pattern**
+Improves maintainability and testing by clearly separating logic. It allows multiple Views to be created for the same Model (e.g., a web view and a mobile app view) and enables different teams to work on the UI and business logic in parallel.
+
+---
 
 ### **Pattern: Dependency Injection**  
 **Type:** Design  
