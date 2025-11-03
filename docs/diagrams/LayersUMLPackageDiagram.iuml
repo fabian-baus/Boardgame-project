@@ -1,57 +1,129 @@
 @startuml
+title Layer Diagram
 
-hide circle
+left to right direction
+skinparam linetype ortho
+skinparam shadowing false
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
+skinparam package {
+  BorderColor #4477A1
+  FontColor #1F3C6D
+  FontSize 16
+  FontStyle bold
+  BackgroundColor #EAF2FB
+}
+skinparam class {
+  BackgroundColor #F9FBFF
+  BorderColor #4477A1
+  FontColor #1A1A1A
+}
+skinparam stereotypeCBackgroundColor #FFFFFF
 
-package " Presentation Layer " as Presentation {
-    hide members
-    class WelcomeController
-    class UserController
-    class OwnerController
-    class PetController
-    class VisitController
-    class VetController
+class MessageResponse
+class AuthTokenFilter
+
+package "Presentation Layer" as Presentation #CCE5FF {
+  class AuthController <<Controller>>
+  class GameController <<Controller>>
+  class MatchController <<Controller>>
+  class UserRestController <<Controller>>
+  class AchievementRestController <<Controller>>
+  class DevelopersController <<Controller>>
+  class ExceptionHandlerController <<Controller>>
+  class FriendController <<Controller>>
+
+  class LoginView <<View>>
+  class ProfileView <<View>>
+  class GameView <<View>>
+  class BoardView <<View>>
+  class SectorView <<View>>
+  class GameLobbyView <<View>>
 }
 
-package " Business Logic Layer " as BusinessLogic {
-    hide members
-    class AuthoritiesService
-    class UserService
-    class OwnerService
-    class PetService
-    class VisitService
-    class VetService
+package "Service Layer" as Service #D6F5D6 {
+  class BoardService <<Service>>
+  class BoardSectorService <<Service>>
+  class SectorTemplateService <<Service>>
+  class UserService <<Service>>
+  class MatchService <<Service>>
+  class AuthoritiesService <<Service>>
+  class AuthService <<Service>>
+  class AchievementService <<Service>>
+  class UserDetailsServiceImpl <<Service>>
+  class FriendService <<Service>>
 }
 
-package " Resources Layer " as Resources {
-    hide attributes
-    interface AuthoritiesRepository 
-    interface UserRepository 
-    interface PetRepository
-    interface VisitRepository {
-        List<Visit> findVisitByPetId(Integer PetId)
-    }
-    interface OwnerRepository {
-        List<Owner> findByLastName(String lastname)
-    }
+package "Repository Layer" as Repository #FFF2CC {
+  interface BoardHexRepository <<Repository>> {
+    + findByBoardId(id: Integer): List<BoardHex>
+  }
+  interface BoardSectorRepository <<Repository>> {
+    + findByBoardId(id: Integer): List<BoardSector>
+  }
+  interface GamePlayerRepository <<Repository>> {
+    + findByGameId(id: Integer): List<GamePlayer>
+  }
+  interface UserRepository <<Repository>> {
+    + findByUsername(username: String): Optional<User>
+    + existsByUsername(username: String): Boolean
+    + existsByEmail(email: String): Boolean
+  }
+  interface AuthoritiesRepository <<Repository>> {
+    + findByName(name: String): Optional<Authorities>
+  }
+  interface MatchRepository <<Repository>> {
+    + findAll(): List<Match>
+  }
+  interface AchievementRepository <<Repository>> {
+    + findByUserId(id: Integer): List<Achievement>
+  }
+  interface FriendshipRepository <<Repository>> {
+    + findFriendsByUserId(id: Integer): List<User>
+  }
+  interface FriendrequestRepository <<Repository>> {
+    + findPendingByUserId(id: Integer): List<FriendRequest>
+  }
+  interface SectorRepository <<Repository>> {
+    + findByName(name: String): Optional<Sector>
+  }
 }
 
-UserController  ..> OwnerService
-OwnerController ..> OwnerService
-PetController ..> OwnerService
-PetController ..> PetService
-VisitController ..> PetService
-VisitController ..> VetService
-VetController ..> VetService
+LoginView ..> AuthController : requests
+ProfileView ..> UserRestController : requests
+GameView ..> GameController : requests
+BoardView ..> GameController : requests
+SectorView ..> GameController : requests
+GameLobbyView ..> MatchController : requests
 
-AuthoritiesService ..> UserService
-OwnerService ..> UserService
-OwnerService ..> AuthoritiesService
+FriendController ..> FriendService : uses
+AuthController ..> AuthService : uses
+GameController ..> MatchService : uses
+MatchController ..> MatchService : uses
+UserRestController ..> UserService : uses
+AchievementRestController ..> AchievementService : uses
+UserRestController ..> AuthoritiesService : uses
 
-OwnerService ..> OwnerRepository
-UserService ..> UserRepository
-AuthoritiesService ..> AuthoritiesRepository
-PetService ..> PetRepository
-VisitService ..> VisitRepository
+FriendService ..> FriendshipRepository : uses
+FriendService ..> FriendrequestRepository : uses
+FriendService ..> UserRepository : uses
+UserService ..> UserRepository : uses
+UserService ..> AuthoritiesService : uses
+AuthService ..> UserRepository : uses
+AuthService ..> AuthoritiesService : uses
+AchievementService ..> AchievementRepository : uses
+MatchService ..> MatchRepository : uses
+BoardService ..> BoardHexRepository : uses
+BoardSectorService ..> BoardSectorRepository : uses
+SectorTemplateService ..> BoardHexRepository : uses
+SectorTemplateService ..> SectorRepository : uses
+
+MatchService ..> BoardService : uses
+MatchService ..> UserService : uses
+
+AuthTokenFilter ..> UserDetailsServiceImpl : uses
+ExceptionHandlerController ..> MessageResponse : creates
 
 @enduml
