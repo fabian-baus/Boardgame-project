@@ -87,13 +87,6 @@ return (
                 color: COLORS.lightGrayText,
             }}
         >
-            <Card.Title
-                as="h5"
-                className="fw-bold mb-3"
-                style={{ color: COLORS.emerald }}
-            >
-                Pending Friend Requests
-            </Card.Title>
 
             {loading ? (
                 <div className="d-flex justify-content-center align-items-center py-4">

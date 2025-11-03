@@ -77,5 +77,17 @@ public class FriendService {
     public List<FriendRequest> getPendingRequests(Integer userId) {
         User user = userRepository.findById(userId).orElseThrow();
     return friendRequestRepository.findByReceiverAndStatus(user, FriendRequest.RequestStatus.PENDING);
+    }
+
+    @Transactional
+    public void removeFriend(Integer rm_userId, Integer rm_friendId) {
+        User user = userRepository.findById(rm_userId).orElseThrow();
+        User friend = userRepository.findById(rm_friendId).orElseThrow();
+        if (!friendshipRepository.existsByUserAndFriend(user, friend)) {
+            throw new IllegalArgumentException("Users are not friends.");
+        }
+        friendshipRepository.deleteByUserAndFriend(user, friend);
+        friendshipRepository.deleteByUserAndFriend(friend, user);
+    };
 }
-}
+

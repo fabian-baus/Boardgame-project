@@ -74,4 +74,14 @@ public class FriendController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    @PostMapping("/remove")
+    public ResponseEntity<?> removeFriend(@RequestParam Integer userId, @RequestParam Integer friendId) {
+        try {
+            friendService.removeFriend(userId, friendId);
+            return ResponseEntity.ok("Friend removed.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

@@ -1,11 +1,22 @@
-import { useState } from "react";
+import React, { useState } from "react";
+import { Card, Button, Form, InputGroup, Spinner, ListGroup } from "react-bootstrap";
 import api from "../services/api";
 import tokenService from "../services/token.service";
+
+const COLORS = {
+    cardBackground: '#2d3748',
+    emerald: '#10b981',
+    lightGrayText: '#d1d5db',
+    inputBackground: '#4a5568',
+    borderGray: '#374151',
+};
 
 export default function SearchFriends({ setReceiverId, setMessage, setVisible, jwt }) {
     const [searchTerm, setSearchTerm] = useState("");
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
+
+    const senderId = tokenService.getUser().id;
 
     const handleSearch = async (e) => {
         e.preventDefault();
@@ -25,14 +36,11 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
         }
     };
 
-    const senderId = tokenService.getUser().id;
-
     const handleSelectUser = (userId) => {
         setReceiverId(userId);
     };
 
     const handleAddFriend = async (receiverId) => {
-                
         try {
             await api.post(
                 `/friends/request`,
@@ -42,51 +50,98 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
             setMessage("Friend request sent!");
             setVisible(true);
         } catch (error) {
+            console.error("Error sending friend request:", error);
             setMessage("Error sending friend request.");
             setVisible(true);
         }
     };
 
     return (
-        <div className="mb-6">
-            <form onSubmit={handleSearch} className="flex gap-2 mb-2">
-                <input
-                    type="text"
-                    className="flex-grow p-2 border rounded px-3 py-1"
-                    placeholder="Search friends by username"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                <button
-                    type="submit"
-                    className="bg-blue-500 text-white px-4 py-2 rounded"
+        <Card
+            className="border-0 shadow-sm mb-4"
+            style={{
+                backgroundColor: COLORS.cardBackground,
+                borderRadius: '1rem',
+                color: COLORS.lightGrayText,
+            }}
+        >
+            <Card.Body>
+                <Card.Title
+                    as="h5"
+                    className="fw-bold mb-3"
+                    style={{ color: COLORS.emerald }}
                 >
-                    {loading ? "Searching..." : "Search"}
-                </button>
-            </form>
+                    Search for Friends
+                </Card.Title>
 
-            {results.length > 0 && (
-                <ul className="border rounded p-2">
-                    {results.map((user) => (
-                        <li
-                            key={user.id}
-                            className="flex justify-between items-center mb-2 p-2 hover:bg-gray-100 rounded cursor-pointer"
-                            onClick={() => handleSelectUser(user.id)}
+                <Form onSubmit={handleSearch} className="mb-3">
+                    <InputGroup>
+                        <Form.Control
+                            type="text"
+                            placeholder="Search friends by username"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            style={{
+                                backgroundColor: COLORS.inputBackground,
+                                color: COLORS.lightGrayText,
+                                border: `1px solid ${COLORS.borderGray}`,
+                            }}
+                        />
+                        <Button
+                            type="submit"
+                            className="fw-bold"
+                            style={{
+                                backgroundColor: COLORS.emerald,
+                                borderColor: COLORS.emerald,
+                            }}
+                            disabled={loading}
                         >
-                            <span>{user.username}</span>
-                            <button
-                                onClick={(e) => {
-                                    e.stopPropagation(); // prevent triggering setReceiverId when clicking the button
-                                    handleAddFriend(user.id);
+                            {loading ? (
+                                <>
+                                    <Spinner animation="border" size="sm" className="me-2" />
+                                    Searching...
+                                </>
+                            ) : (
+                                "Search"
+                            )}
+                        </Button>
+                    </InputGroup>
+                </Form>
+
+                {results.length > 0 && (
+                    <ListGroup variant="flush" style={{ backgroundColor: COLORS.cardBackground }}>
+                        {results.map((user) => (
+                            <ListGroup.Item
+                                key={user.id}
+                                onClick={() => handleSelectUser(user.id)}
+                                className="d-flex justify-content-between align-items-center border-0"
+                                style={{
+                                    backgroundColor: COLORS.cardBackground,
+                                    color: COLORS.lightGrayText,
+                                    borderBottom: `1px solid ${COLORS.borderGray}`,
+                                    cursor: "pointer",
                                 }}
-                                className="bg-green-500 text-white px-3 py-1 rounded"
                             >
-                                Add Friend
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
+                                <span>{user.username}</span>
+                                <Button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleAddFriend(user.id);
+                                    }}
+                                    className="fw-bold"
+                                    style={{
+                                        backgroundColor: COLORS.emerald,
+                                        borderColor: COLORS.emerald,
+                                    }}
+                                    size="sm"
+                                >
+                                    Add Friend
+                                </Button>
+                            </ListGroup.Item>
+                        ))}
+                    </ListGroup>
+                )}
+            </Card.Body>
+        </Card>
     );
 }
