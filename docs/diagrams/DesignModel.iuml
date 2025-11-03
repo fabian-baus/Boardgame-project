@@ -1,1 +1,170 @@
+@startuml
+title Domain/Design Diagram (Styled · Navigability · Error Links)
 
+left to right direction
+skinparam linetype ortho
+skinparam shadowing false
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 70
+skinparam ranksep 100
+
+skinparam class {
+  BackgroundColor #E8F0FA
+  BorderColor #446688
+  AttributeFontColor #222222
+  FontColor #111111
+}
+skinparam package {
+  BorderColor #888888
+  FontColor #1A3E6E
+  FontStyle bold
+  FontSize 14
+}
+skinparam stereotypeCBackgroundColor #FFFFFF
+skinparam stereotypeFontColor #333333
+
+package "Types & Enums" #CCF2FF {
+  enum CommandType
+  enum GamePhase
+}
+
+package "Errors" #FFDDDD {
+  class MatchFullException <<Exception>>
+  class ResourceNotFoundException <<Exception>>
+  class ResourceNotOwnedException <<Exception>>
+  class ErrorMessage <<Exception>>
+  class BadRequestException <<Exception>>
+}
+
+package "DTOs / Requests" #F3F3F3 {
+  class LoginRequest
+  class SignupRequest
+  class PlanRequest
+  class GameDto
+  class MatchDto
+}
+
+abstract class BaseEntity {
+  + id: Integer {PK}
+}
+abstract class NamedEntity {
+  + name: String {not empty, unique}
+}
+BaseEntity <|-- NamedEntity
+
+package "Core Domain" #DDEEFF {
+  class Person {
+    + lastName: String {not empty}
+    + firstName: String {not empty}
+  }
+  NamedEntity <|-- Person
+
+  class User {
+    + username: String {unique, not empty, min=5}
+    + password: String {hashed, not empty}
+    + emailAddress: String {unique, email}
+    + authority: Authorities
+    + enabled: boolean
+  }
+  Person <|-- User
+
+  class Authorities {
+    + authority: String {unique}
+  }
+  NamedEntity <|-- Authorities
+
+  class Achievement {
+    + description: String
+    + threshold: double
+    + metric: Metric
+  }
+  NamedEntity <|-- Achievement
+
+  class Match {
+    + currentPerformIndex: int
+    + placementRound: int
+    + round: int
+    + startPlayerIndex: int
+    + start: LocalDateTime
+    + finish: LocalDateTime
+    + name: String
+    + password: String {optional}
+    + phase: GamePhase
+  }
+  BaseEntity <|-- Match
+
+  class Board {
+    + wired: boolean
+  }
+  NamedEntity <|-- Board
+
+  class BoardSector {
+    + templateName: String
+    + boardIndex: int
+    + flippable: boolean
+  }
+  BaseEntity <|-- BoardSector
+
+  class BoardHex {
+    + hexDefX: int
+    + hexDefY: int
+    + ships: int
+    + system: SystemLevel
+  }
+  BaseEntity <|-- BoardHex
+
+  class GamePlayer {
+    + score: int
+    + name: String {optional}
+    + user: User
+    + match: Match
+  }
+  BaseEntity <|-- GamePlayer
+
+  class GamePlayerPlan {
+    + planOrder: int
+    + command: CommandType
+  }
+  BaseEntity <|-- GamePlayerPlan
+}
+
+package "Validators" #DDFFDD {
+  class UserValidator <<Validator>>
+  class SignupRequestValidator <<Validator>>
+  class GameValidator <<Validator>>
+}
+
+Match "1" o--> "1..*" GamePlayer : hasPlayers
+User "1" o--> "0..*" GamePlayer : isProfileFor
+GamePlayer "1" o--> "1..*" GamePlayerPlan : hasPlans
+
+User "1" --> "1" Authorities : has
+User "1" o--> "0..*" Achievement : earns
+
+Board "1" --> "0..*" BoardSector : contains
+BoardSector "1" o--> "0..*" BoardHex : contains
+
+Match "1" o--> "1" Board : hasBoard
+Match "1" o--> "1" User : createdBy
+
+GamePlayerPlan ..> CommandType : uses
+User ..> Authorities : uses
+Match ..> GamePhase : uses
+
+SignupRequest ..> User : creates
+LoginRequest ..> User : authenticates
+PlanRequest ..> CommandType : uses
+GameDto ..> GamePlayer : contains
+MatchDto ..> GamePlayer : contains
+
+MatchFullException ..> Match : uses
+ResourceNotFoundException ..> BaseEntity : uses
+ResourceNotOwnedException ..> User : uses
+BadRequestException ..> PlanRequest : uses
+ErrorMessage ..> Match : canReference
+UserValidator ..> User : validates
+SignupRequestValidator ..> SignupRequest : validates
+GameValidator ..> Match : validates
+@enduml
