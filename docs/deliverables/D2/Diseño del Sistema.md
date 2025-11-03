@@ -74,7 +74,7 @@ In this case, since mermaid does not support the definition of packages, we have
 In this section we will process the game board mockup (or mockups if the board changes in the different phases of the game). We will label the areas of each of the screens to identify components to implement. For each mockup, the component hierarchy tree will be specified, as well as, for each component, the state it needs to maintain, the API calls it must perform, and the global configuration parameters we consider each specific component needs to use.
 For example, for the user metrics visualization screen in a hypothetical social game module:
 
-![Game Dashboard](../../../src/resources/images/Game_dashboard.png)
+![Game Dashboard](../../../src/main/resources/images/Game_dashboard.png)
 
  App – Main component of the application
 
@@ -90,7 +90,7 @@ $\color{purple}{\textsf{ActionCardTable – In this component the action cards w
 $\color{magenta}{\textsf{[ ActionCard ] – Displays an action card. Needs to maintain the states for hovering the card and button, so the card and button expand when hovered. Uses configured functions from the Main Container to handle navigation on submit of the buttons.}}$
 
 
-![Game Dashboard](../../../src/resources/images/Profile.png)
+![Game Dashboard](../../../src/main/resources/images/Profile.png)
 
 App – Main component of the application
 
@@ -110,7 +110,7 @@ $\color{white}{\textsf{[ InformationItem ] – This item contains the informatio
 
 $\color{darkred}{\textsf{[ ProfileSidebar ] – This sidebar displays the profile picture as well as username and role of the player. This information gets passed down from the main component. It also contains a button to edit the profile picture.}}$
 
-![Game Dashboard](../../../src/resources/images/Game_Lobby.png)
+![Game Dashboard](../../../src/main/resources/images/Game_Lobby.png)
 
 App – Main component of the application
 
@@ -132,7 +132,7 @@ $\color{green}{\textsf{ Footer  – Displays a table with two rows, containing e
 
 $\color{darkblue}{\textsf{[ FooterRowItem ] – Displays a button with functionality that is passed down. It is either a button to leave the lobby and return to the matchlist, without leaving the game or to leave/delete the game. The button to delete the game is only shown if the logged-in user is the host of the game. All functionality like user information and functions to leave the lobby and match are passed down.}}$
 
-![Game Dashboard](../../../src/resources/images/Game_Initial.png)
+![Game Dashboard](../../../src/main/resources/images/Game_Initial.png)
 
 App – Main component of the application
 
@@ -152,7 +152,7 @@ $\color{purple}{\textsf{BoardCard – Shows the current State including all hexe
 
 $\color{green}{\textsf{[ Hex ] –  Each hex of the board is clickable to add ships to it. Functionality to save ship placement is being passed down.}}$
 
-![Game Dashboard](../../../src/resources/images/Game_Plan.png)
+![Game Dashboard](../../../src/main/resources/images/Game_Plan.png)
 
 App – Main component of the application
 
@@ -178,7 +178,7 @@ $\color{white}{\textsf{BoardCard – Shows the current State including all hexes
 
 $\color{green}{\textsf{[ Hex ] –  Each hex of the board is clickable to add ships to it. Functionality to save ship placement is being passed down.}}$
 
-![Game Dashboard](../../../src/resources/images/Game_End.png)
+![Game Dashboard](../../../src/main/resources/images/Game_End.png)
 
 App – Main component of the application
 
