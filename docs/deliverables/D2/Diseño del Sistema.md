@@ -6,12 +6,15 @@
 **Repository:** <!-- repo URL -->  
 **Members (max. 6):** <!-- Name Surname (US-Id / email @us.es) -->
 
-_This is a template that serves as a guide to complete this deliverable. Please, keep the same sections and the contents indicated so that its review is more agile._ 
+
 
 ## Introduction
 
-_In this section you must generally describe the functionality of the project in broad terms. What value can it provide? What objectives do we intend to achieve with its implementation? How many players can participate in a game at maximum and minimum? How is a game usually played? How long does it usually last? When does the game end? How many points does each player gain, or what is the criterion to choose the winner?_
+The objective of this project is to implement a web-based multiplayer game that reproduces the original tabletop experience while maintaining scalability and a clear, layered software architecture. Players can register, authenticate, create or join matches, and play asynchronously through a simple and responsive interface.
 
+A typical match involves three players, lasts around 45 minutes, and ends when all systems are controlled or a set number of rounds is reached. The winner is determined by the total score based on controlled sectors and achievements.
+
+This document describes the system’s design, including its domain model, architectural layers, component decomposition, and key design decisions that guided the implementation.
 [Link to the video explaining the game rules / gameplay video by the group](http://youtube.com)
 
 ## UML Diagram(s):
@@ -30,23 +33,19 @@ It is **based on the conceptual model** from our requirements document but exten
 
 The model has been **verified against the database schema**, ensuring that every class and relationship shown corresponds to actual persisted entities or validated DTOs.
 
-
+![Domain Design Diagram](../../diagrams/DomainModel.png)
 
 ## Layer Diagram (including Controllers, Services and Repositories)
 
-In this section you must provide a UML class diagram that describes the set of controllers, services, and repositories implemented. Include the system’s layer division as horizontal packages as shown in the following example:
+The following UML diagram represents the layered architecture of the system.  
+It is divided into three horizontal layers: **Presentation**, **Service**, and **Repository**.  
+The **Presentation Layer** contains the controllers and frontend views responsible for managing HTTP requests and user interaction.  
+The **Service Layer** encapsulates the business logic and coordinates between the controllers and repositories, while the **Repository Layer** handles all data access and database operations.  
 
-![your-UML-diagram-name](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml)
+Additionally, cross-cutting infrastructure components such as `AuthTokenFilter` (responsible for authentication filtering) and `MessageResponse` (used for consistent exception handling) are represented separately to illustrate their supporting role across layers.  
+This structure ensures a clear separation of concerns, promotes maintainability, and allows each layer to evolve independently while maintaining consistent communication between them.
 
-Important note for the student: When submitting the project, you must modify the URL so that it is associated with the specific repository of your project. Note that right now it points to the repository gii-is-DP1/group-project-seed.
-
-The diagram must also specify the usage relationships between controllers and services, between services and services, and between services and repositories.
-As shown in the example diagram, for repositories you must specify the custom queries created (using the signature of their associated method).
-
-In this case, since mermaid does not support the definition of packages, we have used a very similar tool called plantUML
-. This other tool has a form to preview diagrams available at https://www.plantuml.com/plantuml/uml/
-. What we have done is prepare the diagram in that form, and once we had it ready, save it in a separate file inside the repository itself, and link it with the form so that it generates the diagram image using a feature that allows specifying the diagram code from a URL. For example, if you access this URL you will see the editor with the code loaded from the original repository file:
-. [http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml)._
+![Layer Diagram](../../diagrams/LayerDiagram.png)
 
 ## Decomposition of the game board mockups into components
 
