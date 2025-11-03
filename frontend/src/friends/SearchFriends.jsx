@@ -49,6 +49,7 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
             );
             setMessage("Friend request sent!");
             setVisible(true);
+            window.location.reload();
         } catch (error) {
             console.error("Error sending friend request:", error);
             setMessage("Error sending friend request.");

@@ -26,7 +26,7 @@ export default function FriendsList({ friends }) {
                     'Authorization': `Bearer ${jwt}`,
                 },
             });
-            // Optionally, you can refresh the friends list here or use a state management solution
+            window.location.reload();
         } catch (error) {
             console.error("Error removing friend:", error);
         }

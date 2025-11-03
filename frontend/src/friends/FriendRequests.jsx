@@ -31,6 +31,8 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
             const response = await api.get(`/friends/pending?userId=${userId}`, {
                 headers: { Authorization: `Bearer ${jwt}` },
             });
+            console.log("Pending requests:", response.data);
+
         } catch (error) {
             console.error("Error fetching pending requests:", error);
             setMessage("Error fetching pending requests.");
@@ -54,6 +56,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
             setMessage("Friend request accepted!");
             setVisible(true);
             fetchPendingRequests();
+            window.location.reload();
         } catch (error) {
             console.error("Error accepting friend request:", error);
             setMessage("Error accepting friend request.");
@@ -71,6 +74,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
             setMessage("Friend request declined.");
             setVisible(true);
             fetchPendingRequests();
+            window.location.reload();
         } catch (error) {
             console.error("Error declining friend request:", error);
             setMessage("Error declining friend request.");
@@ -108,9 +112,8 @@ return (
                                 borderBottom: `1px solid ${COLORS.iconBackground}`,
                             }}
                         >
-                            <span>{request.senderUsername}</span>
+                            <span>{request.sender.username}</span>
                             <div className="d-flex gap-2">
-                                {/* ✅ Emerald accept button */}
                                 <Button
                                     variant="success"
                                     size="sm"

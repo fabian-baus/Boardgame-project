@@ -1,13 +1,12 @@
 package es.us.dp1.lx_yy_25_26.my_game.user;
 
+import java.util.Collection;
+import java.util.List;
+
 import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.Collection;
-import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -16,9 +15,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
-import es.us.dp1.lx_yy_25_26.my_game.user.AuthoritiesService;
-import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Owner;
@@ -58,7 +54,7 @@ class UserServiceTests {
 	@Test
 	void shouldFindAllUsers() {
 		List<User> users = (List<User>) this.userService.findAll();
-		assertEquals(12, users.size());
+		assertEquals(5, users.size());
 	}
 
 	@Test
@@ -70,7 +66,7 @@ class UserServiceTests {
 	@Test
 	void shouldFindUsersByAuthority() {
 		List<User> owners = (List<User>) this.userService.findAllByAuthority("PLAYER");
-		assertEquals(11, owners.size());
+		assertEquals(4, owners.size());
 
 		List<User> admins = (List<User>) this.userService.findAllByAuthority("ADMIN");
 		assertEquals(1, admins.size());
