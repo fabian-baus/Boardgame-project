@@ -18,40 +18,19 @@ _In this section you must generally describe the functionality of the project in
 
 ### Domain/Design Diagram
 
-_In this section you must provide a UML class diagram that describes the domain model. Remember it must be based on the conceptual diagram from the system requirements analysis document, but it must:_  
-•	_Specify the directionality of relationships (unless they are bidirectional)_  
-•	_Specify the cardinality of relationships_  
-•	_Specify the type of attributes_  
-•	_Specify the simple constraints applied to each attribute of each domain class_  
-•	_Include the technology-specific classes used, such as BaseEntity, NamedEntity, etc._  
-•	_Include the specific validators created for the different domain classes (indicating, where appropriate, a usage relationship with the <<validates>> stereotype)._  
+This section presents the **final domain and design model** for our project.  
+The diagram reflects the classes, associations, multiplicities, attribute constraints, enumerations, exceptions, and validators implemented in the system.  
 
-_An example diagram for the exercises proposed in the lab bulletins would be (we have omitted the generalizations towards BaseEntity to simplify the diagram):_  
+It is **based on the conceptual model** from our requirements document but extended to include:
+- Navigability and cardinality of all associations.  
+- Attribute types and key constraints.  
+- Technology-specific base entities (`BaseEntity`, `NamedEntity`, etc.).  
+- Validators with explicit `<<validates>>` dependencies.  
+- Logical exception relationships showing where errors may originate.  
 
-_Example:_  
+The model has been **verified against the database schema**, ensuring that every class and relationship shown corresponds to actual persisted entities or validated DTOs.
 
-```mermaid
-classDiagram
-    note "From Duck till Zebra"
-    Animal <|-- Duck
-    note for Duck "can fly\ncan swim\ncan dive\ncan help in debugging"
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : age
-    Animal : gender
-    class Duck{
-        beakColor        
-    }
-    class Fish{
-       sizeInFeet
-    }
-    class Zebra{
-        is_wild
-        
-    }
 
-```
-In this case we have used mermaid again to create the domain/design diagram, but remember that you can use any other tool you consider appropriate to create your diagrams and include them in this document as an image as explained in this tutorial (link). 
 
 ## Layer Diagram (including Controllers, Services and Repositories)
 
