@@ -309,25 +309,8 @@ This design allows tracking player state, command choices, and final results ind
 
 ## Applied Refactorings
 
-If you have made refactorings in your code, you can document them using the following format:
+## 6. Applied Refactorings  
 
-### Refactoring X:  
-In this refactoring we added a parameter map to the game in order to help customize the precomputed information from which we start in each phase of the game.  
-#### Initial state of the code
-```Java 
-class Animal
-{
-}
-
-``` 
-_You can add information about the specific language in which the code is written to enable syntax highlighting as specified in [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
-
-#### Estado del código refactorizado
-
-```
-código fuente en java, jsx o javascript
-```
-#### Problem that led us to perform the refactoring
-_E.g.: It was difficult to add information to implement the business logic in each of the phases of the game (in our case it varies a lot)_
-#### Advantages of the new version of the code compared to the original version
-_E.g.: Now we can arbitrarily add the data we need to the game context to make it easier to carry out turns and plays_
+At this stage of development, no significant refactorings have been required.  
+The system’s structure and codebase have remained stable thanks to a well-defined layered architecture and early adherence to design principles such as separation of concerns and dependency injection.  
+Minor adjustments have been made continuously during implementation, but no major structural refactoring was necessary so far.
