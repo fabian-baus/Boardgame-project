@@ -1,77 +1,80 @@
-# Plan de Pruebas
+# Test Plan
 
-**Asignatura:** Diseño y Pruebas (Grado en Ingeniería del Software, Universidad de Sevilla)  
-**Curso académico:** <!-- p.ej., 2025/2026 -->  
-**Grupo/Equipo:** <!-- p.ej., L4-03 Equipo 33 -->  
-**Nombre del proyecto:** <!-- p. ej. Petris -->  
-**Repositorio:** <!-- URL del repo -->  
-**Integrantes (máx. 6):** <!-- Nombre Apellidos (US-Id / correo @us.es) -->
+**Course:** Design and Testing (Bachelor’s Degree in Software Engineering, University of Seville)  
+**Academic Year:** <!-- e.g., 2025/2026 -->  
+**Group/Team:** <!-- e.g., L4-03 Team 33 -->  
+**Project Name:** <!-- e.g., Petris -->  
+**Repository:** <!-- repo URL -->  
+**Members (max. 6):** <!-- Full Name (US-Id / @us.es email) -->
 
+## 1. Introduction
 
-## 1. Introducción
+This document describes the test plan for the **[Project Name]** project developed within the course **Design and Testing 1** by group **LX-XY**.  
+The objective of this test plan is to ensure that the developed software meets the requirements specified in the user stories and that the necessary tests have been carried out to validate its functionality.
 
-Este documento describe el plan de pruebas para el proyecto **[Nombre del Proyecto]** desarrollado en el marco de la asignatura **Diseño y Pruebas 1** por el grupo **LX-XY**. El objetivo del plan de pruebas es garantizar que el software desarrollado cumple con los requisitos especificados en las historias de usuario y que se han realizado las pruebas necesarias para validar su funcionamiento.
+## 2. Scope
 
-## 2. Alcance
+The scope of this test plan includes:
 
-El alcance de este plan de pruebas incluye:
+- Unit tests.
+    - Backend unit tests, including service and repository tests.
+    - Frontend unit tests: testing the JavaScript functions created in the frontend.
+    - User interface unit tests: testing the UI of our frontend components.
+- Integration tests. In our case, mainly controller tests that will also be executed using JUnit.
 
-- Pruebas unitarias.
-  - Pruebas unitarias de backend incluyendo pruebas servicios o repositorios
-  - Pruebas unitarias de frontend: pruebas de las funciones javascript creadas en frontend.
-  - Pruebas unitarias de interfaz de usuario. Usan la interfaz de  usuario de nuestros componentes frontend.
-- Pruebas de integración.  En nuestro caso principalmente son pruebas de controladores que también se ejecutarán mediante JUnit.
+## 3. Testing Strategy
 
-## 3. Estrategia de Pruebas
+### 3.1 Types of Tests
 
-### 3.1 Tipos de Pruebas
+#### 3.1.1 Unit Tests
+Unit tests will be performed to verify the correct operation of individual software components.  
+Automated testing tools such as **JUnit** for backend and **Jest** for frontend will be used.
 
-#### 3.1.1 Pruebas Unitarias
-Las pruebas unitarias se realizarán para verificar el correcto funcionamiento de los componentes individuales del software. Se utilizarán herramientas de automatización de pruebas como **JUnit** en backend y jest en frontend.
+#### 3.1.2 Integration Tests
+Integration tests will focus on evaluating the interaction between the different system modules or components.  
+We will perform them at the API level, testing our Spring controllers.
 
-#### 3.1.2 Pruebas de Integración
-Las pruebas de integración se enfocarán en evaluar la interacción entre los distintos módulos o componentes del sistema, nosotros las realizaremos a nivel de API, probando nuestros controladores Spring.
+## 4. Testing Tools and Environment
 
-## 4. Herramientas y Entorno de Pruebas
+### 4.1 Tools
+- **Maven**: Dependency management and test execution.
+- **JUnit**: Framework for unit testing.
+- **Jacoco**: Generates code coverage reports. When running the `maven install` command, the coverage report is copied to the subfolder `/docs/deliverables/D3/coverage` in the repository (it can be viewed by opening the `index.html` file in that directory).
+- **Allure**: Generates reports showing the status of the latest test executions. It allows grouping tests by module/epic and feature. When running the `maven install` command, the status report is copied to the subfolder `/docs/deliverables/D3/status` (viewable via `index.html` in that directory).
+- **Jest**: Framework for unit testing in JavaScript.
+- **React-test**: Library for creating unit tests for React components.
 
-### 4.1 Herramientas
-- **Maven**: Gestión de dependencias y ejecución de las pruebas.
-- **JUnit**: Framework de pruebas unitarias.
-- **Jacoco**: Generación de informes de cobertura de código. Si se ejecuta el comando de maven install, se copiará el informe de cobertura a la subcarpeta del repositorio /docs/deliverables/D3/coverage (puede visualizarse pulsando en el fichero index.html de dicho directorio).
-- **Allure**: Generación de informes de estado de las últimas ejecuciones de las pruebas. Permite agrupar las pruebas por módulo/épica y feature. Si se ejecuta el comando de maven install, se copiará el informe de estado a la subcarpeta del repositorio /docs/deliverables/D3/status (puede visualizarse pulsando en el fichero index.html de dicho directorio).
-- **Jest**: Framework para pruebas unitarias en javascript.
-- **React-test**: Librería para la creación de pruebas unitarias de componentes React.
+### 4.2 Testing Environment
+Tests will be executed in the development environment and, eventually, in the test environment of the continuous integration server.
 
-### 4.2 Entorno de Pruebas
-Las pruebas se ejecutarán en el entorno de desarrollo y, eventualmente, en el entorno de pruebas del servidor de integración continua.
+## 5. Test Planning
 
-## 5. Planificación de Pruebas
-### 5.1 Estado y trazadibilidad de Pruebas por Módulo y Épica
-
-El informe de estado de las pruebas (con trazabilidad de éstas hacia los módulos y las épicas/historias de usaurio) se encuentra [aquí](
+### 5.1 Test Status and Traceability by Module and Epic
+The test status report (including traceability to modules and epics/user stories) can be found [here](
 https://gii-is-dp1.github.io/group-project-seed/deliverables/D3/status/#behaviors).
 
-### 5.2 Cobertura de Pruebas
-
-El informe de cobertura de pruebas se puede consultar [aquí](
+### 5.2 Test Coverage
+The test coverage report can be accessed [here](
 https://gii-is-dp1.github.io/group-project-seed/deliverables/D3/coverage/).
 
+*Important note for students:*  
+Before submitting the project, you must modify the URLs so that they are linked to your specific project repository.  
+Currently, they point to the _gii-is-DP1/group-project-seed_ repository.
 
+| User Story | Test | Description | Status | Type |
+|-------------|------|-------------|--------|------|
+| [HU-02: User Login](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/63) | UT-01: LoginControllerTest | Verifies that a player can log in successfully with valid credentials and sees an error for invalid ones. | Planned | Backend unit test (controller) |
+| [HU-04: Create Game Session](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/65) | UT-02: GameSessionServiceTest | Ensures that creating a new game session generates a unique code and initializes the lobby correctly. | Planned | Backend integration test (service + repository) |
+| [HU-05: Join Game Session](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/66) | UT-03: JoinSessionControllerTest | Checks that a player can join an existing session and that all participants see the updated lobby. | Planned | Backend unit test (controller) |
+| [HU-07: Manage Turn Actions](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/68) | UT-04: GameActionServiceTest | Validates that player actions are processed in the correct order and the game state updates properly. | Planned | Backend unit test (game logic) |
+| [HU-18: Game End Detection](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/79) | UT-05: GameEndLogicTest | Tests that the system detects when the game has ended and triggers scoring and result display. | Planned | Backend unit test (rules logic) |
+## 6. Acceptance Criteria
 
-*Nota importante para el alumno*: A la hora de entregar el proyecto, debes modificar la url para que esté asociada al respositorio concreto de tu proyecto. Date cuenta de que ahora mismo apunta al repositorio _gii-is-DP1/group-project-seed_.
+- All unit tests must pass successfully before the final delivery of the project.
+- Code coverage must be at least 70%.
+- There must be no critical failures in integration tests or core functionality.
 
+## 7. Conclusion
 
-| Historia de Usuario | Prueba | Descripción | Estado |Tipo |
-|---------------------|--------|-------------|--------|--------|
-| HU-01: Iniciar sesión | [UTB-1:TestLogin](https://github.com//gii-is-DP1/group-project-seed/blob/main/src/test/java/es/us/dp1/lx_xy_24_25/your_game_name/auth/AuthControllerTest.java) | Verifica que un usuario puede iniciar sesión con credenciales válidas. | Implementada | Unitaria en backend de controlador aislaada |
-| HU-02: Registrar usuario | [UTB-2:TestRegister](https://github.com//gii-is-DP1/group-project-seed/blob/main/src/test/java/es/us/dp1/lx_xy_24_25/your_game_name/auth/AuthServiceTest.java) | Verifica que un nuevo usuario puede registrarse en el sistema. | Implementada |Unitaria en backend a nivel de Servicio, prueba social incluyendo a la BD y los repositorios. |
-
-## 6. Criterios de Aceptación
-
-- Todas las pruebas unitarias deben pasar con éxito antes de la entrega final del proyecto.
-- La cobertura de código debe ser al menos del 70%.
-- No debe haber fallos críticos en las pruebas de integración y en la funcionalidad.
-
-## 7. Conclusión
-
-Este plan de pruebas establece la estructura y los criterios para asegurar la calidad del software desarrollado. Es responsabilidad del equipo de desarrollo y pruebas seguir este plan para garantizar la entrega de un producto funcional y libre de errores.
+This test plan establishes the structure and criteria necessary to ensure the quality of the developed software.  
+It is the responsibility of the development and testing team to follow this plan to guarantee the delivery of a functional and error-free product.
