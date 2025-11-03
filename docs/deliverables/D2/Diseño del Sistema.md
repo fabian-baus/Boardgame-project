@@ -20,7 +20,8 @@ The objective of this project is to implement a web-based multiplayer game that 
 A typical match involves three players, lasts around 45 minutes, and ends when all systems are controlled or a set number of rounds is reached. The winner is determined by the total score based on controlled sectors and achievements.
 
 This document describes the system’s design, including its domain model, architectural layers, component decomposition, and key design decisions that guided the implementation.
-[Link to the video explaining the game rules / gameplay video by the group](http://youtube.com)
+
+[Video explaining the rules of our game](https://www.youtube.com/watch?v=938qium71ec)
 
 ## UML Diagram(s):
 
@@ -185,40 +186,49 @@ $\color{blue}{\textsf{[ PlayerCard ] –  Displays a card for each player that p
 
 
 ## Design and Architectural Patterns Applied
-In this section specify the set of design and architectural patterns applied during the project. To specify the application of each pattern, you can use the following template:
+### **Pattern: Layered Architecture**  
+**Type:** Architectural  
 
-### Pattern: < Pattern name >
-*Type*: Architectural | Design  
+**Application Context**  
+Applied throughout the backend to organize the system into **Controller**, **Service**, and **Repository** layers. Each layer has a clearly defined responsibility, ensuring separation of concerns and maintainable code.  
 
-*Application Context*  
+**Classes or packages created**  
+`controllers`, `services`, and `repositories` packages (e.g., `AuthController`, `MatchService`, `UserRepository`).  
 
-Describe the parts of the application where the pattern has been applied. If appropriate, specify the package where the elements associated with the pattern’s application have been included.  
+**Advantages achieved by applying the pattern**  
+Improves maintainability and scalability by isolating logic in distinct layers, facilitating testing and allowing changes in one layer without affecting others.  
 
-*Classes or packages created*  
+---
 
-Indicate the classes or packages created as a result of applying the pattern.  
+### **Pattern: Dependency Injection**  
+**Type:** Design  
 
-*Advantages achieved by applying the pattern*  
+**Application Context**  
+Implemented using **Spring Boot’s dependency injection mechanism** (`@Service`, `@Repository`, `@Autowired`). It automatically provides components where needed, reducing manual instantiation.  
 
-Describe why it was useful to apply the pattern.  
+**Classes or packages created**  
+All service and repository classes, such as `FriendService`, `MatchService`, `UserRepository`, and `AchievementRepository`.  
 
+**Advantages achieved by applying the pattern**  
+Promotes loose coupling, simplifies testing, and enhances modularity by allowing components to be easily replaced or mocked.  
+
+---
+
+### **Pattern: Data Transfer Object (DTO)**  
+**Type:** Design  
+
+**Application Context**  
+Used to transfer data between backend and frontend while hiding internal entity structures. DTOs ensure a clean interface between layers and prevent exposing sensitive information.  
+
+**Classes or packages created**  
+`GameDto`, `MatchDto`, `JwtResponse`, `SignupRequest`, and `LoginRequest` inside the `dto` or `request` package.  
+
+**Advantages achieved by applying the pattern**  
+Improves security and flexibility by decoupling internal domain entities from external data representations, allowing tailored API responses.  
 ## Design Decisions
 _In this section we will describe the design decisions that have been made throughout the application development that go beyond the mere application of design or architectural patterns._  
 
-### Decision X
-#### Problem description:*  
-
-Describe the design problem detected, or why it was necessary to consider the available design possibilities to implement the functionality associated with this design decision.  
-
-#### Evaluated solution alternatives:  
-Specify the different alternatives that were evaluated before selecting the specific design finally implemented in the system. If appropriate, you may include the advantages and disadvantages of each alternative.  
-
-#### Justification of the adopted solution  
-
-Describe why the adopted solution was chosen. If appropriate, this may be done based on which advantages/disadvantages of each solution we consider most important.  
-We remind you that the decision on how to implement the different business rules, how to report errors on the frontend, and which data to return or obtain through APIs and how to customize their representation if necessary are relevant design decisions.  
-
-_Examples of using the template with other design decisions:_  
+ 
 
 ### Decision 1: Importing real data for demonstration  
 #### Problem description:  
