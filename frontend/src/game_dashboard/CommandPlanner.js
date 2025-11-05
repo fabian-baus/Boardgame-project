@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import {Card, CardBody, CardTitle, Button, Row, Col, ListGroup, ListGroupItem, ButtonGroup} from "reactstrap";
+import {Card, CardBody, CardTitle, Button, Row, Col, ListGroup, ListGroupItem, CardFooter} from "reactstrap";
 import {useSearchParams} from "react-router-dom";
 import getIdFromUrl from "../util/getIdFromUrl";
 import tokenService from "../services/token.service";
@@ -132,6 +132,7 @@ export default function CommandPlanner({ game, onSubmit, disabled = false, color
                     {submitCardsButton(submit, reset, order, color, hover, hasSubmittedPlan)}
                 </div>
             </CardBody>
+            {cardFooterRounds("Game Round: ", game.round + 1, "/ 9")}
         </Card>
     );
 }
@@ -168,4 +169,22 @@ function submitCardsButton(submit, reset, order, color, hover, hasSubmittedPlan)
         </p>)
     }
     return button;
+}
+export function cardFooterRounds (text0, text, text2) {
+    return (<CardFooter
+        className="text-center"
+        style={{
+            backgroundColor: "transparent",
+            borderTop: `1px solid ${COLORS.iconBackground}`,
+            color: COLORS.lightGrayText,
+        }}
+    >
+                <span style={{ fontSize: "1.1rem" }}>
+                    {text0}
+                    <span className="fw-bold" style={{ color: "white" }}>
+                        {text}
+                    </span>{" "}
+                    {text2}
+                </span>
+    </CardFooter>)
 }
