@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {Card, CardBody, CardTitle, Button} from "reactstrap";
 import getIdFromUrl from "../util/getIdFromUrl";
 import tokenService from "../services/token.service";
+import {cardFooterRounds} from "./CommandPlanner";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -50,9 +51,11 @@ export default function InitialPlacing({ game, onSubmit, disabled = false, color
                     {finishTurnButton(isPlacing, submit, color, hover)}
                 </div>
             </CardBody>
+            {cardFooterRounds("Initial Placing Rounds: ", (game.placementRound + 1), "/ 2")}
         </Card>
     );
 }
+
 function finishTurnButton(isPlacing, submit, color, hover) {
     let button;
     if (isPlacing) {
