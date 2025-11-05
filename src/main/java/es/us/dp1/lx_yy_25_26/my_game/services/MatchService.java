@@ -129,8 +129,10 @@ public class MatchService {
 
         Match match = new Match();
         match.setName(name);
+        match.setPhase(GamePhase.LOBBY);
         match.setPassword(password);
         match.setCreator(creatorUser);
+        //match = matchRepository.save(match);
         match.addPlayer(creatorUser);
         return matchRepository.save(match);
     }
