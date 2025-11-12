@@ -43,7 +43,9 @@ const HITBOX_HEIGHT_PX = 105;
 // --- Negative margin for columns (moved to transform) ---
 const COL_TRANSFORM_OFFSET_PX = -31;
 
-export default function BoardView({ sectors, error, COLORS }) {
+export default function BoardView({ sectorDto, error, COLORS }) {
+
+    const sectors = sectorDto.sectorTemplates;
 
     const renderContent = () => {
         if (error) {
@@ -55,7 +57,8 @@ export default function BoardView({ sectors, error, COLORS }) {
         if (sectors.length === 0) {
             return <Placeholder message="No sectors found." COLORS={COLORS} />;
         }
-        const sortedSectors = [...sectors.sectorTemplates].sort((a, b) => {
+        // sort the sectors 
+        const sortedSectors = [...sectors].sort((a, b) => {
             const idA = a.id || a.name || '';
             const idB = b.id || b.name || '';
             const numA = parseInt(String(idA).replace(/[^0-9]/g, ''), 10);
@@ -65,7 +68,7 @@ export default function BoardView({ sectors, error, COLORS }) {
             }
             return String(idA).localeCompare(String(idB));
         });
-        const displaySectors = Array.from({ length: 9 }, (_, i) => sortedSectors[i] || null);
+        const displaySectors = Array.from({ length: 9 }, (_, i) => sectors[i] || null);
 
         return (
             <div 

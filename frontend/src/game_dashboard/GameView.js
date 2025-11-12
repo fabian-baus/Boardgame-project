@@ -22,9 +22,9 @@ const COLORS = {
 export default function GameView() {
     const user = tokenService.getUser();
     const jwt = tokenService.getLocalAccessToken();
-    // State for holding ALL sector data (an array)
-    const [allSectors, setAllSectors] = useState(null);
     const [error, setError] = useState(null);
+    const [sectorDto, setSectorDto] = useState([]);
+    const [boardSectors, setBoardSectors] = useState([]);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [refetch, setRefetch] = useState(Date.now().toString());
@@ -37,27 +37,30 @@ export default function GameView() {
         setVisible,
         refetch
     )
-    // Fetch all sector data when component mounts
-    useEffect(() => {
-        async function fetchAllSectorData() {
-            try {
-                // Fetch ALL templates from the root endpoint
-                const res = await fetch("/api/v1/sector-templates/sectors/" + id );
 
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-                }
-                const data = await res.json(); // data is now an array
-                console.log(data);
-                setAllSectors(data);
-            } catch (err) {
-                console.error("Failed to fetch sector data:", err);
-                setError(err.message);
+useEffect(() => {
+    async function fetchAllSectorData() {
+        try {
+            const res = await fetch("/api/v1/sector-templates/sectors/" + id);
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
             }
+            
+            // data is an OBJECT, not an array
+            const data = await res.json(); 
+            
+            setSectorDto(data);
+
+        } catch (err) {
+            console.error("Failed to fetch sector data:", err);
+            setError(err.message);
         }
-        
-        fetchAllSectorData();
-    }, []); // Empty array means this runs once on mount
+    }
+    
+    fetchAllSectorData();
+}, [id]); 
+
 
     async function handleSubmitPlans(order, user, matchId, jwt) {
         const playerId = user.id;
@@ -119,11 +122,9 @@ export default function GameView() {
                 style={{ maxWidth: "1400px" }}
             >
                 <Col md="6" className="d-flex justify-content-center mb-4 mb-md-0">
-                    {/* Pass the *entire array* of sectors.
-                      BoardView's internal logic will handle loading/error states.
-                    */}
+
                     <BoardView
-                        sectors={allSectors}
+                        sectorDto={sectorDto}
                         error={error}
                         COLORS={COLORS}
                         matchId={id}
