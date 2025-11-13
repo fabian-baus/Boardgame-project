@@ -1,5 +1,6 @@
 package es.us.dp1.lx_yy_25_26.my_game.auth;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 import jakarta.transaction.Transactional;
@@ -22,7 +23,7 @@ public class AuthService {
 	private final AuthoritiesService authoritiesService;
 	private final UserService userService;
 	//private final PlayerService playerService;
-	
+
 
 	@Autowired
 	public AuthService(PasswordEncoder encoder, AuthoritiesService authoritiesService, UserService userService
@@ -31,7 +32,7 @@ public class AuthService {
 		this.encoder = encoder;
 		this.authoritiesService = authoritiesService;
 		this.userService = userService;
-		//this.playerService = ownerService;		
+		//this.playerService = ownerService;
 	}
 
 	@Transactional
@@ -51,6 +52,10 @@ public class AuthService {
 		default:
 			role = authoritiesService.findByAuthority("PLAYER");
 			user.setAuthority(role);
+            user.setJoinDate(LocalDate.now());
+            user.setAge(Integer.parseInt(request.getAge()));
+            user.setEmailAdress(request.getEmail());
+            user.setNationality(request.getNationality());
 			userService.saveUser(user);
 			/*Player player = new Player();
 			player.setFirstName(request.getFirstName());
