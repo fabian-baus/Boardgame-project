@@ -1,5 +1,6 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
@@ -7,33 +8,36 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
 import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardHexRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardSectorRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.codec.Hex;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public final class BoardService {
+public class BoardService {
 
     private final BoardHexRepository boardHexRepository;
     private final BoardSectorRepository boardSectorRepository;
     private final SectorTemplateService templateService;
 
     @Autowired
-    private BoardService(BoardHexRepository boardHexRepository,
+    public BoardService(BoardHexRepository boardHexRepository,
                          BoardSectorRepository boardSectorRepository,
                          SectorTemplateService templateService) {
         this.boardHexRepository = boardHexRepository;
         this.boardSectorRepository = boardSectorRepository;
         this.templateService = templateService;
     }
-
+    @Transactional
     public List<BoardSector> populateStandardLayout(Match match) {
         List<SectorTemplate> allTemplates = templateService.getAllTemplates();
 
-        SectorTemplate triPrimeTpl = null;
+        /*SectorTemplate triPrimeTpl = null;
         List<SectorTemplate> otherTemplates = new ArrayList<>();
 
         for (SectorTemplate t : allTemplates) {
@@ -53,15 +57,15 @@ public final class BoardService {
 
         SectorTemplate leftMiddleTpl = otherTemplates.remove(3);
         SectorTemplate rightMiddleTpl = otherTemplates.remove(4);
-        Collections.shuffle(otherTemplates);
-
+        Collections.shuffle(otherTemplates);*/
+        List<SectorTemplate> sus = allTemplates.stream().sorted(Comparator.comparing(SectorTemplate::getName)).toList();
         int randomIndex = 0;
         List<BoardSector> createdSectors = new ArrayList<>();
-
+        //allTemplates.forEach(template -> template.getName());
         for (int i = 0; i < 9; i++) {
-            SectorTemplate templateToInstall;
+            SectorTemplate templateToInstall = sus.get(i);
 
-            if (i == 3) {
+            /*if (i == 3) {
                 templateToInstall = leftMiddleTpl;
             } else if (i == 4) {
                 templateToInstall = triPrimeTpl;
@@ -69,7 +73,7 @@ public final class BoardService {
                 templateToInstall = rightMiddleTpl;
             } else {
                 templateToInstall = otherTemplates.get(randomIndex++);
-            }
+            }*/
 
             BoardSector newSector = new BoardSector();
             newSector.setMatch(match);
@@ -97,7 +101,7 @@ public final class BoardService {
         match.setSectors(createdSectors);
         return createdSectors;
     }
-
+    @Transactional
     public SectorDto getMatchSectorOrdering(int matchId, SectorDto sectorDto) {
         List<BoardSector> boardSectors = boardSectorRepository.findByMatchIdOrderByBoardIndexAsc(matchId);
 
@@ -115,4 +119,17 @@ public final class BoardService {
         sectorDto.setSectorTemplates(orderedTemplates);
         return sectorDto;
     }
+    @Transactional
+    public void place_ships (Match match, PlacingDto placingDto, User user) {
+        BoardHex hex1 = placingDto.hex1();
+        hex1.setOwner(match.getGameplayer(user));
+        hex1.setShips(hex1.getShips() + 1);
+        BoardHex hex2 = placingDto.hex2();
+        hex2.setOwner(match.getGameplayer(user));
+        hex2.setShips(hex2.getShips() + 1);
+        boardHexRepository.save(hex1);
+        boardHexRepository.save(hex2);
+    }
 }
+
+

@@ -20,10 +20,10 @@ const COLORS = {
 };
 
 export default function GameView() {
-    const user = tokenService.getUser();
     const jwt = tokenService.getLocalAccessToken();
     // State for holding ALL sector data (an array)
     const [allSectors, setAllSectors] = useState(null);
+    const [selectedHexes, setSelectedHexes] = useState([]);
     const [error, setError] = useState(null);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
@@ -83,16 +83,35 @@ export default function GameView() {
 
     async function handleInitialPlacing() {
         try{
+            if (selectedHexes.length < 2) return; // make sure we have 2
+            const body = {
+                hex1: selectedHexes[0],
+                hex2: selectedHexes[1]
+            };
             const res = await fetch(`/api/v1/matches/${id}/placing`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "Authorization": `Bearer ${jwt}` },
-                body: JSON.stringify({}),
+                body: JSON.stringify(body),
             })
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            setSelectedHexes([])
             setRefetch(Date.now().toString());
         } catch (err) {
-            console.error("Failed to submit plan:", err);
+            console.error("Failed to place ships:", err);
         }
+    }
+    function onHexClick(hex) {
+        console.log(hex);
+        console.log(selectedHexes);
+        setSelectedHexes(prev => {
+            /*if (prev.some(h => h.id === hex.id)) { // if hex is in there, remove it
+                return prev.filter(h => h.id !== hex.id);
+            }*/
+            if (prev.length >= 2 && game.phase === "INITIAL_PLACING") { // for initial placing length restriction
+                return [...prev.slice(1), hex];
+            }
+            return [...prev, hex];
+        });
     }
     return (
         <Container
@@ -127,6 +146,7 @@ export default function GameView() {
                         error={error}
                         COLORS={COLORS}
                         matchId={id}
+                        onHexClick={onHexClick}
                     />
                 </Col>
                 <Col md="6">

@@ -4,6 +4,7 @@ import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlanRequest;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,13 +21,13 @@ public class GameController {
 
     /** Snapshot eines laufenden Spiels (für Dashboard / Polling) */
     @GetMapping("/{matchId}")
-    public MatchDto get(@PathVariable int matchId) {
+    public MatchDto get(@PathVariable int matchId, java.security.Principal requester) {
         return matchService.get(matchId);
     }
 
     /** PLAN: Spieler gibt seine 3 Befehle ab */
     @PostMapping("/{matchId}/plan")
-    public MatchDto submitPlan(@PathVariable int matchId, @RequestBody PlanRequest req) {
+    public MatchDto submitPlan(@PathVariable int matchId, @RequestBody PlanRequest req, java.security.Principal requester) {
         return matchService.submitPlan(matchId, req.playerId(), req.commands());
     }
 
@@ -47,4 +48,5 @@ public class GameController {
     public MatchDto exploit(@PathVariable int matchId) {
         return matchService.exploit(matchId);
     }
+
 }

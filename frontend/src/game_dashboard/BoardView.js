@@ -43,7 +43,7 @@ const HITBOX_HEIGHT_PX = 105;
 // --- Negative margin for columns (moved to transform) ---
 const COL_TRANSFORM_OFFSET_PX = -31;
 
-export default function BoardView({ sectors, error, COLORS }) {
+export default function BoardView({ sectors, error, COLORS, onHexClick }) {
 
     const renderContent = () => {
         if (error) {
@@ -55,18 +55,12 @@ export default function BoardView({ sectors, error, COLORS }) {
         if (sectors.length === 0) {
             return <Placeholder message="No sectors found." COLORS={COLORS} />;
         }
-        const sortedSectors = [...sectors.sectorTemplates].sort((a, b) => {
-            const idA = a.id || a.name || '';
-            const idB = b.id || b.name || '';
-            const numA = parseInt(String(idA).replace(/[^0-9]/g, ''), 10);
-            const numB = parseInt(String(idB).replace(/[^0-9]/g, ''), 10);
-            if (!isNaN(numA) && !isNaN(numB)) {
-                return numA - numB;
-            }
-            return String(idA).localeCompare(String(idB));
-        });
-        const displaySectors = Array.from({ length: 9 }, (_, i) => sortedSectors[i] || null);
 
+        //use ordering from database straight away, changed variable names to match db variable names
+        const displaySectors = [...sectors.boardSectors].sort((a, b) =>
+            a.boardIndex - b.boardIndex
+        );
+        //map boardHexes
         return (
             <div 
                 style={{
@@ -79,7 +73,7 @@ export default function BoardView({ sectors, error, COLORS }) {
                     height: '100%',
                     padding: '0rem', 
                     boxSizing: 'border-box', 
-                    overflow: 'hidden', 
+                    overflow: 'hidden',
                     position: 'relative', 
                     transform: `translateX(${ADJUST_GRID_X}px) translateY(${ADJUST_GRID_Y}px)`,
                 }}
@@ -146,7 +140,7 @@ export default function BoardView({ sectors, error, COLORS }) {
                                 // --- Apply base filter ---
                                 filter: baseFilter,
                                 transition: 'transform 0.2s ease-out, z-index 0.2s ease-out, filter 0.2s ease-out',
-                                pointerEvents: 'none', 
+                                //pointerEvents: 'none',
                             }}
                             onMouseEnter={e => {
                                 const currentTarget = e.currentTarget;
@@ -164,7 +158,7 @@ export default function BoardView({ sectors, error, COLORS }) {
                                 currentTarget.style.filter = baseFilter;
                             }}
                         >
-                            {/* Hitbox Div */}
+                            {/* Hitbox Div
                             <div 
                                 style={{
                                     position: 'absolute',
@@ -173,13 +167,14 @@ export default function BoardView({ sectors, error, COLORS }) {
                                     zIndex: 5,
                                     pointerEvents: 'auto',
                                 }}
-                            />
+                            />*/}
 
                             {/* Visual Sector Div */}
-                            <div style={{ pointerEvents: 'none' }}>
+                            <div /*style={{ pointerEvents: 'none' }}*/>
                                 <SectorView 
                                     sector={sector} 
-                                    COLORS={COLORS} 
+                                    COLORS={COLORS}
+                                    onHexClick={onHexClick}
                                 />
                             </div>
                         </div>

@@ -51,8 +51,8 @@ public class MatchController {
     }
 
     @GetMapping("/getMatch/{id}")
-    public Match getMatchById(@PathVariable("id")Integer id){
-        Optional<Match> m=matchService.getMatchById(id);
+    public Match getMatchById(@PathVariable("id")Integer id, java.security.Principal requester) {
+        Optional<Match> m=matchService.getMatchById(id, requester.getName());
         if(!m.isPresent())
             throw new ResourceNotFoundException("Match", "id", id);
         return m.get();
@@ -70,8 +70,8 @@ public class MatchController {
     }
 
     @PutMapping(value="/{id}")
-    public ResponseEntity<Void> updateGame(@Valid @RequestBody Match m,@PathVariable("id")Integer id){
-        Match mToUpdate=getMatchById(id);
+    public ResponseEntity<Void> updateGame(@Valid @RequestBody Match m,@PathVariable("id")Integer id, java.security.Principal requester){
+        Match mToUpdate=getMatchById(id,requester);
         BeanUtils.copyProperties(m,mToUpdate, "id");
         matchService.save(mToUpdate);
         return ResponseEntity.noContent().build();
@@ -94,8 +94,8 @@ public class MatchController {
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteGame(@PathVariable("id")Integer id, java.security.Principal principal){
-        if(getMatchById(id)!=null)
-            matchService.delete(getMatchById(id), principal.getName());
+        if(getMatchById(id, principal)!=null)
+            matchService.delete(getMatchById(id, principal), principal.getName());
         return ResponseEntity.noContent().build();
     }
     @PostMapping("start/{id}")
