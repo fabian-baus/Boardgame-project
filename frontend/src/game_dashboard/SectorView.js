@@ -1,4 +1,5 @@
 import React from 'react';
+import tokenService from "../services/token.service";
 
 // --- Constants for Hexagon Grid (Pointy-Top, "Odd-R" Layout) ---
 const HEX_WIDTH_PX = 62; 
@@ -13,52 +14,81 @@ const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2; // 24
  * Renders a single hexagon shape (pointy-top) with a consistent border.
  */
 
-const Hexagon = ({ left, top, children, COLORS, hex, onHexClick }) => {
+const Hexagon = ({ left, top, children, COLORS, hex, onHexClick, game, isSelected }) => {
     function onHexClickHex (){
         onHexClick(hex)
     }
-    return (<div // This outer div now acts as the border
-        style={{
-            position: 'absolute',
-            width: `${HEX_WIDTH_PX}px`,
-            height: `${HEX_HEIGHT_PX}px`,
-            left: `${left}px`,
-            top: `${top}px`,
-            border: `0px solid ${COLORS.indigo}`,
-            boxSizing: 'border-box',
-            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        }}
-    >
-        <div // This inner div acts as the fill and content container
+    const user = tokenService.getUser();
+    const hasShips = hex.ships > 0;
+    const shipCount = hex.ships || 0;
+    const ownerId = hex.owner?.id;
+
+    const player = game?.players?.find(player => player.id === ownerId);
+    const playerColor = player?.colour;
+
+    const isSelectable = !hex.owner || (hex.owner.id === player.id && player.user.id === user.id);
+    const getBackgroundColor = () => {
+        if (ownerId && playerColor) {
+            return playerColor; // Owner's colour
+        }
+        if (isSelected) return COLORS.emerald; // Currently selecting
+        return COLORS.appBackground; // Empty hex
+    };
+
+    return ( <div // This outer div now acts as the border
             style={{
+                position: 'absolute',
+                width: `${HEX_WIDTH_PX}px`,
+                height: `${HEX_HEIGHT_PX}px`,
+                left: `${left}px`,
+                top: `${top}px`,
+                border: `0px solid ${COLORS.indigo}`,
+                boxSizing: 'border-box',
                 clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-                backgroundColor: hex.isOwned ? COLORS.emerald : COLORS.appBackground,
-                width: `100%`,
-                height: `100%`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontFamily: 'monospace',
-                fontSize: '0.6rem',
-                color: COLORS.lightGrayText,
-                textAlign: 'center',
-                cursor: onHexClick ? 'pointer' : 'default',
+                cursor: isSelectable ? 'pointer' : 'not-allowed',
+                opacity: isSelectable ? 1 : 0.7,
             }}
             onClick={onHexClickHex}
         >
-            {children}
+            <div // This inner div acts as the fill and content container
+                style={{
+                    clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+                    backgroundColor: isSelected ? COLORS.emerald : getBackgroundColor(),
+                    width: `100%`,
+                    height: `100%`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'monospace',
+                    fontSize: hasShips ? '1rem' : '0.6rem',
+                    fontWeight: hasShips ? 'bold' : 'normal',
+                    color: hasShips ? '#fff' : COLORS.lightGrayText,
+                    textAlign: 'center',
+                    cursor: onHexClick ? 'pointer' : 'default',
+                }}
+            >
+                {hasShips ? (
+                    <>
+                        <div style={{ fontSize: '1.2rem' }}>🚀</div>
+                        <div>{shipCount}</div>
+                    </>
+                ) : (
+                    children
+                )}
+            </div>
         </div>
-    </div>)
+    )
 }
 
 /**
  * SectorView Component
  * Lays out the hexagons for a given sector.
  */
-const SectorView = ({ sector, COLORS, onHexClick }) => {
+const SectorView = ({ sector, COLORS, onHexClick, game, selectedHexes }) => {
   if (!sector || !sector.hexes) {
     return <div style={{ color: COLORS.lightGrayText }}>No sector data</div>;
   }
@@ -113,6 +143,8 @@ const SectorView = ({ sector, COLORS, onHexClick }) => {
             COLORS={COLORS}
             hex={hex}
             onHexClick={onHexClick}
+            game={game}
+            isSelected={selectedHexes?.some(h => h.id === hex.id)}
           >
             {`(${hex.hexDefX},${hex.hexDefY})`}
           </Hexagon>

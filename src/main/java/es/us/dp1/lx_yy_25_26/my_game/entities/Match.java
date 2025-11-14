@@ -2,6 +2,7 @@ package es.us.dp1.lx_yy_25_26.my_game.entities;
 
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
 import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
@@ -11,9 +12,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Getter
 @Setter
@@ -58,6 +57,7 @@ public class Match extends NamedEntity {
         gamePlayer.setName(user.getUsername());
         gamePlayer.setMatch(this);
         gamePlayer.setScore(0);
+        gamePlayer.setColour(Colour.values()[players.size()]);
         this.players.add(gamePlayer);
     }
     public void removePlayer(User user) {

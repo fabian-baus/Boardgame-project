@@ -43,7 +43,7 @@ const HITBOX_HEIGHT_PX = 105;
 // --- Negative margin for columns (moved to transform) ---
 const COL_TRANSFORM_OFFSET_PX = -31;
 
-export default function BoardView({ sectors, error, COLORS, onHexClick }) {
+export default function BoardView({ sectors, error, COLORS, onHexClick, game, selectedHexes }) {
 
     const renderContent = () => {
         if (error) {
@@ -175,6 +175,8 @@ export default function BoardView({ sectors, error, COLORS, onHexClick }) {
                                     sector={sector} 
                                     COLORS={COLORS}
                                     onHexClick={onHexClick}
+                                    game={game}
+                                    selectedHexes={selectedHexes}
                                 />
                             </div>
                         </div>
