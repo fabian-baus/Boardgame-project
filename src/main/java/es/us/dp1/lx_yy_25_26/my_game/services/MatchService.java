@@ -65,6 +65,7 @@ public class MatchService {
         if (match.getPassword() != null && !Objects.equals(match.getPassword(), password)) {
             throw new AccessDeniedException("Wrong Password");
         }
+        if (checkIfPlayerInMatch(match, username)) throw new IllegalStateException("Player already in match");
 
         match.addPlayer(user);
         matchRepository.save(match);
@@ -74,10 +75,10 @@ public class MatchService {
     public void exitGame(int id, String username) {
         Optional<Match> m = matchRepository.findById(id);
         Optional<User> u = userRepository.findByUsername(username);
-        if (m.isPresent() && u.isPresent()) {
+        if (m.isPresent() && u.isPresent() && checkIfPlayerInMatch(m.get(), username)) {
             m.get().removePlayer(u.get());
             matchRepository.save(m.get());
-        }
+        } else  throw new IllegalStateException("Something went wrong");
     }
 
     @Transactional
@@ -94,8 +95,15 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Match> getMatchById(Integer id) {
-        return matchRepository.findById(id);
+    public Optional<Match> getMatchById(Integer id, String requestor) {
+        Optional<Match> m = matchRepository.findById(id);
+        if (m.isPresent() &&  checkIfPlayerInMatch(m.get(), requestor)) {
+            return m;
+        } else if (m.isEmpty()) {
+            return Optional.empty();
+        } else {
+            throw new AccessDeniedException("You are not in this match");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -200,7 +208,10 @@ public class MatchService {
         }
         User player = match.getPlayers().get(match.getCurrentPerformIndex()).getUser();
         if (player.getUsername().equals(user.getUsername())) {
-            //TODO add logic to save ship placement in match
+            System.out.println("huh");
+            System.out.println(m.hex1());
+            System.out.println(m.hex2());
+            boardService.place_ships(match, m, user);
             return toDto(incrementPerformIndex(match));
         }
         else throw new AccessDeniedException("It is not your turn");
@@ -264,6 +275,9 @@ public class MatchService {
             players,
             score
         );
+    }
+    private boolean checkIfPlayerInMatch(Match match, String requester){
+        return match.getPlayers().stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
     }
 }
 

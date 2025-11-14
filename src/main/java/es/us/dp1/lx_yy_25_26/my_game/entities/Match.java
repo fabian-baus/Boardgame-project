@@ -69,4 +69,11 @@ public class Match extends NamedEntity {
         }
         this.players.removeIf(gp -> gp.getUser().equals(user));
     }
+    public GamePlayer getGameplayer(User user){
+        if (players.stream().anyMatch(gp -> gp.getUser().equals(user))) {
+            return players.stream().filter(gp -> gp.getUser().equals(user)).findFirst().get();
+        } else {
+            return null;
+        }
+    }
 }

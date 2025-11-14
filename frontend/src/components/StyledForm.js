@@ -8,7 +8,7 @@ const COLORS = {
     lightGrayText: '#d1d5db',
     iconBackground: '#4a5568',
 };
-export default function StyledFormInput({ handleChange, value, placeholder, label, name }) {
+function StyledFormInput({ handleChange, value, placeholder, label, name }) {
     const COLOR = {
         appBackground: '#1a1d29',
         cardBackground: '#2d3748',
@@ -16,11 +16,13 @@ export default function StyledFormInput({ handleChange, value, placeholder, labe
         lightGrayText: '#d1d5db',
         iconBackground: '#4a5568',
     };
+
+    const inputType = name.toLowerCase().includes("password") ? "password" : "text";
     return (
         <Form.Group className="mb-4">
             <Form.Label style={{ color: COLOR.emerald, fontWeight: '500' }}>{label}</Form.Label>
             <Form.Control
-                type="text"
+                type={inputType}
                 onChange={handleChange}
                 name={name}
                 id={name}
@@ -40,6 +42,7 @@ export default function StyledFormInput({ handleChange, value, placeholder, labe
 
 export function StyledForm({ handleSubmit, handleChange, inputs, values, successName, cancelLink }) {
     if (!inputs) return null;
+
     return (
         <Form onSubmit={handleSubmit}>
             {inputs.map((input) => (

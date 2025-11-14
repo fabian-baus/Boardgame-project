@@ -28,7 +28,10 @@ export default function Register() {
     ];
     async function handleSubmit(e) {
         e.preventDefault();
-
+        if (registerData.password !== registerData.password_confirmation) {
+            setMessage("Passwords do not match");
+            return;
+        }
         const request = { ...registerData, authority: "Player"};
 
         try {

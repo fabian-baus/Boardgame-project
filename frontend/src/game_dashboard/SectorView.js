@@ -12,47 +12,53 @@ const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2; // 24
  * Hexagon Component
  * Renders a single hexagon shape (pointy-top) with a consistent border.
  */
-const Hexagon = ({ left, top, children, COLORS }) => (
-  <div // This outer div now acts as the border
-    style={{
-      position: 'absolute',
-      width: `${HEX_WIDTH_PX}px`,
-      height: `${HEX_HEIGHT_PX}px`,
-      left: `${left}px`,
-      top: `${top}px`,
-      border: `0px solid ${COLORS.indigo}`,
-      boxSizing: 'border-box', 
-      clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-      display: 'flex', 
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}
-  >
-    <div // This inner div acts as the fill and content container
-      style={{
-        clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-        backgroundColor: COLORS.appBackground,
-        width: `100%`,
-        height: `100%`,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontFamily: 'monospace',
-        fontSize: '0.6rem', 
-        color: COLORS.lightGrayText,
-        textAlign: 'center',
-      }}
+
+const Hexagon = ({ left, top, children, COLORS, hex, onHexClick }) => {
+    function onHexClickHex (){
+        onHexClick(hex)
+    }
+    return (<div // This outer div now acts as the border
+        style={{
+            position: 'absolute',
+            width: `${HEX_WIDTH_PX}px`,
+            height: `${HEX_HEIGHT_PX}px`,
+            left: `${left}px`,
+            top: `${top}px`,
+            border: `0px solid ${COLORS.indigo}`,
+            boxSizing: 'border-box',
+            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+        }}
     >
-      {children}
-    </div>
-  </div>
-);
+        <div // This inner div acts as the fill and content container
+            style={{
+                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+                backgroundColor: hex.isOwned ? COLORS.emerald : COLORS.appBackground,
+                width: `100%`,
+                height: `100%`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontFamily: 'monospace',
+                fontSize: '0.6rem',
+                color: COLORS.lightGrayText,
+                textAlign: 'center',
+                cursor: onHexClick ? 'pointer' : 'default',
+            }}
+            onClick={onHexClickHex}
+        >
+            {children}
+        </div>
+    </div>)
+}
 
 /**
  * SectorView Component
  * Lays out the hexagons for a given sector.
  */
-const SectorView = ({ sector, COLORS }) => {
+const SectorView = ({ sector, COLORS, onHexClick }) => {
   if (!sector || !sector.hexes) {
     return <div style={{ color: COLORS.lightGrayText }}>No sector data</div>;
   }
@@ -60,16 +66,16 @@ const SectorView = ({ sector, COLORS }) => {
   const { hexes } = sector;
 
   // --- Calculate Bounds ---
-  const minX = hexes.length > 0 ? Math.min(...hexes.map(h => h.x)) : 0;
-  const minY = hexes.length > 0 ? Math.min(...hexes.map(h => h.y)) : 0;
+    const minX = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefX)) : 0;
+    const minY = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefY)) : 0;
 
   let maxPixelLeft = 0;
   let maxPixelTop = 0;
 
   // Pre-calculate positions and find max bounds
   const positionedHexes = hexes.map((hex, i) => {
-    const normX = (hex.x || 0) - minX;
-    const normY = (hex.y || 0) - minY;
+      const normX = (hex.hexDefX || 0) - minX;
+      const normY = (hex.hexDefY || 0) - minY;
 
     const pixelLeft = (normX * HORIZ_SPACING_PX) + (normY % 2 === 1 ? HORIZ_OFFSET_PX : 0);
     const pixelTop = normY * VERT_SPACING_PX;
@@ -101,12 +107,14 @@ const SectorView = ({ sector, COLORS }) => {
       {positionedHexes.map(({ hex, i, pixelLeft, pixelTop }) => {
         return (
           <Hexagon
-            key={i}
+            key={hex.id || i}
             left={pixelLeft}
             top={pixelTop}
             COLORS={COLORS}
+            hex={hex}
+            onHexClick={onHexClick}
           >
-            {`(${hex.x},${hex.y})`}
+            {`(${hex.hexDefX},${hex.hexDefY})`}
           </Hexagon>
         );
       })}
