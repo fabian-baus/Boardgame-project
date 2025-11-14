@@ -21,14 +21,22 @@ const COLORS = {
 
 export default function GameView() {
     const jwt = tokenService.getLocalAccessToken();
-    // State for holding ALL sector data (an array)
-    const [allSectors, setAllSectors] = useState(null);
-    const [selectedHexes, setSelectedHexes] = useState([]);
-    const [error, setError] = useState(null);
+    const user = tokenService.getUser();
+    const id = getIdFromUrl(2);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [refetch, setRefetch] = useState(Date.now().toString());
-    const id = getIdFromUrl(2);
+    // State for holding ALL sector data (an array)
+    const [allSectors, setAllSectors] = useFetchState(
+        [],
+        "/api/v1/sector-templates/sectors/" + id,
+        jwt,
+        setMessage,
+        setVisible,
+        refetch
+    )
+    const [selectedHexes, setSelectedHexes] = useState([]);
+    const [error, setError] = useState(null);
     const [game, setGame] = useFetchState(
         [],
         "/api/v1/matches/getMatch/" + id,
@@ -37,27 +45,6 @@ export default function GameView() {
         setVisible,
         refetch
     )
-    // Fetch all sector data when component mounts
-    useEffect(() => {
-        async function fetchAllSectorData() {
-            try {
-                // Fetch ALL templates from the root endpoint
-                const res = await fetch("/api/v1/sector-templates/sectors/" + id );
-
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-                }
-                const data = await res.json(); // data is now an array
-                console.log(data);
-                setAllSectors(data);
-            } catch (err) {
-                console.error("Failed to fetch sector data:", err);
-                setError(err.message);
-            }
-        }
-        
-        fetchAllSectorData();
-    }, []); // Empty array means this runs once on mount
 
     async function handleSubmitPlans(order, user, matchId, jwt) {
         const playerId = user.id;
@@ -101,15 +88,20 @@ export default function GameView() {
         }
     }
     function onHexClick(hex) {
-        console.log(hex);
-        console.log(selectedHexes);
+        const curUser = tokenService.getUser();
         setSelectedHexes(prev => {
+            if (!prev) prev = [];
             /*if (prev.some(h => h.id === hex.id)) { // if hex is in there, remove it
                 return prev.filter(h => h.id !== hex.id);
             }*/
-            if (prev.length >= 2 && game.phase === "INITIAL_PLACING") { // for initial placing length restriction
-                return [...prev.slice(1), hex];
+            if (game.phase === "INITIAL_PLACING") { //initial phase
+                if (hex.owner && hex.owner.user.id !== curUser.id) return prev;
+                if (prev.length >= 2) { // only 2 choices erlaubt
+                    return [...prev.slice(1), hex];
+                }
+
             }
+
             return [...prev, hex];
         });
     }
@@ -147,6 +139,8 @@ export default function GameView() {
                         COLORS={COLORS}
                         matchId={id}
                         onHexClick={onHexClick}
+                        game={game}
+                        selectedHexes={selectedHexes}
                     />
                 </Col>
                 <Col md="6">

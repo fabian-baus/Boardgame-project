@@ -263,7 +263,7 @@ public class MatchService {
 
         List<String> players = new ArrayList<>();
         for (var pid : match.getPlayers()) {
-            players.add(pid.getUser().toString());
+            players.add(pid.toString());
         }
 
         return new MatchDto(

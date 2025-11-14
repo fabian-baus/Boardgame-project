@@ -22,17 +22,17 @@ INSERT INTO achievement(id,name,description,threshold,metric) VALUES (3,'Experto
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish) VALUES
 (1, 'Public Finished Match (3P)', 2, NULL, 'FINISHED', 5, 0, 0, 0, '2025-10-10 12:00:00', '2025-10-10 13:00:00'),
 (2, 'Public Ongoing Match (PLAN, 3P)', 2, NULL, 'PLAN', 2, 0, 0, 0, '2025-10-12 11:00:00', NULL),
-(3, 'Public Ongoing Match (LOBBY, 3P)', 3, NULL, 'LOBBY', 0, 0, 0, 0, NULL, NULL),
+(3, 'Public Ongoing Match (LOBBY, 3P)', 2, NULL, 'LOBBY', 0, 0, 0, 0, NULL, NULL),
 (4, 'Private Lobby Match (1P)', 1, 'secret', 'LOBBY', 0, 0, 0, 0, NULL, NULL);
 
-INSERT INTO game_player (id, match_id, user_id, score) VALUES
-(1, 1, 2, 50),
-(2, 1, 3, 30),
-(3, 1, 4, 10),
-(4, 2, 2, 0),
-(5, 2, 3, 0),
-(6, 2, 4, 0),
-(7, 3, 2, 0),
-(8, 3, 3, 0),
-(9, 3, 4, 0),
-(10, 4, 2, 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour) VALUES
+(1, 1, 2, 50, 'RED'),
+(2, 1, 3, 30, 'YELLOW'),
+(3, 1, 4, 10, 'PURPLE'),
+(4, 2, 2, 0, 'RED'),
+(5, 2, 3, 0, 'YELLOW'),
+(6, 2, 4, 0, 'PURPLE'),
+(7, 3, 2, 0, 'RED'),
+(8, 3, 3, 0, 'YELLOW'),
+(9, 3, 4, 0, 'PURPLE'),
+(10, 4, 2, 0, 'RED');
