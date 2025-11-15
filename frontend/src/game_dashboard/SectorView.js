@@ -73,8 +73,8 @@ const Hexagon = ({ left, top, children, COLORS, hex, onHexClick, game, isSelecte
             >
                 {hasShips ? (
                     <>
-                        <div style={{ fontSize: '1.2rem' }}>🚀</div>
-                        <div>{shipCount}</div>
+                        <div style={{fontFamily: 'monospace'}}>{children}</div>
+                        <div style={{fontFamily: 'monospace'}}>{shipCount}</div>
                     </>
                 ) : (
                     children
@@ -94,7 +94,14 @@ const SectorView = ({ sector, COLORS, onHexClick, game, selectedHexes }) => {
   }
 
   const { hexes } = sector;
-
+    const displayLevel = (level) => {
+        switch (level) {
+            case 1: return "I";
+            case 2: return "II";
+            case 3: return "III";
+            default: return "";
+        }
+    };
   // --- Calculate Bounds ---
     const minX = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefX)) : 0;
     const minY = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefY)) : 0;
@@ -146,7 +153,7 @@ const SectorView = ({ sector, COLORS, onHexClick, game, selectedHexes }) => {
             game={game}
             isSelected={selectedHexes?.some(h => h.id === hex.id)}
           >
-            {`(${hex.hexDefX},${hex.hexDefY})`}
+            {displayLevel(hex.level)}
           </Hexagon>
         );
       })}

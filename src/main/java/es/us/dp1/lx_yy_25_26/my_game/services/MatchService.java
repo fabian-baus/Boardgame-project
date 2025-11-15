@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -202,16 +201,12 @@ public class MatchService {
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-
         if (match.getPhase() != GamePhase.INITIAL_PLACING) {
             throw new IllegalStateException("Game not in placement phase");
         }
         User player = match.getPlayers().get(match.getCurrentPerformIndex()).getUser();
         if (player.getUsername().equals(user.getUsername())) {
-            System.out.println("huh");
-            System.out.println(m.hex1());
-            System.out.println(m.hex2());
-            boardService.place_ships(match, m, user);
+            boardService.place_inital_ships(match, m, user);
             return toDto(incrementPerformIndex(match));
         }
         else throw new AccessDeniedException("It is not your turn");
@@ -221,15 +216,19 @@ public class MatchService {
         if (match.getPlacementRound() >= 2 || match.getCurrentPerformIndex() > 2) {
             throw new IllegalStateException("An error occured");
         }
-        if ((match.getPlacementRound() == 1 && match.getCurrentPerformIndex() == 2)){
+        if ((match.getPlacementRound() == 1 && match.getCurrentPerformIndex() == 0)){
             match.setPhase(GamePhase.PLAN);
             match.setPlacementRound(2);
             match.setCurrentPerformIndex(3);
-        } else if (match.getCurrentPerformIndex() == 2) {
-            match.setCurrentPerformIndex(0);
+        } else if (match.getPlacementRound() == 0 && match.getCurrentPerformIndex() == 2) {
+            match.setCurrentPerformIndex(2);
             match.setPlacementRound(1);
         } else {
-            match.setCurrentPerformIndex(match.getCurrentPerformIndex() + 1);
+            if (match.getPlacementRound() == 1) {
+                match.setCurrentPerformIndex(match.getCurrentPerformIndex() - 1);
+            } else {
+                match.setCurrentPerformIndex(match.getCurrentPerformIndex() + 1);
+            }
         }
         return matchRepository.save(match);
     }

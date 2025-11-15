@@ -24,9 +24,7 @@ public class BoardHex extends BaseEntity {
     private GamePlayer owner;
 
     private int ships;
-
-    @Enumerated(EnumType.STRING)
-    private SystemLevel system;
+    private int level;
 
     //TODO Add neighbour logic, not sure yet how to
 }

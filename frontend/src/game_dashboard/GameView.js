@@ -70,7 +70,6 @@ export default function GameView() {
 
     async function handleInitialPlacing() {
         try{
-            if (selectedHexes.length < 2) return; // make sure we have 2
             const body = {
                 hex1: selectedHexes[0],
                 hex2: selectedHexes[1]
@@ -96,12 +95,10 @@ export default function GameView() {
             }*/
             if (game.phase === "INITIAL_PLACING") { //initial phase
                 if (hex.owner && hex.owner.user.id !== curUser.id) return prev;
-                if (prev.length >= 2) { // only 2 choices erlaubt
+                if (prev.length >= 1) { // only 1 choices erlaubt
                     return [...prev.slice(1), hex];
                 }
-
             }
-
             return [...prev, hex];
         });
     }
