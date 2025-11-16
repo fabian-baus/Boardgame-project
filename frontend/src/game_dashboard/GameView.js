@@ -7,6 +7,9 @@ import InitialPlacing from "./InitialPlacing";
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
 import PerformStep from "./PerformStep";
+import {GameProvider} from "../context/GameContext";
+import {usePostState} from "../hooks/usePostState";
+import {useHexActions} from "../hooks/useHexActions";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -63,7 +66,6 @@ export default function GameView() {
         setVisible,
         refetch
     )
-    const [selectedHexes, setSelectedHexes] = useState([]);
     const [error, setError] = useState(null);
     const [game, setGame] = useFetchState(
         EMPTY_GAME,
@@ -73,89 +75,36 @@ export default function GameView() {
         setVisible,
         refetch
     )
+    const postData = usePostState (
+        jwt,
+        setMessage,
+        setVisible
+    )
     const playingUser =
         Array.isArray(game?.players) && game.players[game.currentPerformIndex]
             ? game.players[game.currentPerformIndex]
             : null;
     const isPlacing = playingUser?.user?.id === user?.id;
 
+    const { selectedHexes, onHexClick, isSelectable, clearSelection } =
+        useHexActions(game, user, isPlacing);
+
     async function handleSubmitPlans(order, user, matchId, jwt) {
         const playerId = user.id;
-
-        try {
-            const res = await fetch(`/api/v1/matches/${matchId}/plan`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${jwt}` },
-                body: JSON.stringify({
-                    playerId,
-                    commands: order,
-                }),
-            });
-
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const updatedGame = await res.json();
-            setRefetch(Date.now().toString());
-            console.log("Plan successfully submitted:", updatedGame);
-        } catch (err) {
-            console.error("Failed to submit plan:", err);
-        }
+        await postData(`/api/v1/matches/${matchId}/plan`,{
+            playerId,
+            commands: order,
+        }, () => setRefetch(Date.now().toString()))
     }
-
     async function handleInitialPlacing() {
-        try{
-            const body = {
-                hex1: selectedHexes[0]
-            };
-            const res = await fetch(`/api/v1/matches/${id}/placing`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${jwt}` },
-                body: JSON.stringify(body),
-            })
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            setSelectedHexes([])
-            setRefetch(Date.now().toString());
-        } catch (err) {
-            console.error("Failed to place ships:", err);
-        }
+        await postData(`/api/v1/matches/${id}/placing`,{
+            hex1: selectedHexes[0]
+        }, () => {
+            clearSelection()
+            setRefetch(Date.now().toString())
+        })
     }
-    //Defines what happens on hex click, to specify whether the selction is valid or not (only for display purposes)
-    function onHexClick(hex) {
-        const curUser = tokenService.getUser();
-        setSelectedHexes(prev => {
-            if (!prev) prev = [];
-            /*if (prev.some(h => h.id === hex.id)) { // if hex is in there, remove it
-                return prev.filter(h => h.id !== hex.id);
-            }*/
-            if (!isPlacing) return; //do not select if current player is not placing
-            if (game.phase === "INITIAL_PLACING") { //initial phase
-                if ((hex.level !== 1) || (hex.owner && hex.owner.user.id !== curUser.id)) return prev; //do not select if hex is owned by someone else or hex is not level 1
-                if (prev.length >= 1) { // only 1 choices erlaubt
-                    return [...prev.slice(1), hex];
-                }
-                return [...prev, hex];
-            }
-            if (game.phase === "PLAN") return;
-            if (game.phase === "PERFORM_EXPAND"){
-                if (hex.owner && hex.owner.user.id === curUser.id) { // ensure hex is owned by player
-                    const exploreCount = game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length;
-                    if (prev.length >= (4 - exploreCount)) // ensure either the appropriate number of hexes can be picked depending on chosen cards
-                    {
-                        return [...prev.slice(1), hex];
-                    }
-                    return [...prev, hex];
-                }
-                return prev;
-            }
-        });
-    }
-    //specifies for gui which hexes are selectable
-    function isSelectable (player, hex) {
-        switch (game.phase){
-            case "INITIAL_PLACING": return !hex.owner || (!!player && hex.owner.id === player.id && player.user?.id === user.id);
-            case "PLAN" : return false
-            case "PERFORM_EXPAND": return (hex.owner && !!player && hex.owner.id === player.id && player.user?.id === user.id);
-        }
-    }
+
     const display_phase = (level) => {
         switch (level) {
             case "INITIAL_PLACING": return "SETUP PHASE";
@@ -165,6 +114,14 @@ export default function GameView() {
             case "PERFORM_EXTERMINATE" : return "EXTERMINATE";
             default: return "";
         }
+    }
+    const gameContext = {
+        COLORS,
+        id,
+        onHexClick,
+        game,
+        selectedHexes,
+        isSelectable,
     }
     return (
         <Container
@@ -194,19 +151,21 @@ export default function GameView() {
                     {/* Pass the *entire array* of sectors.
                       BoardView's internal logic will handle loading/error states.
                     */}
+                    <GameProvider value={gameContext}>
                     <BoardView
                         sectors={allSectors}
                         error={error}
-                        COLORS={COLORS}
-                        matchId={id}
-                        onHexClick={onHexClick}
-                        game={game}
-                        selectedHexes={selectedHexes}
-                        isSelectable={isSelectable}
                     />
+                    </GameProvider>
                 </Col>
                 <Col md="6">
-                    {actionBoard(game, setGame, handleSubmitPlans, handleInitialPlacing, isPlacing, playingUser)}
+                    <ActionBoard
+                        game={game}
+                        onPlansSubmit={handleSubmitPlans}
+                        onInitialSubmit={handleInitialPlacing}
+                        isPlacing={isPlacing}
+                        playingUser={playingUser}
+                    />
                 </Col>
             </Row>
 
@@ -214,7 +173,7 @@ export default function GameView() {
     );
 }
 
-function actionBoard(game, setGame, onPlansSubmit, onInitialSubmit, isPlacing, playingUser) {
+function ActionBoard({game, onPlansSubmit, onInitialSubmit, isPlacing, playingUser}) {
     if (game.phase === "PLAN") {
         return (<CommandPlanner
             onSubmit={onPlansSubmit}
