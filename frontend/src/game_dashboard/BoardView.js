@@ -1,5 +1,6 @@
 import { Card } from "reactstrap";
 import SectorView from './SectorView.js';
+import {useGameContext} from "../context/GameContext";
 
 /**
  * Renders a placeholder with a message (e.g., loading, error).
@@ -43,8 +44,8 @@ const HITBOX_HEIGHT_PX = 105;
 // --- Negative margin for columns (moved to transform) ---
 const COL_TRANSFORM_OFFSET_PX = -31;
 
-export default function BoardView({ sectors, error, COLORS, onHexClick, game, selectedHexes, isSelectable }) {
-
+export default function BoardView({ sectors, error }) {
+    const {COLORS} = useGameContext();
     const renderContent = () => {
         if (error) {
             return <Placeholder message={`Error: ${error}`} color="#ef4444" COLORS={COLORS} />;
@@ -172,12 +173,7 @@ export default function BoardView({ sectors, error, COLORS, onHexClick, game, se
                             {/* Visual Sector Div */}
                             <div /*style={{ pointerEvents: 'none' }}*/>
                                 <SectorView 
-                                    sector={sector} 
-                                    COLORS={COLORS}
-                                    onHexClick={onHexClick}
-                                    game={game}
-                                    selectedHexes={selectedHexes}
-                                    isSelectable={isSelectable}
+                                    sector={sector}
                                 />
                             </div>
                         </div>
