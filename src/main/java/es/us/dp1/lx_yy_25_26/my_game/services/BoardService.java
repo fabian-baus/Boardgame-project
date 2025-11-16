@@ -5,13 +5,13 @@ import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
+import es.us.dp1.lx_yy_25_26.my_game.model.board.SystemLevel;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardHexRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardSectorRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.codec.Hex;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,6 +90,7 @@ public class BoardService {
                 hexEntity.setSector(newSector);
                 hexEntity.setHexDefX(hexDef.getX());
                 hexEntity.setHexDefY(hexDef.getY());
+                hexEntity.setLevel(hexDef.getLevel());
                 hexEntity.setShips(0);
                 hexEntity.setOwner(null);
                 hexEntities.add(hexEntity);
@@ -122,17 +123,38 @@ public class BoardService {
         return sectorDto;
     }
     @Transactional
-    public void place_ships (Match match, PlacingDto placingDto, User user) {
-        BoardHex hex1 = boardHexRepository.getById(placingDto.hex1().getId());
-        hex1.setOwner(match.getGameplayer(user));
-        hex1.setShips(hex1.getShips() + 1);
-        hex1.setSector(hex1.getSector());
-        BoardHex hex2 = boardHexRepository.getById(placingDto.hex2().getId());
-        hex2.setOwner(match.getGameplayer(user));
-        hex2.setShips(hex2.getShips() + 1);
-        hex2.setSector(hex2.getSector());
-        boardHexRepository.save(hex1);
-        boardHexRepository.save(hex2);
+    public void place_inital_ships(Match match, PlacingDto placingDto, User user) {
+        BoardHex hex = boardHexRepository.getById(placingDto.hex1().getId());
+        if (checkOwnerHex(hex, user) && checkOwnerSector(hex, user, true) && checkHexLevel(hex)) {
+            hex.setOwner(match.getGameplayer(user));
+            hex.setShips(hex.getShips() + 2);
+            hex.setSector(hex.getSector());
+            boardHexRepository.save(hex);
+        }
+    }
+    private boolean checkHexLevel(BoardHex hex) {
+        if (hex.getLevel() == 1) {
+            return true;
+        }
+        throw new AccessDeniedException("You can only place Ships on Level 1 Hexes in this round");
+    }
+    private boolean checkOwnerSector (BoardHex hex, User user, boolean isInitialPhase) {
+        BoardSector sector = hex.getSector();
+        for (BoardHex sectorHex : sector.getHexes()) {
+            if (sectorHex.getOwner() == null || (sectorHex.getOwner().getUser().equals(user) && !isInitialPhase)) {
+                continue;
+            } else {
+                throw new AccessDeniedException("You are not allowed to place ships in this sector");
+            }
+        }
+        return true;
+    }
+    private boolean checkOwnerHex(BoardHex hex, User user){
+        if (hex.getOwner() == null || hex.getOwner().getUser().equals(user)){
+            return true;
+        } else {
+            throw new AccessDeniedException("You are not the owner of this hex");
+        }
     }
 }
 

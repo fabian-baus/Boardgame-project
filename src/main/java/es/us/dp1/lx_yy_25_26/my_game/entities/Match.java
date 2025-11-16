@@ -35,7 +35,7 @@ public class Match extends NamedEntity {
     private int placementRound;
     private int startPlayerIndex;
     private int currentPerformIndex;
-
+    private int cardIndex = 0;
 
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL)
     @OrderBy("boardIndex ASC")
@@ -75,5 +75,16 @@ public class Match extends NamedEntity {
         } else {
             return null;
         }
+    }
+    public boolean isInPerformPhase(){
+        return (phase.equals(GamePhase.PERFORM_EXPAND) || phase.equals(GamePhase.PERFORM_EXPLORE) || phase.equals(GamePhase.PERFORM_EXTERMINATE));
+    }
+    public int getPlayerIndex(GamePlayer gamePlayer){
+        for (int i = 0; i < players.size(); i++) {
+            if (players.get(i).getId().equals(gamePlayer.getId())) {
+                return i;
+            }
+        }
+        return -1;
     }
 }

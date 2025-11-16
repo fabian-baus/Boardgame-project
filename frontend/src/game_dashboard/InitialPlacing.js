@@ -17,16 +17,14 @@ const COLORS = {
 };
 
 
-export default function InitialPlacing({ game, onSubmit, disabled = false, colorClass = "emerald" }) {
+export default function InitialPlacing({ game, onSubmit, disabled = false, colorClass = "emerald", isPlacing }) {
     //TODO get and send information of ship placements to backend
     const matchId = getIdFromUrl(2);
     const color = colorClass === "emerald" ? COLORS.emerald : COLORS.indigo;
     const hover = colorClass === "emerald" ? COLORS.emeraldHover : COLORS.indigoHover;
     const jwt = tokenService.getLocalAccessToken();
     const user = tokenService.getUser();
-    const playingUser = game.players[game.currentPerformIndex];
-    const isPlacing = playingUser.user.id === user.id;
-    console.log(JSON.stringify(playingUser));
+
     const submit = () => {
         if (!disabled) {
             onSubmit?.();
