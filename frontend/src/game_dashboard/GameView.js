@@ -98,8 +98,20 @@ export default function GameView() {
     }
     async function handleInitialPlacing() {
         await postData(`/api/v1/matches/${id}/placing`,{
-            hex1: selectedHexes[0]
+            hexes : [selectedHexes[0]]
         }, () => {
+            clearSelection()
+            setRefetch(Date.now().toString())
+        })
+    }
+    async function onExpandSubmit() {
+        const exploreCount = game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length;
+        const body = {
+            hexes: selectedHexes.slice(0, exploreCount)
+        };
+
+        console.log(body)
+        await postData(`/api/v1/matches/${id}/perform/step`, body, () =>{
             clearSelection()
             setRefetch(Date.now().toString())
         })
@@ -122,58 +134,61 @@ export default function GameView() {
         game,
         selectedHexes,
         isSelectable,
+        isPlacing
     }
     return (
-        <Container
-            fluid
-            className="d-flex flex-column justify-content-center py-5"
-            style={{
-                minHeight: "100vh",
-                backgroundColor: COLORS.appBackground,
-                fontFamily: "system-ui, -apple-system, sans-serif",
-            }}
-        >
-            <header className="text-center mb-4">
-                <h1
-                    className="fw-bolder text-white"
-                    style={{ fontSize: "2.5rem", fontWeight: "900" }}
-                >
-                    Pocket Imperium – <span style={{ color: COLORS.emerald }}>{display_phase(game.phase)}</span>
-                </h1>
-                <p className="text-white-50 mb-0">Choose the order of your 3 commands below</p>
-            </header>
-
-            <Row
-                className="justify-content-center align-items-start w-100"
-                style={{ maxWidth: "1400px" }}
+        <GameProvider value={gameContext}>
+            <Container
+                fluid
+                className="d-flex flex-column justify-content-center py-5"
+                style={{
+                    minHeight: "100vh",
+                    backgroundColor: COLORS.appBackground,
+                    fontFamily: "system-ui, -apple-system, sans-serif",
+                }}
             >
-                <Col md="6" className="d-flex justify-content-center mb-4 mb-md-0">
-                    {/* Pass the *entire array* of sectors.
-                      BoardView's internal logic will handle loading/error states.
-                    */}
-                    <GameProvider value={gameContext}>
-                    <BoardView
-                        sectors={allSectors}
-                        error={error}
-                    />
-                    </GameProvider>
-                </Col>
-                <Col md="6">
-                    <ActionBoard
-                        game={game}
-                        onPlansSubmit={handleSubmitPlans}
-                        onInitialSubmit={handleInitialPlacing}
-                        isPlacing={isPlacing}
-                        playingUser={playingUser}
-                    />
-                </Col>
-            </Row>
+                <header className="text-center mb-4">
+                    <h1
+                        className="fw-bolder text-white"
+                        style={{ fontSize: "2.5rem", fontWeight: "900" }}
+                    >
+                        Pocket Imperium – <span style={{ color: COLORS.emerald }}>{display_phase(game.phase)}</span>
+                    </h1>
+                    <p className="text-white-50 mb-0">Choose the order of your 3 commands below</p>
+                </header>
 
-        </Container>
+                <Row
+                    className="justify-content-center align-items-start w-100"
+                    style={{ maxWidth: "1400px" }}
+                >
+                    <Col md="6" className="d-flex justify-content-center mb-4 mb-md-0">
+                        {/* Pass the *entire array* of sectors.
+                          BoardView's internal logic will handle loading/error states.
+                        */}
+
+                        <BoardView
+                            sectors={allSectors}
+                            error={error}
+                        />
+
+                    </Col>
+                    <Col md="6">
+                        <ActionBoard
+                            game={game}
+                            onPlansSubmit={handleSubmitPlans}
+                            onInitialSubmit={handleInitialPlacing}
+                            onExpandSubmit={onExpandSubmit}
+                            isPlacing={isPlacing}
+                            playingUser={playingUser}
+                        />
+                    </Col>
+                </Row>
+            </Container>
+        </GameProvider>
     );
 }
 
-function ActionBoard({game, onPlansSubmit, onInitialSubmit, isPlacing, playingUser}) {
+function ActionBoard({game, onPlansSubmit, onInitialSubmit, onExpandSubmit, isPlacing, playingUser}) {
     if (game.phase === "PLAN") {
         return (<CommandPlanner
             onSubmit={onPlansSubmit}
@@ -191,7 +206,7 @@ function ActionBoard({game, onPlansSubmit, onInitialSubmit, isPlacing, playingUs
     } else if (game.phase.startsWith("PERFORM")) {
         return (
             <PerformStep
-                onSubmit={onInitialSubmit}
+                onSubmit={onExpandSubmit}
                 game={game}
                 playingUser={playingUser}
             />

@@ -2,6 +2,7 @@ package es.us.dp1.lx_yy_25_26.my_game.services;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
+import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
@@ -13,6 +14,7 @@ import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,14 +29,16 @@ public class MatchService {
     private final UserRepository userRepository;
     private final BoardService boardService;
     private final GamePlayerRepository gamePlayerRepository;
+    private final UserService userService;
 
     @Autowired
     public MatchService(MatchRepository matchRepository, UserRepository userRepository, BoardService boardService,
-                        GamePlayerRepository gamePlayerRepository) {
+                        GamePlayerRepository gamePlayerRepository, UserService userService) {
         this.matchRepository = matchRepository;
         this.userRepository = userRepository;
         this.boardService = boardService;
         this.gamePlayerRepository = gamePlayerRepository;
+        this.userService = userService;
     }
 
     @Transactional(readOnly = true)
@@ -184,7 +188,6 @@ public class MatchService {
         if (allPlansSubmitted(matchId)) {
             match.setPhase(GamePhase.PERFORM_EXPAND);
             match.setCurrentPerformIndex(calculatePerformIndex(match, match.getCardIndex()));
-            System.out.println("YEA" + match.getCurrentPerformIndex());
         }
         return toDto(match);
     }
@@ -227,7 +230,7 @@ public class MatchService {
         }
         User player = match.getPlayers().get(match.getCurrentPerformIndex()).getUser();
         if (player.getUsername().equals(user.getUsername())) {
-            boardService.place_inital_ships(match, m, user);
+            boardService.placeInitalShips(match, m, user);
             return toDto(incrementPerformIndex(match));
         }
         else throw new AccessDeniedException("It is not your turn");
@@ -254,14 +257,39 @@ public class MatchService {
         return matchRepository.save(match);
     }
     @Transactional
-    public MatchDto performStep(int matchId) {
+    public MatchDto performStep(int matchId, PlacingDto placing, String player) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        if (match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
-        //game.executePerformStep();
+        User user = userRepository.findByUsername(player)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
+        executeStep(match, placing, user);
+        match = matchRepository.save(match);
         return toDto(match);
     }
 
+    private Match executeStep(Match match, PlacingDto placing, User user) {
+        GamePhase phase = match.getPhase();
+        switch (phase) {
+            case GamePhase.PERFORM_EXPAND -> {
+                return performExpand(match, placing, user);
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+    private Match performExpand (Match match, PlacingDto placing, User user){
+        GamePlayer player = match.getGameplayer(user);;
+        if ((CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
+            int expandSize = 4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(CommandType.EXPAND)).count());
+            if (placing.hexes().size() != expandSize) throw new IllegalStateException("Invalid amount of selected Hexes size");
+            boardService.placeExpandShips(match, placing, user);
+        } else {
+            throw new AccessDeniedException("Game is not in EXPAND phase");
+        }
+        return match;
+    }
     @Transactional
     public MatchDto exploit(int matchId) {
         Match match = matchRepository.findById(matchId)

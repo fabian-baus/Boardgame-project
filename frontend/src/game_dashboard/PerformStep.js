@@ -3,6 +3,7 @@ import {Button, Card, CardBody, CardTitle} from "reactstrap";
 import getIdFromUrl from "../util/getIdFromUrl";
 import tokenService from "../services/token.service";
 import { cardFooterRounds } from "./CommandPlanner";
+import {useGameContext} from "../context/GameContext";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -16,10 +17,12 @@ const COLORS = {
     footerText: "#6b7280",
 };
 
-export default function PerformStep({game, playingUser}) {
+export default function PerformStep({onSubmit, game, playingUser}) {
     const submit = () => {
 
     };
+    const user = tokenService.getUser();
+    const {isPlacing} = useGameContext();
     const players = game?.players ?? [];
     return (
         <Card
@@ -46,6 +49,7 @@ export default function PerformStep({game, playingUser}) {
                             style={{
                                 display: "flex",
                                 justifyContent: "space-between",
+                                gridTemplateColumns: "1fr 1fr 140px",
                                 alignItems: "center",
                                 padding: "0.75rem 1rem",
                                 borderRadius: "0.75rem",
@@ -64,34 +68,48 @@ export default function PerformStep({game, playingUser}) {
                             <div style={{ fontSize: "0.95rem", color: "white" }}>
                                 {formatPlan(game.cardIndex, p.plan)}
                             </div>
-                            <Button
-                                onClick={submit}
-                                className="fw-bold border-0"
-                                style={{
-                                    backgroundColor: COLORS.emerald,
-                                    boxShadow: "0 10px 15px -3px rgba(0,0,0,0.3)",
-                                    padding: "0.25rem 0.75rem",
-                                }}
-                                onMouseEnter={e => {
-                                    e.currentTarget.style.backgroundColor = COLORS.emeraldHover;
-                                }}
-                                onMouseLeave={e => {
-                                    e.currentTarget.style.backgroundColor = COLORS.emerald;
-                                }}
-                            >
-                                Finish Turn
-                            </Button>
+                            <div style={{ width: "110px", textAlign: "center" }}>
+                            <FinishButton
+                                submit={onSubmit}
+                                isPlacing={isPlacing}
+                                p={p}
+                                user={user}
+                                playingUser={playingUser}
+                            />
+                            </div>
                         </div>
                     ))}
-
                 </div>
-
             </CardBody>
             {cardFooterRounds("Game Round: ", game.round, "/ 9")}
         </Card>
     );
 }
-
+function FinishButton({submit, isPlacing, p, user, playingUser}){
+    if (p.user.id === user.id && isPlacing) {
+        return (<Button
+            onClick={submit}
+            className="fw-bold border-0"
+            style={{
+                backgroundColor: COLORS.emerald,
+                boxShadow: "0 10px 15px -3px rgba(0,0,0,0.3)",
+                padding: "0.25rem 0.75rem",
+            }}
+            onMouseEnter={e => {
+                e.currentTarget.style.backgroundColor = COLORS.emeraldHover;
+            }}
+            onMouseLeave={e => {
+                e.currentTarget.style.backgroundColor = COLORS.emerald;
+            }}
+        >
+            Finish Turn
+        </Button>)
+    } else if (p.user.id !== user.id && p.user.id === playingUser.user.id){
+        return ("Playing...")
+    } else {
+        return ("Waiting...")
+    }
+}
 function formatPlan(cardIndex, plan) {
     if (!plan || plan.length === 0) {
         return "No cards";
