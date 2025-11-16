@@ -104,8 +104,7 @@ export default function GameView() {
     async function handleInitialPlacing() {
         try{
             const body = {
-                hex1: selectedHexes[0],
-                hex2: selectedHexes[1]
+                hex1: selectedHexes[0]
             };
             const res = await fetch(`/api/v1/matches/${id}/placing`, {
                 method: "POST",
@@ -119,6 +118,7 @@ export default function GameView() {
             console.error("Failed to place ships:", err);
         }
     }
+    //Defines what happens on hex click, to specify whether the selction is valid or not (only for display purposes)
     function onHexClick(hex) {
         const curUser = tokenService.getUser();
         setSelectedHexes(prev => {
@@ -132,20 +132,23 @@ export default function GameView() {
                 if (prev.length >= 1) { // only 1 choices erlaubt
                     return [...prev.slice(1), hex];
                 }
+                return [...prev, hex];
             }
             if (game.phase === "PLAN") return;
             if (game.phase === "PERFORM_EXPAND"){
-                if (hex.owner && hex.owner.user.id !== curUser.id) return prev;
-                const exploreCount = game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length;
-                if (prev.length >= (4 - exploreCount)) // ensure either 3,2,1 can be picked
-                {
-                    return [...prev.slice(1), hex];
+                if (hex.owner && hex.owner.user.id === curUser.id) { // ensure hex is owned by player
+                    const exploreCount = game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length;
+                    if (prev.length >= (4 - exploreCount)) // ensure either the appropriate number of hexes can be picked depending on chosen cards
+                    {
+                        return [...prev.slice(1), hex];
+                    }
+                    return [...prev, hex];
                 }
-                return [...prev, hex];
+                return prev;
             }
-            return [...prev, hex];
         });
     }
+    //specifies for gui which hexes are selectable
     function isSelectable (player, hex) {
         switch (game.phase){
             case "INITIAL_PLACING": return !hex.owner || (!!player && hex.owner.id === player.id && player.user?.id === user.id);

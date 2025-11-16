@@ -50,7 +50,6 @@ const Hexagon = ({ left, top, children, COLORS, hex, onHexClick, game, isSelecte
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: selectable ? 'pointer' : 'not-allowed',
-                opacity: selectable ? 1 : 0.9,
             }}
             onClick={onHexClickHex}
         >
