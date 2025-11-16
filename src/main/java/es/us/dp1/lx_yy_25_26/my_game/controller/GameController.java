@@ -39,8 +39,8 @@ public class GameController {
 
     /** PERFORM: Einen Perform-Schritt (0..2) ausführen */
     @PostMapping("/{matchId}/perform/step")
-    public MatchDto performStep(@PathVariable int matchId) {
-        return matchService.performStep(matchId);
+    public MatchDto performStep(@PathVariable int matchId, @RequestBody PlacingDto placing, java.security.Principal requester) {
+        return matchService.performStep(matchId, placing, requester.getName());
     }
 
     /** EXPLOIT: Sustain + Sektorenwertung + Rundenübergang */

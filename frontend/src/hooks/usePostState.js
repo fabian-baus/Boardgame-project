@@ -19,7 +19,6 @@ export function usePostState(jwt, setMessage, setVisible) {
             setMessage(err);
             setVisible(true)
             console.error("POST failed:", err);
-            throw err;
         }
     };
     return post;
