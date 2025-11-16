@@ -132,7 +132,7 @@ export default function CommandPlanner({ game, onSubmit, disabled = false, color
                     {submitCardsButton(submit, reset, order, color, hover, hasSubmittedPlan)}
                 </div>
             </CardBody>
-            {cardFooterRounds("Game Round: ", game.round + 1, "/ 9")}
+            {cardFooterRounds("Game Round: ", game.round, "/ 9")}
         </Card>
     );
 }

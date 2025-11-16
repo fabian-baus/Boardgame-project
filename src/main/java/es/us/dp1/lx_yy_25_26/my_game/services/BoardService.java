@@ -125,7 +125,7 @@ public class BoardService {
     @Transactional
     public void place_inital_ships(Match match, PlacingDto placingDto, User user) {
         BoardHex hex = boardHexRepository.getById(placingDto.hex1().getId());
-        if (checkOwnerHex(hex, user) && checkOwnerSector(hex, user) && checkHexLevel(hex)) {
+        if (checkOwnerHex(hex, user) && checkOwnerSector(hex, user, true) && checkHexLevel(hex)) {
             hex.setOwner(match.getGameplayer(user));
             hex.setShips(hex.getShips() + 2);
             hex.setSector(hex.getSector());
@@ -138,10 +138,12 @@ public class BoardService {
         }
         throw new AccessDeniedException("You can only place Ships on Level 1 Hexes in this round");
     }
-    private boolean checkOwnerSector (BoardHex hex, User user) {
+    private boolean checkOwnerSector (BoardHex hex, User user, boolean isInitialPhase) {
         BoardSector sector = hex.getSector();
         for (BoardHex sectorHex : sector.getHexes()) {
-            if (!(sectorHex.getOwner() == null || sectorHex.getOwner().getUser().equals(user))) {
+            if (sectorHex.getOwner() == null || (sectorHex.getOwner().getUser().equals(user) && !isInitialPhase)) {
+                continue;
+            } else {
                 throw new AccessDeniedException("You are not allowed to place ships in this sector");
             }
         }

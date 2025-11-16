@@ -181,8 +181,29 @@ public class MatchService {
         }
         gamePlayer.setPlan(commands);
         gamePlayerRepository.save(gamePlayer);
-        if (allPlansSubmitted(matchId)) match.setPhase(GamePhase.PERFORM);
+        if (allPlansSubmitted(matchId)) {
+            match.setPhase(GamePhase.PERFORM_EXPAND);
+            match.setCurrentPerformIndex(calculatePerformIndex(match, match.getCardIndex()));
+            System.out.println("YEA" + match.getCurrentPerformIndex());
+        }
         return toDto(match);
+    }
+
+    private int calculatePerformIndex(Match match, int cardIndex) {
+        if (cardIndex >= 3) throw new IllegalStateException("Invalid card index");
+        Optional<GamePlayer> gamePlayer = match.getPlayers().stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPAND)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return match.getPlayerIndex(gamePlayer.get());
+        }
+        gamePlayer = match.getPlayers().stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPLORE)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return match.getPlayerIndex(gamePlayer.get());
+        }
+        gamePlayer = match.getPlayers().stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXTERMINATE)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return match.getPlayerIndex(gamePlayer.get());
+        }
+        throw new IllegalStateException("Card Selection not alright");
     }
 
     private boolean allPlansSubmitted (int matchId){
@@ -236,7 +257,7 @@ public class MatchService {
     public MatchDto performStep(int matchId) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        if (match.getPhase() != GamePhase.PERFORM) throw new IllegalStateException("Game is not in PERFORM phase");
+        if (match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
         //game.executePerformStep();
         return toDto(match);
     }

@@ -14,19 +14,20 @@ const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2; // 24
  * Renders a single hexagon shape (pointy-top) with a consistent border.
  */
 
-const Hexagon = ({ left, top, children, COLORS, hex, onHexClick, game, isSelected }) => {
+const Hexagon = ({ left, top, children, COLORS, hex, onHexClick, game, isSelected, isSelectable }) => {
     function onHexClickHex (){
         onHexClick(hex)
     }
-    const user = tokenService.getUser();
+
+
     const hasShips = hex.ships > 0;
     const shipCount = hex.ships || 0;
     const ownerId = hex.owner?.id;
 
     const player = game?.players?.find(player => player.id === ownerId);
     const playerColor = player?.colour;
+    const selectable = isSelectable(player, hex);
 
-    const isSelectable = !hex.owner || (hex.owner.id === player.id && player.user.id === user.id);
     const getBackgroundColor = () => {
         if (ownerId && playerColor) {
             return playerColor; // Owner's colour
@@ -48,8 +49,8 @@ const Hexagon = ({ left, top, children, COLORS, hex, onHexClick, game, isSelecte
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                cursor: isSelectable ? 'pointer' : 'not-allowed',
-                opacity: isSelectable ? 1 : 0.7,
+                cursor: selectable ? 'pointer' : 'not-allowed',
+                opacity: selectable ? 1 : 0.9,
             }}
             onClick={onHexClickHex}
         >
@@ -88,7 +89,7 @@ const Hexagon = ({ left, top, children, COLORS, hex, onHexClick, game, isSelecte
  * SectorView Component
  * Lays out the hexagons for a given sector.
  */
-const SectorView = ({ sector, COLORS, onHexClick, game, selectedHexes }) => {
+const SectorView = ({ sector, COLORS, onHexClick, game, selectedHexes, isSelectable }) => {
   if (!sector || !sector.hexes) {
     return <div style={{ color: COLORS.lightGrayText }}>No sector data</div>;
   }
@@ -152,6 +153,7 @@ const SectorView = ({ sector, COLORS, onHexClick, game, selectedHexes }) => {
             onHexClick={onHexClick}
             game={game}
             isSelected={selectedHexes?.some(h => h.id === hex.id)}
+            isSelectable={isSelectable}
           >
             {displayLevel(hex.level)}
           </Hexagon>
