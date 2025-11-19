@@ -2,7 +2,6 @@ package es.us.dp1.lx_yy_25_26.my_game.services;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
-import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
@@ -187,26 +186,9 @@ public class MatchService {
         gamePlayerRepository.save(gamePlayer);
         if (allPlansSubmitted(matchId)) {
             match.setPhase(GamePhase.PERFORM_EXPAND);
-            match.setCurrentPerformIndex(calculatePerformIndex(match, match.getCardIndex()));
+            match.updatePlayerOrder();
         }
         return toDto(match);
-    }
-
-    private int calculatePerformIndex(Match match, int cardIndex) {
-        if (cardIndex >= 3) throw new IllegalStateException("Invalid card index");
-        Optional<GamePlayer> gamePlayer = match.getPlayers().stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPAND)).findFirst();
-        if (gamePlayer.isPresent()) {
-            return match.getPlayerIndex(gamePlayer.get());
-        }
-        gamePlayer = match.getPlayers().stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPLORE)).findFirst();
-        if (gamePlayer.isPresent()) {
-            return match.getPlayerIndex(gamePlayer.get());
-        }
-        gamePlayer = match.getPlayers().stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXTERMINATE)).findFirst();
-        if (gamePlayer.isPresent()) {
-            return match.getPlayerIndex(gamePlayer.get());
-        }
-        throw new IllegalStateException("Card Selection not alright");
     }
 
     private boolean allPlansSubmitted (int matchId){
@@ -270,15 +252,31 @@ public class MatchService {
 
     private Match executeStep(Match match, PlacingDto placing, User user) {
         GamePhase phase = match.getPhase();
+        Match returnMatch;
         switch (phase) {
             case GamePhase.PERFORM_EXPAND -> {
-                return performExpand(match, placing, user);
+                returnMatch = performExpand(match, placing, user);
             }
             default -> {
                 return null;
             }
         }
+        updatePerformIndex(returnMatch);
+        return returnMatch;
     }
+    private void updatePerformIndex(Match match) {
+        if (match.getRound() >= 9 || match.getCurrentPerformIndex() > 9) {
+            throw new IllegalStateException("Illegal round or perform index");
+        }
+        if (match.getCurrentPerformIndex() == 2){
+            match.setRound(match.getRound() + 1);
+            match.setCurrentPerformIndex(0);
+            match.updatePlayerOrder();
+        } else {
+            match.setCurrentPerformIndex(match.getCurrentPerformIndex() + 1);
+        }
+    }
+
     private Match performExpand (Match match, PlacingDto placing, User user){
         GamePlayer player = match.getGameplayer(user);;
         if ((CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){

@@ -3,6 +3,7 @@ package es.us.dp1.lx_yy_25_26.my_game.entities;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
 import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
@@ -13,6 +14,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Getter
 @Setter
@@ -27,6 +29,7 @@ public class Match extends NamedEntity {
     User creator;
 
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderColumn(name = "order_index")
     List<GamePlayer> players = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
@@ -87,5 +90,36 @@ public class Match extends NamedEntity {
             }
         }
         return -1;
+    }
+    private GamePlayer calculateNextPlayer(List<GamePlayer> players, int cardIndex) {
+        if (cardIndex >= 3) throw new IllegalStateException("Invalid card index");
+        Optional<GamePlayer> gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPAND)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return gamePlayer.get();
+        }
+        gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPLORE)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return gamePlayer.get();
+        }
+        gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXTERMINATE)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return gamePlayer.get();
+        }
+        throw new IllegalStateException("Card Selection not alright");
+    }
+    public void updatePlayerOrder(){
+        GamePlayer first = calculateNextPlayer(new ArrayList<>(players), cardIndex);
+        GamePlayer second = calculateNextPlayer(
+            new ArrayList<>(players).stream().filter(p -> !p.getId().equals(first.getId())).toList(),
+            cardIndex
+        );
+        GamePlayer third = calculateNextPlayer(
+            new ArrayList<>(players).stream().filter(p -> !p.getId().equals(first.getId()) && !p.getId().equals(second.getId())).toList(),
+            cardIndex
+        );
+
+        players.set(0, first);
+        players.set(1, second);
+        players.set(2, third);
     }
 }
