@@ -35,6 +35,7 @@ public class SectorTemplateController {
     public ResponseEntity<SectorDto> getSectorTemplateById(@PathVariable int id) {
         return ResponseEntity.ok(boardService.getMatchSectorOrdering(id, new SectorDto()));
     }
+
     @GetMapping("/{name}")
     public ResponseEntity<SectorTemplate> getSectorTemplate(@PathVariable String name) {
         // Use the new Optional-based method

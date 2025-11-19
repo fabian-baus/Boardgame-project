@@ -5,12 +5,12 @@ export function useHexActions(game, user, isPlacing) {
     const [selectedHexes, setSelectedHexes] = useState([]);
 
     //Defines what happens on hex click, to specify whether the selction is valid or not (only for display purposes)
-    const onHexClick = (hex) => {
+    const onHexClick = (hex, hexLevel) => {
         setSelectedHexes(prev => {
             if (!prev) prev = [];
             if (!isPlacing) return; //do not select if current player is not placing
             if (game.phase === "INITIAL_PLACING") { //initial phase
-                if ((hex.level !== 1) || (hex.owner && hex.owner.user.id !== user.id)) return prev; //do not select if hex is owned by someone else or hex is not level 1
+                if ((hexLevel !== 1) || (hex.owner && hex.owner.user.id !== user.id)) return prev; //do not select if hex is owned by someone else or hex is not level 1
                 if (prev.length >= 1) { // only 1 choices erlaubt
                     return [...prev.slice(1), hex];
                 }
