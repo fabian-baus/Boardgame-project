@@ -83,14 +83,7 @@ public class Match extends NamedEntity {
     public boolean isInPerformPhase(){
         return (phase.equals(GamePhase.PERFORM_EXPAND) || phase.equals(GamePhase.PERFORM_EXPLORE) || phase.equals(GamePhase.PERFORM_EXTERMINATE));
     }
-    public int getPlayerIndex(GamePlayer gamePlayer){
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).getId().equals(gamePlayer.getId())) {
-                return i;
-            }
-        }
-        return -1;
-    }
+
     private GamePlayer calculateNextPlayer(List<GamePlayer> players, int cardIndex) {
         if (cardIndex >= 3) throw new IllegalStateException("Invalid card index");
         Optional<GamePlayer> gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPAND)).findFirst();
@@ -121,5 +114,14 @@ public class Match extends NamedEntity {
         players.set(0, first);
         players.set(1, second);
         players.set(2, third);
+    }
+    public void updatePhase(){
+        GamePlayer currentPlayer = players.get(currentPerformIndex);
+        switch (currentPlayer.getPlan().get(cardIndex)){
+            case EXPAND -> setPhase(GamePhase.PERFORM_EXPAND);
+            case EXPLORE -> setPhase(GamePhase.PERFORM_EXPLORE);
+            case EXTERMINATE ->  setPhase(GamePhase.PERFORM_EXTERMINATE);
+            default -> throw new IllegalStateException("Invalid phase");
+        }
     }
 }

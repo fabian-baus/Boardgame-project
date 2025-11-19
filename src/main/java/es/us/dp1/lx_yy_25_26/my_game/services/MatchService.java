@@ -257,6 +257,9 @@ public class MatchService {
             case GamePhase.PERFORM_EXPAND -> {
                 returnMatch = performExpand(match, placing, user);
             }
+            case GamePhase.PERFORM_EXPLORE -> {
+                return null;
+            }
             default -> {
                 return null;
             }
@@ -275,6 +278,7 @@ public class MatchService {
         } else {
             match.setCurrentPerformIndex(match.getCurrentPerformIndex() + 1);
         }
+        match.updatePhase();
     }
 
     private Match performExpand (Match match, PlacingDto placing, User user){
