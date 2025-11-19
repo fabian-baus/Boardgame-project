@@ -23,6 +23,12 @@ import java.util.*;
 
 @Service
 public class MatchService {
+    public static final int COMMAND_COUNT = 3;
+    public static final int MAX_PLAYERS = 3;
+    public static final int MAX_PERFORM_INDEX = 2;
+    public static final int MAX_ROUND = 9;
+    public static final int MAX_INITIAL_ROUNDS = 2;
+
 
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
@@ -63,7 +69,7 @@ public class MatchService {
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        if (match.getPlayers().size() >= 3) throw new MatchFullException("Too many people");
+        if (match.getPlayers().size() >= MAX_PLAYERS) throw new MatchFullException("Too many people");
         if (match.getPassword() != null && !Objects.equals(match.getPassword(), password)) {
             throw new AccessDeniedException("Wrong Password");
         }
@@ -154,7 +160,7 @@ public class MatchService {
         if (match.getPhase() != GamePhase.LOBBY) {
             throw new IllegalStateException("Game already started");
         }
-        if (match.getPlayers().size() != 3) {
+        if (match.getPlayers().size() != MAX_PLAYERS) {
             throw new IllegalStateException("Need exactly 3 players to start");
         }
 
@@ -179,7 +185,7 @@ public class MatchService {
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
         GamePlayer gamePlayer = match.getPlayers().stream().filter(p -> p.getUser().getId() == playerId).findAny()
             .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
-        if (gamePlayer.getPlan().size() == 3) {
+        if (gamePlayer.getPlan().size() == COMMAND_COUNT) {
             throw new IllegalStateException("Already submitted plans for this round");
         }
         gamePlayer.setPlan(commands);
@@ -219,15 +225,15 @@ public class MatchService {
     }
 
     private Match incrementPerformIndex(Match match) {
-        if (match.getPlacementRound() >= 2 || match.getCurrentPerformIndex() > 2) {
+        if (match.getPlacementRound() >= MAX_INITIAL_ROUNDS || match.getCurrentPerformIndex() > MAX_PERFORM_INDEX) {
             throw new IllegalStateException("An error occured");
         }
         if ((match.getPlacementRound() == 1 && match.getCurrentPerformIndex() == 0)){
             match.setPhase(GamePhase.PLAN);
-            match.setPlacementRound(2);
-            match.setCurrentPerformIndex(3);
-        } else if (match.getPlacementRound() == 0 && match.getCurrentPerformIndex() == 2) {
-            match.setCurrentPerformIndex(2);
+            match.setPlacementRound(MAX_INITIAL_ROUNDS);
+            match.setCurrentPerformIndex(MAX_PERFORM_INDEX + 1);
+        } else if (match.getPlacementRound() == 0 && match.getCurrentPerformIndex() == MAX_PERFORM_INDEX) {
+            match.setCurrentPerformIndex(MAX_PERFORM_INDEX);
             match.setPlacementRound(1);
         } else {
             if (match.getPlacementRound() == 1) {
@@ -268,10 +274,10 @@ public class MatchService {
         return returnMatch;
     }
     private void updatePerformIndex(Match match) {
-        if (match.getRound() >= 9 || match.getCurrentPerformIndex() > 9) {
+        if (match.getRound() >= MAX_ROUND || match.getCurrentPerformIndex() > 9) {
             throw new IllegalStateException("Illegal round or perform index");
         }
-        if (match.getCurrentPerformIndex() == 2){
+        if (match.getCurrentPerformIndex() == MAX_PERFORM_INDEX){
             match.setRound(match.getRound() + 1);
             match.setCurrentPerformIndex(0);
             match.updatePlayerOrder();

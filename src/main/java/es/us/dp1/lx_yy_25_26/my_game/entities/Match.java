@@ -100,6 +100,7 @@ public class Match extends NamedEntity {
         }
         throw new IllegalStateException("Card Selection not alright");
     }
+
     public void updatePlayerOrder(){
         GamePlayer first = calculateNextPlayer(new ArrayList<>(players), cardIndex);
         GamePlayer second = calculateNextPlayer(
@@ -110,11 +111,11 @@ public class Match extends NamedEntity {
             new ArrayList<>(players).stream().filter(p -> !p.getId().equals(first.getId()) && !p.getId().equals(second.getId())).toList(),
             cardIndex
         );
-
         players.set(0, first);
         players.set(1, second);
         players.set(2, third);
     }
+
     public void updatePhase(){
         GamePlayer currentPlayer = players.get(currentPerformIndex);
         switch (currentPlayer.getPlan().get(cardIndex)){
