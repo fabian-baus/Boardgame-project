@@ -61,9 +61,16 @@ public class BoardService {
         Collections.shuffle(otherTemplates);*/
         // Make all sectors in order for now since flipping is not yet working
         List<SectorTemplate> sus = allTemplates.stream().sorted(Comparator.comparing(SectorTemplate::getName)).toList();
-        int randomIndex = 0;
+
+        int randomIndex = 0;    
         List<BoardSector> createdSectors = new ArrayList<>();
         //allTemplates.forEach(template -> template.getName());
+
+        Integer[] temp = {0, 1, 2, 6, 7, 8};
+        Collections.shuffle(Arrays.asList(temp));
+        Integer[] boardIndexes = {temp[0], temp[1], temp[2], 3, 4, 5, temp[3], temp[4], temp[5]};
+
+
         for (int i = 0; i < 9; i++) {
             SectorTemplate templateToInstall = sus.get(i);
 
@@ -79,7 +86,7 @@ public class BoardService {
 
             BoardSector newSector = new BoardSector();
             newSector.setMatch(match);
-            newSector.setBoardIndex(i);
+            newSector.setBoardIndex(boardIndexes[i]);
             newSector.setTemplateName(templateToInstall.getName());
             newSector.setFlippable(templateToInstall.isFlippable());
             boardSectorRepository.save(newSector);

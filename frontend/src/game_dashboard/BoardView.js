@@ -58,7 +58,8 @@ export default function BoardView({ sectors, error }) {
         }
 
         //use ordering from database straight away, changed variable names to match db variable names
-        const displaySectors = [...sectors.boardSectors].sort((a, b) =>
+        const fixedSectors = [...sectors.boardSectors].sort((a, b) => a.templateName.localeCompare(b.templateName, undefined, { numeric: true }));;
+        const randomlyOrderedSectors = [...sectors.boardSectors].sort((a, b) =>
             a.boardIndex - b.boardIndex
         );
         //map boardHexes
@@ -79,8 +80,14 @@ export default function BoardView({ sectors, error }) {
                     transform: `translateX(${ADJUST_GRID_X}px) translateY(${ADJUST_GRID_Y}px)`,
                 }}
             >
-                {displaySectors.map((sector, index) => {
+                {fixedSectors.map((sector, index) => {
                     if (!sector) return <div key={`empty-${index}`} />; 
+
+                    let temp = randomlyOrderedSectors.at(index);
+                    if (temp.templateName == "SECTOR3" || temp.templateName == "SECTOR4" || temp.templateName == "SECTOR5")
+                    { temp = sector; }
+
+                    const randomlyOrderedSector = temp;
 
                     const row = Math.floor(index / 3);
                     const col = index % 3;
@@ -159,7 +166,7 @@ export default function BoardView({ sectors, error }) {
                                 currentTarget.style.filter = baseFilter;
                             }}
                         >
-                            {/* Hitbox Div
+                            {/* Hitbox Div}
                             <div 
                                 style={{
                                     position: 'absolute',
@@ -168,12 +175,13 @@ export default function BoardView({ sectors, error }) {
                                     zIndex: 5,
                                     pointerEvents: 'auto',
                                 }}
-                            />*/}
+                            {/>*/}
 
                             {/* Visual Sector Div */}
                             <div /*style={{ pointerEvents: 'none' }}*/>
                                 <SectorView 
-                                    sector={sector}
+                                    fixedSector={sector}
+                                    randomlyOrderedSector={randomlyOrderedSector}
                                 />
                             </div>
                         </div>

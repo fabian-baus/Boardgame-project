@@ -15,9 +15,11 @@ const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2; // 24
  * Renders a single hexagon shape (pointy-top) with a consistent border.
  */
 
-const Hexagon = ({ left, top, children, hex }) => {
+const Hexagon = ({ left, top, children, hex, hexLevel}) => {
     const { onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
 
+    // Always use hexLevel instead of hex.level!
+    
     const isSelected = selectedHexes?.some(h => h.id === hex.id)
     const hasShips = hex.ships > 0;
     const shipCount = hex.ships || 0;
@@ -50,7 +52,7 @@ const Hexagon = ({ left, top, children, hex }) => {
                 justifyContent: 'center',
                 cursor: selectable ? 'pointer' : 'not-allowed',
             }}
-            onClick={() => onHexClick(hex)}
+            onClick={() => onHexClick(hex, hexLevel)}
         >
             <div // This inner div acts as the fill and content container
                 style={{
@@ -87,21 +89,78 @@ const Hexagon = ({ left, top, children, hex }) => {
  * SectorView Component
  * Lays out the hexagons for a given sector.
  */
-const SectorView = ({ sector }) => {
+const SectorView = ({ fixedSector, randomlyOrderedSector }) => {
     const {COLORS} = useGameContext();
-  if (!sector || !sector.hexes) {
+  if (!fixedSector || !fixedSector.hexes) {
     return <div style={{ color: COLORS.lightGrayText }}>No sector data</div>;
   }
 
-  const { hexes } = sector;
-    const displayLevel = (level) => {
-        switch (level) {
-            case 1: return "I";
-            case 2: return "II";
-            case 3: return "III";
-            default: return "";
-        }
-    };
+  // Hexes has all hex information except level - that is in levelHexes
+  const { hexes } = fixedSector;
+  const { hexes: levelHexes } = randomlyOrderedSector;
+
+  /**
+  @param {Array<Hex>} hexList
+  @returns {Array<Hex>}
+  */
+  const getCoreHexes = (hexList) => {
+    const minX = Math.min(...hexList.map(h => h.hexDefX));
+    const maxX = Math.max(...hexList.map(h => h.hexDefX));
+    const medY = Math.min(...hexList.map(h => h.hexDefY)) + 1;
+
+    let filteredHexList = [...hexList];
+
+    // Case: Tri-Prime
+    if (fixedSector.templateName == "SECTOR4") {return filteredHexList;}
+    // Case: Left middle
+    if (fixedSector.templateName == "SECTOR3") {return filteredHexList;}
+    // Case: Right middle
+    if (fixedSector.templateName == "SECTOR5") {return filteredHexList;}
+
+    if (hexList.filter(h => h.hexDefX == minX).length == 1) 
+    {
+      filteredHexList = filteredHexList.filter(h => h.hexDefX != minX);
+    }
+    if (hexList.filter(h => h.hexDefX == maxX).length == 3) 
+    {
+      filteredHexList = filteredHexList.filter(h => h.hexDefX != maxX || h.hexDefY != medY);
+    }
+    return filteredHexList;
+  };
+
+  const getHexLevel = (hex) => {
+    const coreHexes = getCoreHexes(hexes);
+    const coreLevelHexes = getCoreHexes(levelHexes);
+
+    // Case: hex level is not relevant
+    if (coreHexes.filter(h => h.hexDefX == hex.hexDefX && h.hexDefY == hex.hexDefY).length == 0) { return 0; }
+
+    const corePosX = Math.min(...coreHexes.map(h => h.hexDefX));
+    const corePosY = Math.min(...coreHexes.map(h => h.hexDefY));
+    const coreLevelPosX = Math.min(...coreLevelHexes.map(h => h.hexDefX));
+    const coreLevelPosY = Math.min(...coreLevelHexes.map(h => h.hexDefY));
+
+    const targetHex = coreLevelHexes.filter(
+      h => h.hexDefX - coreLevelPosX == hex.hexDefX - corePosX &&
+           h.hexDefY - coreLevelPosY == hex.hexDefY - corePosY
+    );
+
+    if (targetHex.length != 1) {return <div style={{ color: COLORS.redText }}>Possible duplicate sectors, values could not be attributed</div>;}
+    return targetHex[0].level;
+  }
+
+
+  const displayLevel = (level) => {
+      switch (level) {
+          case 1: return "I";
+          case 2: return "II";
+          case 3: return "III";
+          default: return "";
+      }
+  };
+
+
+
   // --- Calculate Bounds ---
     const minX = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefX)) : 0;
     const minY = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefY)) : 0;
@@ -111,14 +170,16 @@ const SectorView = ({ sector }) => {
 
   // Pre-calculate positions and find max bounds
   const positionedHexes = hexes.map((hex, i) => {
-      const normX = (hex.hexDefX || 0) - minX;
-      const normY = (hex.hexDefY || 0) - minY;
+    const normX = (hex.hexDefX || 0) - minX;
+    const normY = (hex.hexDefY || 0) - minY;
 
     const pixelLeft = (normX * HORIZ_SPACING_PX) + (normY % 2 === 1 ? HORIZ_OFFSET_PX : 0);
     const pixelTop = normY * VERT_SPACING_PX;
 
     if (pixelLeft > maxPixelLeft) maxPixelLeft = pixelLeft;
     if (pixelTop > maxPixelTop) maxPixelTop = pixelTop;
+
+    //hex.level = getHexLevel(hex);
 
     return { hex, i, pixelLeft, pixelTop };
   });
@@ -128,7 +189,7 @@ const SectorView = ({ sector }) => {
   // --- End Calculate Bounds ---
 
   if (isNaN(containerWidth) || isNaN(containerHeight)) {
-      console.error("SectorView Crash Detected:", { sector, maxPixelLeft, maxPixelTop, containerWidth, containerHeight });
+      console.error("SectorView Crash Detected:", { fixedSector, maxPixelLeft, maxPixelTop, containerWidth, containerHeight });
   }
   
   return (
@@ -148,8 +209,9 @@ const SectorView = ({ sector }) => {
             left={pixelLeft}
             top={pixelTop}
             hex={hex}
+            hexLevel={getHexLevel(hex)}
           >
-            {displayLevel(hex.level)}
+            {displayLevel(getHexLevel(hex))}
           </Hexagon>
         );
       })}
