@@ -29,7 +29,6 @@ public class Match extends NamedEntity {
     User creator;
 
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderColumn(name = "order_index")
     List<GamePlayer> players = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
@@ -43,6 +42,10 @@ public class Match extends NamedEntity {
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL)
     @OrderBy("boardIndex ASC")
     private List<BoardSector> sectors = new ArrayList<>();
+
+    public boolean equals (Match m1){
+        return (m1.getId().equals(this.getId()));
+    }
 
     public void addPlayer(User user) {
         if (this.phase != GamePhase.LOBBY) {
@@ -58,6 +61,7 @@ public class Match extends NamedEntity {
         GamePlayer gamePlayer = new GamePlayer();
         gamePlayer.setUser(user);
         gamePlayer.setName(user.getUsername());
+        gamePlayer.setPerformIndex(players.size());
         gamePlayer.setMatch(this);
         gamePlayer.setScore(0);
         gamePlayer.setColour(Colour.values()[players.size()]);
@@ -74,7 +78,7 @@ public class Match extends NamedEntity {
     }
     public GamePlayer getGameplayer(User user){
         for (GamePlayer gp : this.players) {
-            if (gp.getUser().getId().equals(user.getId())) {
+            if (gp.getUser().equals(user)) {
                 return gp;
             }
         }
@@ -100,7 +104,14 @@ public class Match extends NamedEntity {
         }
         throw new IllegalStateException("Card Selection not alright");
     }
-
+    private int getPlayerIndex(GamePlayer gamePlayer) {
+        for (int i = 0; i < players.size(); i++) {
+            if (gamePlayer.getId().equals(players.get(i).getId())) {
+                return i;
+            }
+        }
+        return -1;
+    }
     public void updatePlayerOrder(){
         GamePlayer first = calculateNextPlayer(new ArrayList<>(players), cardIndex);
         GamePlayer second = calculateNextPlayer(
@@ -111,18 +122,21 @@ public class Match extends NamedEntity {
             new ArrayList<>(players).stream().filter(p -> !p.getId().equals(first.getId()) && !p.getId().equals(second.getId())).toList(),
             cardIndex
         );
-        players.set(0, first);
-        players.set(1, second);
-        players.set(2, third);
+        players.get(getPlayerIndex(first)).setPerformIndex(0);
+        players.get(getPlayerIndex(second)).setPerformIndex(1);
+        players.get(getPlayerIndex(third)).setPerformIndex(2);
     }
 
     public void updatePhase(){
-        GamePlayer currentPlayer = players.get(currentPerformIndex);
+        GamePlayer currentPlayer = getCurrentPlayer();
         switch (currentPlayer.getPlan().get(cardIndex)){
             case EXPAND -> setPhase(GamePhase.PERFORM_EXPAND);
             case EXPLORE -> setPhase(GamePhase.PERFORM_EXPLORE);
             case EXTERMINATE ->  setPhase(GamePhase.PERFORM_EXTERMINATE);
             default -> throw new IllegalStateException("Invalid phase");
         }
+    }
+    public GamePlayer getCurrentPlayer(){
+        return players.stream().filter(p -> p.getPerformIndex() == currentPerformIndex).findFirst().get();
     }
 }

@@ -18,9 +18,6 @@ const COLORS = {
 };
 
 export default function PerformStep({onSubmit, game, playingUser}) {
-    const submit = () => {
-
-    };
     const user = tokenService.getUser();
     const {isPlacing} = useGameContext();
     const players = game?.players ?? [];
@@ -86,6 +83,7 @@ export default function PerformStep({onSubmit, game, playingUser}) {
     );
 }
 function FinishButton({submit, isPlacing, p, user, playingUser}){
+    const {game} = useGameContext();
     if (p.user.id === user.id && isPlacing) {
         return (<Button
             onClick={submit}
@@ -102,7 +100,7 @@ function FinishButton({submit, isPlacing, p, user, playingUser}){
                 e.currentTarget.style.backgroundColor = COLORS.emerald;
             }}
         >
-            Finish Turn
+            {(game.phase === "PERFORM_EXPLORE") ? "Move Fleet" : "Finish Turn"}
         </Button>)
     } else if (p.user.id !== user.id && p.user.id === playingUser.user.id){
         return ("Playing...")

@@ -25,7 +25,7 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
 (3, 'Public Ongoing Match (LOBBY, 3P)', 2, NULL, 'LOBBY', 0, 0, 0, 0, NULL, NULL,0),
 (4, 'Private Lobby Match (1P)', 1, 'secret', 'LOBBY', 0, 0, 0, 0, NULL, NULL,0);
 
-INSERT INTO game_player (id, match_id, user_id, score, colour, order_index) VALUES
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index) VALUES
 (1, 1, 2, 50, 'RED', 0),
 (2, 1, 3, 30, 'YELLOW', 1),
 (3, 1, 4, 10, 'PURPLE', 2),

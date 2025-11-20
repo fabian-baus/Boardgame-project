@@ -29,7 +29,6 @@ public class MatchService {
     public static final int MAX_ROUND = 9;
     public static final int MAX_INITIAL_ROUNDS = 2;
 
-
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
     private final BoardService boardService;
@@ -288,8 +287,8 @@ public class MatchService {
     }
 
     private Match performExpand (Match match, PlacingDto placing, User user){
-        GamePlayer player = match.getGameplayer(user);;
-        if ((CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
+        GamePlayer player = match.getGameplayer(user);
+        if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
             int expandSize = 4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(CommandType.EXPAND)).count());
             if (placing.hexes().size() != expandSize) throw new IllegalStateException("Invalid amount of selected Hexes size");
             boardService.placeExpandShips(match, placing, user);
