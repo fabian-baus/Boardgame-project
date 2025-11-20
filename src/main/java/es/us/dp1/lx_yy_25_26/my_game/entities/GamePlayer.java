@@ -17,7 +17,6 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@EqualsAndHashCode(of = {"match_id", "user_id"})
 @JsonIgnoreProperties(value = {"match"})
 public class GamePlayer extends NamedEntity {
 
@@ -37,4 +36,9 @@ public class GamePlayer extends NamedEntity {
     @OrderColumn
     @Enumerated(EnumType.STRING)
     private List<CommandType> plan = new ArrayList<>();
+    private int performIndex;
+
+    public boolean equals(GamePlayer g1) {
+        return (g1.getId().equals(this.getId()) && g1.getMatch().equals(this.getMatch()));
+    }
 }

@@ -80,10 +80,8 @@ export default function GameView() {
         setMessage,
         setVisible
     )
-    const playingUser =
-        Array.isArray(game?.players) && game.players[game.currentPerformIndex]
-            ? game.players[game.currentPerformIndex]
-            : null;
+    const playingUser = game?.players?.find(p => p.performIndex === game.currentPerformIndex);
+
     const isPlacing = playingUser?.user?.id === user?.id;
 
     const { selectedHexes, onHexClick, isSelectable, clearSelection } =

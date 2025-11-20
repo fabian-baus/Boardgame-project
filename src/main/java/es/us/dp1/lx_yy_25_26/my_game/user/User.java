@@ -45,5 +45,7 @@ public class User extends BaseEntity {
 		}
 		return cond;
 	}
-
+    public boolean equals (User u1){
+        return (u1.getId().equals(this.getId()));
+    }
 }
