@@ -17,7 +17,7 @@ const COLORS = {
     footerText: "#6b7280",
 };
 
-export default function PerformStep({onSubmit, game, playingUser}) {
+export default function PerformStep({submitExpand, submitExplore, game, playingUser}) {
     const user = tokenService.getUser();
     const {isPlacing} = useGameContext();
     const players = game?.players ?? [];
@@ -67,7 +67,8 @@ export default function PerformStep({onSubmit, game, playingUser}) {
                             </div>
                             <div style={{ width: "110px", textAlign: "center" }}>
                             <FinishButton
-                                submit={onSubmit}
+                                submitExpand={submitExpand}
+                                submitExplore={submitExplore}
                                 isPlacing={isPlacing}
                                 p={p}
                                 user={user}
@@ -82,11 +83,23 @@ export default function PerformStep({onSubmit, game, playingUser}) {
         </Card>
     );
 }
-function FinishButton({submit, isPlacing, p, user, playingUser}){
+function FinishButton({submitExpand, submitExplore, isPlacing, p, user, playingUser}){
     const {game} = useGameContext();
+    const onSubmitPhase = () => {
+        switch (game.phase) {
+            case "PERFORM_EXPAND" : {
+                submitExpand();
+                break
+            }
+            case "PERFORM_EXPLORE" : {
+                submitExplore();
+                break
+            }
+        }
+    }
     if (p.user.id === user.id && isPlacing) {
         return (<Button
-            onClick={submit}
+            onClick={onSubmitPhase}
             className="fw-bold border-0"
             style={{
                 backgroundColor: COLORS.emerald,

@@ -45,8 +45,8 @@ INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
 
 -- Game player 5 plans
 INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
-                                                                       (6, 0, 'EXPAND'),
-                                                                       (6, 1, 'EXPLORE'),
+                                                                       (6, 0, 'EXPLORE'),
+                                                                       (6, 1, 'EXPAND'),
                                                                        (6, 2, 'EXTERMINATE');
 
 

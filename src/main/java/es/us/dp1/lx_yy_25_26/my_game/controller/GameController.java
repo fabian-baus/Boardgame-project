@@ -1,12 +1,10 @@
 package es.us.dp1.lx_yy_25_26.my_game.controller;
 
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlanRequest;
-import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
-import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -38,9 +36,14 @@ public class GameController {
     }
 
     /** PERFORM: Einen Perform-Schritt (0..2) ausführen */
-    @PostMapping("/{matchId}/perform/step")
-    public MatchDto performStep(@PathVariable int matchId, @RequestBody PlacingDto placing, java.security.Principal requester) {
-        return matchService.performStep(matchId, placing, requester.getName());
+    @PostMapping("/{matchId}/perform/expand")
+    public MatchDto performExpand(@PathVariable int matchId, @RequestBody PlacingDto placing, java.security.Principal requester) {
+        return matchService.performStepExpand(matchId, placing, requester.getName());
+    }
+
+    @PostMapping("/{matchId}/perform/explore")
+    public MatchDto performExplore(@PathVariable int matchId, @RequestBody ExploreDto exploreDto, java.security.Principal requester) {
+        return matchService.performStepExplore(matchId, exploreDto, requester.getName());
     }
 
     /** EXPLOIT: Sustain + Sektorenwertung + Rundenübergang */

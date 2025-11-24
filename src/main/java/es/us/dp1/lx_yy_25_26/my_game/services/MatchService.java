@@ -1,5 +1,6 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
@@ -21,14 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.*;
+
 @Service
 public class MatchService {
-    public static final int COMMAND_COUNT = 3;
-    public static final int MAX_PLAYERS = 3;
-    public static final int MAX_PERFORM_INDEX = 2;
-    public static final int MAX_ROUND = 9;
-    public static final int MAX_INITIAL_ROUNDS = 2;
-
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
     private final BoardService boardService;
@@ -147,7 +144,6 @@ public class MatchService {
         match.setPhase(GamePhase.LOBBY);
         match.setPassword(password);
         match.setCreator(creatorUser);
-        //match = matchRepository.save(match);
         match.addPlayer(creatorUser);
         return matchRepository.save(match);
     }
@@ -190,8 +186,8 @@ public class MatchService {
         gamePlayer.setPlan(commands);
         gamePlayerRepository.save(gamePlayer);
         if (allPlansSubmitted(matchId)) {
-            match.setPhase(GamePhase.PERFORM_EXPAND);
             match.updatePlayerOrder();
+            match.updatePhase();
         }
         return toDto(match);
     }
@@ -244,49 +240,19 @@ public class MatchService {
         return matchRepository.save(match);
     }
     @Transactional
-    public MatchDto performStep(int matchId, PlacingDto placing, String player) {
+    public MatchDto performStepExpand(int matchId, PlacingDto placing, String player) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
         User user = userRepository.findByUsername(player)
             .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
-        executeStep(match, placing, user);
+        performExpand(match, placing, user);
+        match.updatePerformIndex();
         match = matchRepository.save(match);
         return toDto(match);
     }
 
-    private Match executeStep(Match match, PlacingDto placing, User user) {
-        GamePhase phase = match.getPhase();
-        Match returnMatch;
-        switch (phase) {
-            case GamePhase.PERFORM_EXPAND -> {
-                returnMatch = performExpand(match, placing, user);
-            }
-            case GamePhase.PERFORM_EXPLORE -> {
-                return null;
-            }
-            default -> {
-                return null;
-            }
-        }
-        updatePerformIndex(returnMatch);
-        return returnMatch;
-    }
-    private void updatePerformIndex(Match match) {
-        if (match.getRound() >= MAX_ROUND || match.getCurrentPerformIndex() > 9) {
-            throw new IllegalStateException("Illegal round or perform index");
-        }
-        if (match.getCurrentPerformIndex() == MAX_PERFORM_INDEX){
-            match.setRound(match.getRound() + 1);
-            match.setCurrentPerformIndex(0);
-            match.updatePlayerOrder();
-        } else {
-            match.setCurrentPerformIndex(match.getCurrentPerformIndex() + 1);
-        }
-        match.updatePhase();
-    }
-
-    private Match performExpand (Match match, PlacingDto placing, User user){
+    private void performExpand (Match match, PlacingDto placing, User user){
         GamePlayer player = match.getGameplayer(user);
         if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
             int expandSize = 4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(CommandType.EXPAND)).count());
@@ -295,7 +261,26 @@ public class MatchService {
         } else {
             throw new AccessDeniedException("Game is not in EXPAND phase");
         }
-        return match;
+    }
+
+    @Transactional
+    public MatchDto performStepExplore(int matchId, ExploreDto exploreDto, String player){
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User user = userRepository.findByUsername(player)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
+        performExplore(match, exploreDto, user);
+        match.updatePerformIndex();
+        match = matchRepository.save(match);
+        return toDto(match);
+    }
+    private void performExplore(Match match, ExploreDto exploreDto, User user){
+        GamePlayer player = match.getGameplayer(user);
+        if (exploreDto.pathStates().size() > MAX_FLEET_MOVEMENTS) throw new IllegalStateException("Fleet movement too long");
+        if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
+
+        }
     }
     @Transactional
     public MatchDto exploit(int matchId) {

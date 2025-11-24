@@ -109,14 +109,23 @@ export default function GameView() {
         const body = {
             hexes: selectedHexes.slice(0, exploreCount)
         };
-
-        console.log(body)
-        await postData(`/api/v1/matches/${id}/perform/step`, body, () =>{
+        await postData(`/api/v1/matches/${id}/perform/expand`, body, () =>{
             clearSelection()
             setRefetch(Date.now().toString())
         })
     }
 
+    async function onExploreSubmit() {
+        const body = {
+            finalHexId: movingFleet.hexId,
+            finalFleetShips: movingFleet.ships,
+            pathStates: movingFleet.hexStates,
+        }
+        await postData(`/api/v1/matches/${id}/perform/explore`, body, () =>{
+            clearSelection()
+            setRefetch(Date.now().toString())
+        })
+    }
     const display_phase = (level) => {
         switch (level) {
             case "INITIAL_PLACING": return "SETUP PHASE";
@@ -188,6 +197,7 @@ export default function GameView() {
                             onPlansSubmit={handleSubmitPlans}
                             onInitialSubmit={handleInitialPlacing}
                             onExpandSubmit={onExpandSubmit}
+                            onExploreSubmit={onExploreSubmit}
                             isPlacing={isPlacing}
                             playingUser={playingUser}
                         />
@@ -198,7 +208,7 @@ export default function GameView() {
     );
 }
 
-function ActionBoard({game, onPlansSubmit, onInitialSubmit, onExpandSubmit, isPlacing, playingUser}) {
+function ActionBoard({game, onPlansSubmit, onInitialSubmit, onExpandSubmit, onExploreSubmit, isPlacing, playingUser}) {
     if (game.phase === "PLAN") {
         return (<CommandPlanner
             onSubmit={onPlansSubmit}
@@ -216,7 +226,8 @@ function ActionBoard({game, onPlansSubmit, onInitialSubmit, onExpandSubmit, isPl
     } else if (game.phase.startsWith("PERFORM")) {
         return (
             <PerformStep
-                onSubmit={onExpandSubmit}
+                submitExpand={onExpandSubmit}
+                submitExplore={onExploreSubmit}
                 game={game}
                 playingUser={playingUser}
             />
