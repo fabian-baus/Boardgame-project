@@ -19,7 +19,6 @@ import java.util.Optional;
 @Getter
 @Setter
 @Entity
-@EqualsAndHashCode(of = "id")
 public class Match extends NamedEntity {
     LocalDateTime start;
     LocalDateTime finish;
