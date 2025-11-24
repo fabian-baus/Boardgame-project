@@ -151,7 +151,16 @@ export function useHexActions(game, user, isPlacing) {
             };
         });
     }
-    const clearSelection = () => setSelectedHexes([]);
+    const clearSelection = () => {
+        setSelectedHexes([]);
+        setMovingFleet({
+            hexId: null,
+            hexOwner: null,
+            ships: 0,
+            movesLeft: 2,
+            hexStates: {}
+        })
+    }
     const evenRowOffsets = [
         [+1,  0],  // Right
         [0, +1],   // Bottom-right

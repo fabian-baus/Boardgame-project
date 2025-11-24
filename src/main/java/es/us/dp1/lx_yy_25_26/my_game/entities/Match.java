@@ -20,6 +20,13 @@ import java.util.Optional;
 @Setter
 @Entity
 public class Match extends NamedEntity {
+    public static final int COMMAND_COUNT = 3;
+    public static final int MAX_PLAYERS = 3;
+    public static final int MAX_PERFORM_INDEX = 2;
+    public static final int MAX_ROUND = 9;
+    public static final int MAX_INITIAL_ROUNDS = 2;
+    public static final int MAX_FLEET_MOVEMENTS = 3;
+
     LocalDateTime start;
     LocalDateTime finish;
     String password;
@@ -137,5 +144,19 @@ public class Match extends NamedEntity {
     }
     public GamePlayer getCurrentPlayer(){
         return players.stream().filter(p -> p.getPerformIndex() == currentPerformIndex).findFirst().get();
+    }
+
+    public void updatePerformIndex() {
+        if (round > MAX_ROUND || currentPerformIndex > MAX_PERFORM_INDEX) {
+            throw new IllegalStateException("Illegal round or perform index");
+        }
+        if (currentPerformIndex == MAX_PERFORM_INDEX){
+            round++;
+            currentPerformIndex = 0;
+            updatePlayerOrder();
+        } else {
+            currentPerformIndex++;
+        }
+        updatePhase();
     }
 }
