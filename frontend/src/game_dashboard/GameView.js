@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Container, Row, Col } from "reactstrap";
+import {Container, Row, Col, Button, Card, CardBody} from "reactstrap";
 import CommandPlanner from "./CommandPlanner";
 import BoardView from "./BoardView";
 import getIdFromUrl from "../util/getIdFromUrl";
@@ -10,6 +10,7 @@ import PerformStep from "./PerformStep";
 import {GameProvider} from "../context/GameContext";
 import {usePostState} from "../hooks/usePostState";
 import {useHexActions} from "../hooks/useHexActions";
+import FleetControlPanel from "./MovingFleetPanel";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -57,6 +58,7 @@ export default function GameView() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [refetch, setRefetch] = useState(Date.now().toString());
+
     // State for holding ALL sector data (an array)
     const [allSectors, setAllSectors] = useFetchState(
         [],
@@ -84,7 +86,7 @@ export default function GameView() {
 
     const isPlacing = playingUser?.user?.id === user?.id;
 
-    const { selectedHexes, onHexClick, isSelectable, clearSelection } =
+    const { addShipsToFleet, removeShipsFromFleet, movingFleet, setMovingFleet, selectedHexes, onHexClick, isSelectable, clearSelection } =
         useHexActions(game, user, isPlacing);
 
     async function handleSubmitPlans(order, user, matchId, jwt) {
@@ -132,7 +134,10 @@ export default function GameView() {
         game,
         selectedHexes,
         isSelectable,
-        isPlacing
+        isPlacing,
+        movingFleet,
+        addShipsToFleet,
+        removeShipsFromFleet,
     }
     return (
         <GameProvider value={gameContext}>
@@ -171,6 +176,13 @@ export default function GameView() {
 
                     </Col>
                     <Col md="6">
+                        <FleetControlPanel
+                            movingFleet={movingFleet}
+                            addShips={addShipsToFleet}
+                            removeShips={removeShipsFromFleet}
+                            COLORS={COLORS}
+                        />
+
                         <ActionBoard
                             game={game}
                             onPlansSubmit={handleSubmitPlans}
@@ -211,3 +223,4 @@ function ActionBoard({game, onPlansSubmit, onInitialSubmit, onExpandSubmit, isPl
         )
     }
 }
+
