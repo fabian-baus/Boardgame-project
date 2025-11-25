@@ -113,7 +113,7 @@ export default function GameView() {
         })
     }
     async function onExpandSubmit() {
-        const exploreCount = game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length;
+        const exploreCount = (4- game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length);
         const body = {
             hexes: selectedHexes.slice(0, exploreCount)
         };

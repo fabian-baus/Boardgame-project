@@ -21,7 +21,7 @@ INSERT INTO achievement(id,name,description,threshold,metric) VALUES (3,'Experto
 -- Updated match inserts with new fields: phase, round, start_player_index, current_perform_index
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
 (1, 'Public Finished Match (3P)', 2, NULL, 'FINISHED', 5, 0, 0, 0, '2025-10-10 12:00:00', '2025-10-10 13:00:00',0),
-(2, 'Public Ongoing Match (PLAN, 3P)', 2, NULL, 'PERFORM_EXPLORE', 1, 0, 0, 0, '2025-10-12 11:00:00', NULL,0),
+(2, 'Public Ongoing Match (PLAN, 3P)', 2, NULL, 'PERFORM_EXPAND', 1, 0, 0, 0, '2025-10-12 11:00:00', NULL,0),
 (3, 'Public Ongoing Match (LOBBY, 3P)', 2, NULL, 'LOBBY', 0, 0, 0, 0, NULL, NULL,0),
 (4, 'Private Lobby Match (1P)', 1, 'secret', 'LOBBY', 0, 0, 0, 0, NULL, NULL,0);
 
@@ -39,7 +39,7 @@ INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, ex
 
 -- Game player 4 plans
 INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
-                                                                       (4, 0, 'EXPLORE'),
+                                                                       (4, 0, 'EXPAND'),
                                                                        (4, 1, 'EXPAND'),
                                                                        (4, 2, 'EXTERMINATE');
 
