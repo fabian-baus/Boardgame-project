@@ -1,7 +1,9 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.BaseEntity;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,7 +36,7 @@ public class BoardHex extends BaseEntity {
 
     private int ships;
     private int level;
-
+    private int alreadyMovedShips;
     /**
      * Checks if the provided 'other' hex is immediately adjacent to 'this' hex.
      */
@@ -54,5 +56,29 @@ public class BoardHex extends BaseEntity {
             }
         }
         return false;
+    }
+    public boolean checkOwnerOrEmptyHex(GamePlayer user){
+        return (checkOwnerHex(user) || this.owner == null);
+    }
+
+    public boolean checkOwnerHex(GamePlayer user) {
+        return this.owner != null && this.owner.equals(user);
+    }
+
+    public void placeShips (GamePlayer player, int ships) {
+        this.owner = player;
+        this.ships += ships;
+    }
+    public boolean isSystemHex(){
+        return (level != 0);
+    }
+
+    public boolean checkOwnerSector (User user, boolean isInitialPhase) {
+        for (BoardHex sectorHex : this.sector.getHexes()) {
+            if (sectorHex.getOwner() != null && (!sectorHex.getOwner().getUser().equals(user) || isInitialPhase)) {
+                throw new AccessDeniedException("You are not allowed to place ships in this sector");
+            }
+        }
+        return true;
     }
 }

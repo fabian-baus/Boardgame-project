@@ -38,35 +38,9 @@ public class BoardService {
     @Transactional
     public List<BoardSector> populateStandardLayout(Match match) {
         List<SectorTemplate> allTemplates = templateService.getAllTemplates();
-
-        /*SectorTemplate triPrimeTpl = null;
-        List<SectorTemplate> otherTemplates = new ArrayList<>();
-
-        for (SectorTemplate t : allTemplates) {
-            if ("SECTOR4".equalsIgnoreCase(t.getName())) {
-                triPrimeTpl = t;
-            } else {
-                otherTemplates.add(t);
-            }
-        }
-
-        if (triPrimeTpl == null) {
-            throw new IllegalStateException("TRI_PRIME template missing");
-        }
-        if (otherTemplates.size() < 8) {
-            throw new IllegalStateException("Not enough non-TRI_PRIME templates. Need 8, found " + otherTemplates.size());
-        }
-
-        SectorTemplate leftMiddleTpl = otherTemplates.remove(3);
-        SectorTemplate rightMiddleTpl = otherTemplates.remove(4);
-        Collections.shuffle(otherTemplates);*/
-        // Make all sectors in order for now since flipping is not yet working
         List<SectorTemplate> sus = allTemplates.stream().sorted(Comparator.comparing(SectorTemplate::getName)).toList();
 
-        int randomIndex = 0;
         List<BoardSector> createdSectors = new ArrayList<>();
-        //allTemplates.forEach(template -> template.getName());
-
         Integer[] temp = {0, 1, 2, 6, 7, 8};
         Collections.shuffle(Arrays.asList(temp));
         Integer[] boardIndexes = {temp[0], temp[1], temp[2], 3, 4, 5, temp[3], temp[4], temp[5]};
@@ -74,17 +48,6 @@ public class BoardService {
 
         for (int i = 0; i < 9; i++) {
             SectorTemplate templateToInstall = sus.get(i);
-
-            /*if (i == 3) {
-                templateToInstall = leftMiddleTpl;
-            } else if (i == 4) {
-                templateToInstall = triPrimeTpl;
-            } else if (i == 5) {
-                templateToInstall = rightMiddleTpl;
-            } else {
-                templateToInstall = otherTemplates.get(randomIndex++);
-            }*/
-
             BoardSector newSector = new BoardSector();
             newSector.setMatch(match);
             newSector.setBoardIndex(boardIndexes[i]);
@@ -133,60 +96,25 @@ public class BoardService {
     @Transactional
     public void placeInitalShips(Match match, PlacingDto placingDto, User user) {
         BoardHex hex = boardHexRepository.getById(placingDto.hexes().get(0).getId());
-        if (checkOwnerOrEmptyHex(hex, match.getGameplayer(user)) && checkOwnerSector(hex, user, true) && checkHexLevel(hex)) {
-            placeShips(hex, match.getGameplayer(user), 2);
+        if (hex.checkOwnerOrEmptyHex(match.getGameplayer(user)) && hex.checkOwnerSector(user, true) && hex.getLevel() == 1) {
+            hex.placeShips(match.getGameplayer(user), 2);
         }
-    }
-    private boolean checkHexLevel(BoardHex hex) {
-        if (hex.getLevel() == 1) {
-            return true;
-        }
-        throw new AccessDeniedException("You can only place Ships on Level 1 Hexes in this round");
-    }
-    private boolean checkSystemHex(BoardHex hex){
-        return (hex.getLevel() != 0);
-    }
-    private boolean checkOwnerSector (BoardHex hex, User user, boolean isInitialPhase) {
-        BoardSector sector = hex.getSector();
-        for (BoardHex sectorHex : sector.getHexes()) {
-            if (sectorHex.getOwner() == null || (sectorHex.getOwner().getUser().equals(user) && !isInitialPhase)) {
-                continue;
-            } else {
-                throw new AccessDeniedException("You are not allowed to place ships in this sector");
-            }
-        }
-        return true;
     }
 
-    private boolean checkOwnerOrEmptyHex(BoardHex hex, GamePlayer user){
-        return (checkOwnerHex(hex, user) || hex.getOwner() == null);
-    }
-
-    private boolean checkOwnerHex(BoardHex hex, GamePlayer user) {
-        return hex.getOwner() != null && hex.getOwner().equals(user);
-    }
     @Transactional
-    public void placeExpandShips(Match match, PlacingDto placingDto, User player){
+    public void placeExpandShips(PlacingDto placingDto, GamePlayer player){
         for (BoardHex hex : placingDto.hexes()) {
-            if (checkOwnerOrEmptyHex(hex, match.getGameplayer(player)) && checkSystemHex(hex)) {
+            if (hex.checkOwnerOrEmptyHex(player) && hex.isSystemHex()) {
                 BoardHex hexx = boardHexRepository.getById(hex.getId());
-                placeShips(hexx, match.getGameplayer(player), 1);
+                hexx.placeShips(player, 1);
             } else {
                 throw new AccessDeniedException("You may not add ships to this hex");
             }
         }
     }
-    @Transactional
-    public void placeShips (BoardHex hex, GamePlayer player, int ships) {
-        hex.setOwner(player);
-        hex.setShips(hex.getShips() + ships);
-        hex.setSector(hex.getSector());
-        boardHexRepository.save(hex);
-    }
 
     @Transactional
-    public void placeExploreShips(ExploreDto movement, GamePlayer player, Match match) {
-        //TODO validate that each fleet is only included in one movement per round
+    public void placeExploreShips(ExploreDto movement, GamePlayer player) {
         List<BoardHex> boardHexes = orderHexesPath(boardHexRepository.findByIdIn(movement.path()), movement.path());
         BoardHex lastHex = boardHexes.get(boardHexes.size() - 1);
         if (!lastHex.getId().equals(movement.finalHexId())) {
@@ -203,16 +131,26 @@ public class BoardService {
                 BoardHex curHex = boardHexes.get(i);
                 int shipsRemainingOnHex = states.getOrDefault(curHex.getId(), 0);
                 if (i == 0) {
-                    if (!checkOwnerHex(curHex, player)) {
+                    if (!curHex.checkOwnerHex(player)) {
                         throw new AccessDeniedException("You are not the Owner of the starting hex");
                     }
                 }
-                if (i >= 1 && !checkOwnerOrEmptyHex(curHex, player)) {
+                if (i >= 1 && !curHex.checkOwnerOrEmptyHex(player)) {
                     throw new AccessDeniedException("You may not enter a hex occupied by another player");
                 }
 
                 if (curHex.getId().equals(movement.finalHexId())) {
                     shipsRemainingOnHex += movement.finalFleetShips();
+                    int newExhaustedCount = curHex.getAlreadyMovedShips() + movement.finalFleetShips();
+                    curHex.setAlreadyMovedShips(Math.min(newExhaustedCount, shipsRemainingOnHex));
+                } else {
+                    if (shipsRemainingOnHex > curHex.getShips()) {
+                        int droppedShips = shipsRemainingOnHex - curHex.getShips();
+                        curHex.setAlreadyMovedShips(curHex.getAlreadyMovedShips() + droppedShips);
+                    }
+                    if (curHex.getAlreadyMovedShips() > shipsRemainingOnHex) {
+                        curHex.setAlreadyMovedShips(shipsRemainingOnHex);
+                    }
                 }
                 curHex.setShips(shipsRemainingOnHex);
                 if (shipsRemainingOnHex > 0) {
@@ -239,12 +177,20 @@ public class BoardService {
             if (shipsRemainingOnHex < 0) {
                 throw new IllegalStateException("Cannot leave negative ships on start hex");
             }
+
+            int shipsLeaving = current.getShips() - shipsRemainingOnHex;
+            if (shipsLeaving > 0) {
+                int availableShips = current.getShips() - current.getAlreadyMovedShips();
+                if (shipsLeaving > availableShips) {
+                    throw new AccessDeniedException("Cannot move exhausted ships");
+                }
+            }
+
             if (i == 0) {
                 if (current.getShips() < shipsRemainingOnHex) {
                     throw new IllegalStateException("cannot add more ships to starting hex");
                 }
                 fleetSize = current.getShips() - shipsRemainingOnHex;
-
             } else {
                 fleetSize += (current.getShips() - shipsRemainingOnHex);
                 if (current.getId() == finalHexId){

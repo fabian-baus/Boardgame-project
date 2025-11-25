@@ -211,7 +211,7 @@ public class MatchService {
         if (match.getPhase() != GamePhase.INITIAL_PLACING) {
             throw new IllegalStateException("Game not in placement phase");
         }
-        User player = match.getPlayers().get(match.getCurrentPerformIndex()).getUser();
+        User player = match.getCurrentPlayer().getUser();
         if (player.getUsername().equals(user.getUsername())) {
             boardService.placeInitalShips(match, m, user);
             return toDto(incrementPerformIndex(match));
@@ -257,7 +257,7 @@ public class MatchService {
         if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
             int expandSize = getCommandSize(match, CommandType.EXPAND);
             if (placing.hexes().size() != expandSize) throw new IllegalStateException("Invalid amount of selected Hexes size");
-            boardService.placeExpandShips(match, placing, user);
+            boardService.placeExpandShips(placing, player);
         } else {
             throw new AccessDeniedException("Game is not in EXPAND phase");
         }
@@ -280,7 +280,7 @@ public class MatchService {
             int exploreCount = getCommandSize(match, CommandType.EXPLORE);
             if (player.getExploreMovesCommited() >= exploreCount){ throw new IllegalStateException("Invalid amount fleet movements"); }
             if (exploreDto.path().size() > MAX_FLEET_MOVEMENTS || exploreDto.pathStates().size() > MAX_FLEET_MOVEMENTS || exploreDto.pathStates().isEmpty() || exploreDto.path().isEmpty()) {throw new IllegalArgumentException("Fleet movement is invalid");}
-            boardService.placeExploreShips(exploreDto, player, match);
+            boardService.placeExploreShips(exploreDto, player);
             if (player.getExploreMovesCommited() >= (exploreCount - 1)){
                 match.updatePerformIndex();
             }
