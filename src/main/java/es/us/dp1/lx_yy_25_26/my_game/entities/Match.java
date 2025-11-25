@@ -64,7 +64,6 @@ public class Match extends NamedEntity {
         if (this.players.stream().anyMatch(gp -> gp.getUser().equals(user))) {
             throw new IllegalStateException("Player already added");
         }
-
         GamePlayer gamePlayer = new GamePlayer();
         gamePlayer.setUser(user);
         gamePlayer.setName(user.getUsername());
@@ -74,6 +73,7 @@ public class Match extends NamedEntity {
         gamePlayer.setColour(Colour.values()[players.size()]);
         this.players.add(gamePlayer);
     }
+
     public void removePlayer(User user) {
         if (this.phase != GamePhase.LOBBY) {
             throw new IllegalStateException("Match is not in LOBBY phase.");
@@ -119,6 +119,7 @@ public class Match extends NamedEntity {
         }
         return -1;
     }
+
     public void updatePlayerOrder(){
         GamePlayer first = calculateNextPlayer(new ArrayList<>(players), cardIndex);
         GamePlayer second = calculateNextPlayer(
@@ -144,7 +145,7 @@ public class Match extends NamedEntity {
         }
     }
     public GamePlayer getCurrentPlayer(){
-        return players.stream().filter(p -> p.getPerformIndex() == currentPerformIndex).findFirst().get();
+        return players.stream().filter(p -> p.getPerformIndex() == currentPerformIndex).findFirst().orElseThrow(IllegalStateException::new);
     }
 
     public void updatePerformIndex() {
