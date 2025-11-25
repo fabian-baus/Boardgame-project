@@ -7,6 +7,8 @@ import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlanRequest;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/matches")
 public class GameController {

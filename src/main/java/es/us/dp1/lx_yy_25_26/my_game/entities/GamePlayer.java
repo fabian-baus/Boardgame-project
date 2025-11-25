@@ -37,8 +37,13 @@ public class GamePlayer extends NamedEntity {
     @Enumerated(EnumType.STRING)
     private List<CommandType> plan = new ArrayList<>();
     private int performIndex;
+    private int exploreMovesCommited = 0;
 
     public boolean equals(GamePlayer g1) {
         return (g1.getId().equals(this.getId()) && g1.getMatch().equals(this.getMatch()));
+    }
+
+    public void incrementExploreMovesCommited() {
+        this.exploreMovesCommited++;
     }
 }

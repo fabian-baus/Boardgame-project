@@ -12,6 +12,7 @@ import {usePostState} from "../hooks/usePostState";
 import {useHexActions} from "../hooks/useHexActions";
 import FleetControlPanel from "./MovingFleetPanel";
 
+
 const COLORS = {
     appBackground: "#1a1d29",
     cardBackground: "#2d3748",
@@ -58,7 +59,6 @@ export default function GameView() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [refetch, setRefetch] = useState(Date.now().toString());
-
     // State for holding ALL sector data (an array)
     const [allSectors, setAllSectors] = useFetchState(
         [],
@@ -86,8 +86,16 @@ export default function GameView() {
 
     const isPlacing = playingUser?.user?.id === user?.id;
 
-    const { addShipsToFleet, removeShipsFromFleet, movingFleet, setMovingFleet, selectedHexes, onHexClick, isSelectable, clearSelection } =
+    const {
+        addShipsToFleet,
+        removeShipsFromFleet,
+        movingFleet,
+        selectedHexes,
+        onHexClick,
+        isSelectable,
+        clearSelection } =
         useHexActions(game, user, isPlacing);
+
 
     async function handleSubmitPlans(order, user, matchId, jwt) {
         const playerId = user.id;
@@ -120,12 +128,15 @@ export default function GameView() {
             finalHexId: movingFleet.hexId,
             finalFleetShips: movingFleet.ships,
             pathStates: movingFleet.hexStates,
+            path: selectedHexes.map(h => h.id)
         }
-        await postData(`/api/v1/matches/${id}/perform/explore`, body, () =>{
-            clearSelection()
+        console.log(body)
+        await postData(`/api/v1/matches/${id}/perform/explore`, body, () => {
             setRefetch(Date.now().toString())
+            clearSelection()
         })
     }
+
     const display_phase = (level) => {
         switch (level) {
             case "INITIAL_PLACING": return "SETUP PHASE";
@@ -145,8 +156,6 @@ export default function GameView() {
         isSelectable,
         isPlacing,
         movingFleet,
-        addShipsToFleet,
-        removeShipsFromFleet,
     }
     return (
         <GameProvider value={gameContext}>

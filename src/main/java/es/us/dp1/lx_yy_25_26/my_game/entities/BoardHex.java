@@ -1,8 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import es.us.dp1.lx_yy_25_26.my_game.model.BaseEntity;
-import es.us.dp1.lx_yy_25_26.my_game.model.board.SystemLevel;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,6 +11,16 @@ import lombok.Setter;
 @Setter
 @JsonIgnoreProperties(value = {"sector"})
 public class BoardHex extends BaseEntity {
+
+    private static final int[][] EVEN_ROW_OFFSETS = {
+        {+1,  0}, { 0, +1}, {-1, +1},
+        {-1,  0}, {-1, -1}, { 0, -1}
+    };
+
+    private static final int[][] ODD_ROW_OFFSETS = {
+        {+1,  0}, {+1, +1}, { 0, +1},
+        {-1,  0}, { 0, -1}, {+1, -1}
+    };
 
     @ManyToOne
     private BoardSector sector;
@@ -26,5 +35,24 @@ public class BoardHex extends BaseEntity {
     private int ships;
     private int level;
 
-    //TODO Add neighbour logic, not sure yet how to
+    /**
+     * Checks if the provided 'other' hex is immediately adjacent to 'this' hex.
+     */
+    public boolean isAdjacent(BoardHex other) {
+        if (other == null) return false;
+        if (this.getId() != null && this.getId().equals(other.getId())) return false;
+
+        int distanceX = other.getHexDefX() - this.getHexDefX();
+        int distanceY = other.getHexDefY() - this.getHexDefY();
+
+        boolean isEvenRow = Math.abs(this.getHexDefY()) % 2 == 0;
+        int[][] offsets = isEvenRow ? EVEN_ROW_OFFSETS : ODD_ROW_OFFSETS;
+
+        for (int[] offset : offsets) {
+            if (offset[0] == distanceX && offset[1] == distanceY) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
