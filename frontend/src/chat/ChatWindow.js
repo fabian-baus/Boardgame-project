@@ -1,0 +1,153 @@
+// src/chat/ChatWindow.js
+import React, { useEffect, useState, useRef } from "react";
+import chatService from "../services/chat.service";
+import MessageBubble from "./MessageBubble";
+import tokenService from "../services/token.service";
+import jwt_decode from "jwt-decode";
+
+export default function ChatWindow({ chat }) {
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState("");
+    const bottomRef = useRef(null);
+
+    const jwt = tokenService.getLocalAccessToken();
+    const currentUser = jwt ? jwt_decode(jwt).sub : null;
+
+    useEffect(() => {
+        async function load() {
+            if (!chat) return;
+
+            try {
+                if (chat.type === "global") {
+                    const msgs = await chatService.getGlobal();
+                    setMessages(msgs);
+                } else if (chat.type === "private") {
+                    const msgs = await chatService.getPrivate(chat.otherUsername);
+                    setMessages(msgs);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        load();
+    }, [chat]);
+
+    useEffect(() => {
+        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [messages]);
+
+    async function handleSend() {
+        const text = input.trim();
+        if (!text || !chat) return;
+
+        try {
+            if (chat.type === "global") {
+                await chatService.sendGlobal(text);
+                const msgs = await chatService.getGlobal();
+                setMessages(msgs);
+            } else if (chat.type === "private") {
+                await chatService.sendPrivate(chat.otherUsername, text);
+                const msgs = await chatService.getPrivate(chat.otherUsername);
+                setMessages(msgs);
+            }
+            setInput("");
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    if (!chat) {
+        return (
+            <div
+                style={{
+                    height: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#9ca3af",
+                    backgroundColor: "#020617",
+                }}
+            >
+                Select a chat on the left.
+            </div>
+        );
+    }
+
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexDirection: "column",
+                height: "100%",
+                backgroundColor: "#020617",
+                color: "white",
+            }}
+        >
+            <div
+                style={{
+                    padding: "0.75rem 1rem",
+                    borderBottom: "1px solid #111827",
+                    background: "#020617",
+                    fontWeight: 600,
+                }}
+            >
+                {chat.type === "global" ? "Global Chat" : chat.otherUsername}
+            </div>
+
+            {/* Messages */}
+            <div style={{ flex: 1, overflowY: "auto", padding: "1rem" }}>
+                {messages.map((m) => (
+                    <MessageBubble
+                        key={m.id}
+                        msg={m}
+                        isMine={m.sender === currentUser}
+                    />
+                ))}
+                <div ref={bottomRef} />
+            </div>
+
+            <div
+                style={{
+                    padding: "0.75rem",
+                    borderTop: "1px solid #111827",
+                    display: "flex",
+                    gap: "0.75rem",
+                    backgroundColor: "#020617",
+                }}
+            >
+                <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Type a message…"
+                    style={{
+                        flex: 1,
+                        padding: "0.6rem 0.9rem",
+                        borderRadius: "8px",
+                        border: "1px solid #334155",
+                        backgroundColor: "#020617",
+                        color: "white",
+                    }}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleSend();
+                        }
+                    }}
+                />
+                <button
+                    onClick={handleSend}
+                    style={{
+                        padding: "0.6rem 1.2rem",
+                        borderRadius: "8px",
+                        backgroundColor: "#3b82f6",
+                        color: "white",
+                        border: "none",
+                        fontWeight: 500,
+                    }}
+                >
+                    Send
+                </button>
+            </div>
+        </div>
+    );
+}

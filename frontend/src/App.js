@@ -90,7 +90,7 @@ function App() {
                 <Route path="/matches" element={<PrivateRoute><MatchList/></PrivateRoute>}/>
                 <Route path="/game_dashboard" element={<PrivateRoute><GameDashboard/></PrivateRoute>}/>
                 <Route path="/profile" exact={true} element={<PrivateRoute><Profile/></PrivateRoute>}/>
-                <Route path="/game" element={<GameView />} />
+                <Route path="/game/:id" element={<GameView />} />
             </>
         )
     }
