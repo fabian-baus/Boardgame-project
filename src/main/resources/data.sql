@@ -21,21 +21,21 @@ INSERT INTO achievement(id,name,description,threshold,metric) VALUES (3,'Experto
 -- Updated match inserts with new fields: phase, round, start_player_index, current_perform_index
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
 (1, 'Public Finished Match (3P)', 2, NULL, 'FINISHED', 5, 0, 0, 0, '2025-10-10 12:00:00', '2025-10-10 13:00:00',0),
-(2, 'Public Ongoing Match (PLAN, 3P)', 2, NULL, 'PLAN', 1, 0, 0, 0, '2025-10-12 11:00:00', NULL,0),
+(2, 'Public Ongoing Match (PLAN, 3P)', 2, NULL, 'PERFORM_EXPLORE', 1, 0, 0, 0, '2025-10-12 11:00:00', NULL,0),
 (3, 'Public Ongoing Match (LOBBY, 3P)', 2, NULL, 'LOBBY', 0, 0, 0, 0, NULL, NULL,0),
 (4, 'Private Lobby Match (1P)', 1, 'secret', 'LOBBY', 0, 0, 0, 0, NULL, NULL,0);
 
-INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index) VALUES
-(1, 1, 2, 50, 'RED', 0),
-(2, 1, 3, 30, 'YELLOW', 1),
-(3, 1, 4, 10, 'PURPLE', 2),
-(4, 2, 2, 0, 'RED', 0),
-(5, 2, 3, 0, 'YELLOW', 1),
-(6, 2, 4, 0, 'PURPLE', 2),
-(7, 3, 2, 0, 'RED', 0),
-(8, 3, 3, 0, 'YELLOW', 1),
-(9, 3, 4, 0, 'PURPLE', 2),
-(10, 4, 2, 0, 'RED', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, explore_moves_commited) VALUES
+(1, 1, 2, 50, 'RED', 0,0),
+(2, 1, 3, 30, 'YELLOW', 1,0),
+(3, 1, 4, 10, 'PURPLE', 2,0),
+(4, 2, 2, 0, 'RED', 0,0),
+(5, 2, 3, 0, 'YELLOW', 1,0),
+(6, 2, 4, 0, 'PURPLE', 2,0),
+(7, 3, 2, 0, 'RED', 0,0),
+(8, 3, 3, 0, 'YELLOW', 1,0),
+(9, 3, 4, 0, 'PURPLE', 2,0),
+(10, 4, 2, 0, 'RED', 0,0);
 
 -- Game player 4 plans
 INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
@@ -43,11 +43,16 @@ INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
                                                                        (4, 1, 'EXPAND'),
                                                                        (4, 2, 'EXTERMINATE');
 
+INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
+                                                                       (5, 0, 'EXPLORE'),
+                                                                       (5, 1, 'EXPAND'),
+                                                                       (5, 2, 'EXTERMINATE');
+
 -- Game player 5 plans
 INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
-                                                                       (6, 0, 'EXPLORE'),
+                                                                       (6, 0, 'EXTERMINATE'),
                                                                        (6, 1, 'EXPAND'),
-                                                                       (6, 2, 'EXTERMINATE');
+                                                                       (6, 2, 'EXPLORE');
 
 
 -- Create Examplary match Board for easier testing

@@ -11,6 +11,13 @@ export function useHexActions(game, user, isPlacing) {
         hexStates: {},
     });
 
+    const getCurrentShips = (hex) => {
+        if (movingFleet.hexStates[hex.id] !== undefined) {
+            return movingFleet.hexStates[hex.id];
+        }
+        return hex.ships;
+    };
+
     //Defines what happens on hex click, to specify whether the selction is valid or not (only for display purposes)
     const onHexClick = (hex, hexLevel) => {
         const isOwned = hex.owner && hex.owner.user.id === user.id;
@@ -48,7 +55,7 @@ export function useHexActions(game, user, isPlacing) {
                     hexId: hex.id,
                     hexOwner: hex.owner,
                     ships: 0,
-                    hexStates: { [hex.id] : hex.ships },
+                    hexStates: { [hex.id] : getCurrentShips(hex) },
                     movesLeft: 2,
                 });
                 setSelectedHexes([hex]);
@@ -77,7 +84,7 @@ export function useHexActions(game, user, isPlacing) {
                 if ((isOwned || isEmpty) && isAdjacent(lastHex, hex)) {
                     setMovingFleet(prevFleet => {
                         const newHexStates = { ...prevFleet.hexStates };
-                        newHexStates[hex.id] = hex.ships || 0;
+                        newHexStates[hex.id] = getCurrentShips(hex) || 0;
 
                         return {
                             ...prevFleet,
@@ -92,11 +99,12 @@ export function useHexActions(game, user, isPlacing) {
                 return;
             }
             if (selectedHexes.length > 2 && isOwned) {
+                const currentShips = getCurrentShips(hex)
                 setMovingFleet({
                     hexId: hex.id,
                     hexOwner: hex.owner,
                     ships: 0,
-                    hexStates: { [hex.id]: hex.ships },
+                    hexStates: { [hex.id]: currentShips },
                     movesLeft: 2,
                 });
                 setSelectedHexes([hex]);
@@ -120,8 +128,8 @@ export function useHexActions(game, user, isPlacing) {
     const addShipsToFleet = () => {
         setMovingFleet(prev => {
             const currentHexShips = prev.hexStates[prev.hexId] || 0;
-            if (currentHexShips <= 1 && movingFleet.hexOwner !== null) {
-                console.warn("Need at least 2 ships on hex to load one.");
+            if (currentHexShips <= 0 && movingFleet.hexOwner !== null) {
+                console.warn("No ships to move");
                 return prev;
             }
             return {

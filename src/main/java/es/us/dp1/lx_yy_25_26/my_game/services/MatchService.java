@@ -255,7 +255,7 @@ public class MatchService {
     private void performExpand (Match match, PlacingDto placing, User user){
         GamePlayer player = match.getGameplayer(user);
         if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
-            int expandSize = 4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(CommandType.EXPAND)).count());
+            int expandSize = getCommandSize(match, CommandType.EXPAND);
             if (placing.hexes().size() != expandSize) throw new IllegalStateException("Invalid amount of selected Hexes size");
             boardService.placeExpandShips(match, placing, user);
         } else {
@@ -271,15 +271,22 @@ public class MatchService {
             .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
         performExplore(match, exploreDto, user);
-        match.updatePerformIndex();
         match = matchRepository.save(match);
         return toDto(match);
     }
     private void performExplore(Match match, ExploreDto exploreDto, User user){
         GamePlayer player = match.getGameplayer(user);
-        if (exploreDto.pathStates().size() > MAX_FLEET_MOVEMENTS) throw new IllegalStateException("Fleet movement too long");
-        if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
-
+        if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPLORE).equals(player.getPlan().get(match.getCardIndex()))){
+            int exploreCount = getCommandSize(match, CommandType.EXPLORE);
+            if (player.getExploreMovesCommited() >= exploreCount){ throw new IllegalStateException("Invalid amount fleet movements"); }
+            if (exploreDto.path().size() > MAX_FLEET_MOVEMENTS || exploreDto.pathStates().size() > MAX_FLEET_MOVEMENTS || exploreDto.pathStates().isEmpty() || exploreDto.path().isEmpty()) {throw new IllegalArgumentException("Fleet movement is invalid");}
+            boardService.placeExploreShips(exploreDto, player, match);
+            if (player.getExploreMovesCommited() >= (exploreCount - 1)){
+                match.updatePerformIndex();
+            }
+            player.incrementExploreMovesCommited();
+        } else {
+            throw new AccessDeniedException("Game is not in EXPLORE Phase");
         }
     }
     @Transactional
@@ -318,6 +325,9 @@ public class MatchService {
     }
     private boolean checkIfPlayerInMatch(Match match, String requester){
         return match.getPlayers().stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
+    }
+    private int getCommandSize(Match match, CommandType commandType){
+        return  (4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(commandType)).count()));
     }
 }
 
