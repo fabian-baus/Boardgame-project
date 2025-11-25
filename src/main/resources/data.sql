@@ -68,78 +68,78 @@ INSERT INTO board_sector (id, match_id, template_name, board_index, flippable) V
                                                                                    (28, 2, 'SECTOR8', 8, true);
 
 -- SECTOR0
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (200, 20, 0, 0, 2, 0, NULL),
-                                                                                              (201, 20, 1, 0, 0, 0, NULL),
-                                                                                              (202, 20, 0, 1, 1, 2, 4),
-                                                                                              (203, 20, 1, 1, 0, 0, NULL),
-                                                                                              (204, 20, 0, 2, 0, 0, NULL),
-                                                                                              (205, 20, 1, 2, 1, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (200, 20, 0, 0, 2, 0, NULL, 0),
+                                                                                                                 (201, 20, 1, 0, 0, 0, NULL, 0),
+                                                                                                                 (202, 20, 0, 1, 1, 2, 4, 0),
+                                                                                                                 (203, 20, 1, 1, 0, 0, NULL, 0),
+                                                                                                                 (204, 20, 0, 2, 0, 0, NULL, 0),
+                                                                                                                 (205, 20, 1, 2, 1, 0, NULL, 0);
 
 -- SECTOR1
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (210, 21, 2, 0, 1, 0, NULL),
-                                                                                              (211, 21, 3, 0, 0, 0, NULL),
-                                                                                              (212, 21, 2, 1, 1, 2, 4),
-                                                                                              (213, 21, 2, 2, 2, 0, NULL),
-                                                                                              (214, 21, 3, 2, 0, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (210, 21, 2, 0, 1, 0, NULL, 0),
+                                                                                                                 (211, 21, 3, 0, 0, 0, NULL, 0),
+                                                                                                                 (212, 21, 2, 1, 1, 2, 4, 0),
+                                                                                                                 (213, 21, 2, 2, 2, 0, NULL, 0),
+                                                                                                                 (214, 21, 3, 2, 0, 0, NULL, 0);
 
 -- SECTOR2
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (220, 22, 4, 0, 1, 2, 5),
-                                                                                              (221, 22, 5, 0, 1, 0, NULL),
-                                                                                              (222, 22, 3, 1, 0, 0, NULL),
-                                                                                              (223, 22, 4, 1, 0, 0, NULL),
-                                                                                              (224, 22, 4, 2, 0, 0, NULL),
-                                                                                              (225, 22, 5, 2, 2, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (220, 22, 4, 0, 1, 2, 5, 0),
+                                                                                                                 (221, 22, 5, 0, 1, 0, NULL, 0),
+                                                                                                                 (222, 22, 3, 1, 0, 0, NULL, 0),
+                                                                                                                 (223, 22, 4, 1, 0, 0, NULL, 0),
+                                                                                                                 (224, 22, 4, 2, 0, 0, NULL, 0),
+                                                                                                                 (225, 22, 5, 2, 2, 0, NULL, 0);
 
 -- SECTOR3
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (230, 23, 0, 3, 2, 0, NULL),
-                                                                                              (231, 23, 1, 3, 0, 0, NULL),
-                                                                                              (232, 23, -1, 4, 1, 2, 5),
-                                                                                              (233, 23, 0, 4, 0, 0, NULL),
-                                                                                              (234, 23, 0, 5, 1, 0, NULL),
-                                                                                              (235, 23, 1, 5, 0, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (230, 23, 0, 3, 2, 0, NULL, 0),
+                                                                                                                 (231, 23, 1, 3, 0, 0, NULL, 0),
+                                                                                                                 (232, 23, -1, 4, 1, 2, 5, 0),
+                                                                                                                 (233, 23, 0, 4, 0, 0, NULL, 0),
+                                                                                                                 (234, 23, 0, 5, 1, 0, NULL, 0),
+                                                                                                                 (235, 23, 1, 5, 0, 0, NULL, 0);
 
 -- SECTOR4
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (240, 24, 2, 3, 3, 0, NULL),
-                                                                                              (241, 24, 1, 4, 3, 0, NULL),
-                                                                                              (242, 24, 2, 4, 3, 0, NULL),
-                                                                                              (243, 24, 2, 5, 3, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (240, 24, 2, 3, 3, 0, NULL, 0),
+                                                                                                                 (241, 24, 1, 4, 3, 0, NULL, 0),
+                                                                                                                 (242, 24, 2, 4, 3, 0, NULL, 0),
+                                                                                                                 (243, 24, 2, 5, 3, 0, NULL, 0);
 
 -- SECTOR5
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (250, 25, 4, 3, 0, 0, NULL),
-                                                                                              (251, 25, 5, 3, 0, 0, NULL),
-                                                                                              (252, 25, 4, 4, 0, 0, NULL),
-                                                                                              (253, 25, 5, 4, 2, 0, NULL),
-                                                                                              (254, 25, 4, 5, 1, 2, 6),
-                                                                                              (255, 25, 5, 5, 1, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (250, 25, 4, 3, 0, 0, NULL, 0),
+                                                                                                                 (251, 25, 5, 3, 0, 0, NULL, 0),
+                                                                                                                 (252, 25, 4, 4, 0, 0, NULL, 0),
+                                                                                                                 (253, 25, 5, 4, 2, 0, NULL, 0),
+                                                                                                                 (254, 25, 4, 5, 1, 2, 6, 0),
+                                                                                                                 (255, 25, 5, 5, 1, 0, NULL, 0);
 
 -- SECTOR6
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (260, 26, 0, 6, 1, 0, NULL),
-                                                                                              (261, 26, 1, 6, 1, 2, 6),
-                                                                                              (262, 26, 0, 7, 2, 0, NULL),
-                                                                                              (263, 26, 1, 7, 0, 0, NULL),
-                                                                                              (264, 26, 0, 8, 0, 0, NULL),
-                                                                                              (265, 26, 1, 8, 0, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (260, 26, 0, 6, 1, 0, NULL, 0),
+                                                                                                                 (261, 26, 1, 6, 1, 2, 6, 0),
+                                                                                                                 (262, 26, 0, 7, 2, 0, NULL, 0),
+                                                                                                                 (263, 26, 1, 7, 0, 0, NULL, 0),
+                                                                                                                 (264, 26, 0, 8, 0, 0, NULL, 0),
+                                                                                                                 (265, 26, 1, 8, 0, 0, NULL, 0);
 
 -- SECTOR7
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (270, 27, 2, 6, 0, 0, NULL),
-                                                                                              (271, 27, 3, 6, 1, 0, NULL),
-                                                                                              (272, 27, 2, 7, 2, 0, NULL),
-                                                                                              (273, 27, 2, 8, 0, 0, NULL),
-                                                                                              (274, 27, 3, 8, 1, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (270, 27, 2, 6, 0, 0, NULL, 0),
+                                                                                                                 (271, 27, 3, 6, 1, 0, NULL, 0),
+                                                                                                                 (272, 27, 2, 7, 2, 0, NULL, 0),
+                                                                                                                 (273, 27, 2, 8, 0, 0, NULL, 0),
+                                                                                                                 (274, 27, 3, 8, 1, 0, NULL, 0);
 
 -- SECTOR8
-INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
-                                                                                              (280, 28, 4, 6, 0, 0, NULL),
-                                                                                              (281, 28, 5, 6, 0, 0, NULL),
-                                                                                              (282, 28, 3, 7, 0, 0, NULL),
-                                                                                              (283, 28, 4, 7, 2, 0, NULL),
-                                                                                              (284, 28, 4, 8, 1, 0, NULL),
-                                                                                              (285, 28, 5, 8, 1, 0, NULL);
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
+                                                                                                                 (280, 28, 4, 6, 0, 0, NULL, 0),
+                                                                                                                 (281, 28, 5, 6, 0, 0, NULL, 0),
+                                                                                                                 (282, 28, 3, 7, 0, 0, NULL, 0),
+                                                                                                                 (283, 28, 4, 7, 2, 0, NULL, 0),
+                                                                                                                 (284, 28, 4, 8, 1, 0, NULL, 0),
+                                                                                                                 (285, 28, 5, 8, 1, 0, NULL, 0);
