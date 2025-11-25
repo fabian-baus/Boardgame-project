@@ -80,7 +80,8 @@ public class SecurityConfiguration {
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers("/api/v1/developers").permitAll()
                 .requestMatchers("/api/v1/plan").permitAll()
-                .requestMatchers("/api/v1/matches/*/plan").permitAll() // TODO not sure if thats correct
+                .requestMatchers("/api/v1/matches/*/plan").permitAll()
+
 
                 // API restringida para usuarios autenticados
                 .requestMatchers(HttpMethod.GET,"/api/v1/achievements").authenticated()
@@ -96,7 +97,8 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.POST, "/api/v1/users/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers("/api/v1/matches/**").hasAnyAuthority(PLAYER, ADMIN)
 
-
+                .requestMatchers("/api/v1/chat/**").hasAnyAuthority(PLAYER, ADMIN)
+                .requestMatchers("/api/v1/chat/**").authenticated()
                 // El resto denegado
                 .anyRequest().denyAll()
             )

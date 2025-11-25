@@ -22,6 +22,7 @@ import Profile from "./profile/profile";
 import CreateGame from "./game_dashboard/createGame";
 import GameView from "./game_dashboard/GameView";
 import GameLobby from "./game_dashboard/gameLobby";
+import ChatPage from "./chat/ChatPage";
 
 
 
@@ -91,6 +92,7 @@ function App() {
                 <Route path="/game_dashboard" element={<PrivateRoute><GameDashboard/></PrivateRoute>}/>
                 <Route path="/profile" exact={true} element={<PrivateRoute><Profile/></PrivateRoute>}/>
                 <Route path="/game/:id" element={<GameView />} />
+                <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
             </>
         )
     }

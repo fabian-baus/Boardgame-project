@@ -79,6 +79,9 @@ function AppNavbar({ roles = [] }) {
                 <NavItem>
                     <NavLink style={{color: "white" }} tag={Link} to="/game_dashboard">Games</NavLink>
                 </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/chat">Chat</NavLink>
+                </NavItem>
             </>
         )
         userLogout = (

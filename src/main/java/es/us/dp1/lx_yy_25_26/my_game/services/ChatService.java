@@ -1,0 +1,82 @@
+package es.us.dp1.lx_yy_25_26.my_game.services;
+import es.us.dp1.lx_yy_25_26.my_game.entities.ChatMessage;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.ChatMessageRepository;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class ChatService {
+
+    private final ChatMessageRepository chatMessageRepository;
+    private final UserRepository userRepository;
+    private final MatchRepository matchRepository; // todo for match chats
+
+    @Autowired
+    public ChatService(ChatMessageRepository chatMessageRepository,
+                       UserRepository userRepository,
+                       MatchRepository matchRepository) {
+        this.chatMessageRepository = chatMessageRepository;
+        this.userRepository = userRepository;
+        this.matchRepository = matchRepository;
+    }
+
+    // GLOBAL
+
+    @Transactional(readOnly = true)
+    public List<ChatMessage> getGlobalMessages() {
+        return chatMessageRepository
+            .findByRecipientIsNullAndMatchIsNullOrderByTimestampAsc();
+    }
+
+    @Transactional
+    public ChatMessage sendGlobalMessage(String username, String content) {
+        User sender = userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        ChatMessage msg = new ChatMessage();
+        msg.setSender(sender);
+        msg.setRecipient(null);   // wichtig!
+        msg.setMatch(null);       // wichtig!
+        msg.setContent(content);
+        msg.setTimestamp(LocalDateTime.now());
+
+        return chatMessageRepository.save(msg);
+    }
+
+    //PRIVATE
+
+    @Transactional(readOnly = true)
+    public List<ChatMessage> getPrivateMessages(String me, String other) {
+        User u1 = userRepository.findByUsername(me)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found: " + me));
+        User u2 = userRepository.findByUsername(other)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found: " + other));
+
+        return chatMessageRepository.findDirectMessages(u1, u2);
+    }
+
+    @Transactional
+    public ChatMessage sendPrivateMessage(String me, String other, String content) {
+        User sender = userRepository.findByUsername(me)
+            .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
+
+        User recipient = userRepository.findByUsername(other)
+            .orElseThrow(() -> new ResourceNotFoundException("Recipient not found"));
+
+        ChatMessage msg = new ChatMessage();
+        msg.setSender(sender);
+        msg.setRecipient(recipient);
+        msg.setContent(content);
+        msg.setTimestamp(LocalDateTime.now());
+
+        return chatMessageRepository.save(msg);
+    }
+}
