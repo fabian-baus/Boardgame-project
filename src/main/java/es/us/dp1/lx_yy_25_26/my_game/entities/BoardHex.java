@@ -62,20 +62,23 @@ public class BoardHex extends BaseEntity {
     }
 
     public boolean checkOwnerHex(GamePlayer user) {
-        return this.owner != null && this.owner.equals(user);
+        return (this.owner != null && this.owner.equals(user));
     }
 
     public void placeShips (GamePlayer player, int ships) {
         this.owner = player;
         this.ships += ships;
     }
+
     public boolean isSystemHex(){
         return (level != 0);
     }
 
     public boolean checkOwnerSector (User user, boolean isInitialPhase) {
         for (BoardHex sectorHex : this.sector.getHexes()) {
-            if (sectorHex.getOwner() != null && (!sectorHex.getOwner().getUser().equals(user) || isInitialPhase)) {
+            if (sectorHex.getOwner() == null || (sectorHex.getOwner().getUser().equals(user) && !isInitialPhase)) {
+                continue;
+            } else {
                 throw new AccessDeniedException("You are not allowed to place ships in this sector");
             }
         }

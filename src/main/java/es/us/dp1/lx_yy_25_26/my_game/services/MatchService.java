@@ -225,8 +225,6 @@ public class MatchService {
         }
         if ((match.getPlacementRound() == 1 && match.getCurrentPerformIndex() == 0)){
             match.setPhase(GamePhase.PLAN);
-            match.setPlacementRound(MAX_INITIAL_ROUNDS);
-            match.setCurrentPerformIndex(MAX_PERFORM_INDEX + 1);
         } else if (match.getPlacementRound() == 0 && match.getCurrentPerformIndex() == MAX_PERFORM_INDEX) {
             match.setCurrentPerformIndex(MAX_PERFORM_INDEX);
             match.setPlacementRound(1);
@@ -256,6 +254,8 @@ public class MatchService {
         GamePlayer player = match.getGameplayer(user);
         if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
             int expandSize = getCommandSize(match, CommandType.EXPAND);
+            System.out.println(expandSize);
+            System.out.println(placing.hexes().size());
             if (placing.hexes().size() != expandSize) throw new IllegalStateException("Invalid amount of selected Hexes size");
             boardService.placeExpandShips(placing, player);
         } else {
@@ -327,7 +327,9 @@ public class MatchService {
         return match.getPlayers().stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
     }
     private int getCommandSize(Match match, CommandType commandType){
-        return  (4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(commandType)).count()));
+        int r = (4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(commandType)).count()));
+        System.out.println("koko" + r);
+        return r;
     }
 }
 

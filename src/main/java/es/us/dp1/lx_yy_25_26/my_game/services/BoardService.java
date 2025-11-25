@@ -96,16 +96,19 @@ public class BoardService {
     @Transactional
     public void placeInitalShips(Match match, PlacingDto placingDto, User user) {
         BoardHex hex = boardHexRepository.getById(placingDto.hexes().get(0).getId());
-        if (hex.checkOwnerOrEmptyHex(match.getGameplayer(user)) && hex.checkOwnerSector(user, true) && hex.getLevel() == 1) {
+        if (hex.checkOwnerOrEmptyHex(match.getGameplayer(user)) && hex.checkOwnerSector(user, true) && (hex.getLevel() == 1)) {
             hex.placeShips(match.getGameplayer(user), 2);
+            boardHexRepository.save(hex);
+        } else {
+            throw new AccessDeniedException("Not a valid hex selection");
         }
     }
 
     @Transactional
     public void placeExpandShips(PlacingDto placingDto, GamePlayer player){
         for (BoardHex hex : placingDto.hexes()) {
-            if (hex.checkOwnerOrEmptyHex(player) && hex.isSystemHex()) {
-                BoardHex hexx = boardHexRepository.getById(hex.getId());
+            BoardHex hexx = boardHexRepository.getById(hex.getId());
+            if (hexx.checkOwnerHex(player) && hexx.isSystemHex()) {
                 hexx.placeShips(player, 1);
             } else {
                 throw new AccessDeniedException("You may not add ships to this hex");

@@ -50,6 +50,7 @@ public class Match extends NamedEntity {
     private List<BoardSector> sectors = new ArrayList<>();
 
     public boolean equals (Match m1){
+        if (m1 == null) return false;
         return (m1.getId().equals(this.getId()));
     }
 
