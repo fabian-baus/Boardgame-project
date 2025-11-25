@@ -1,0 +1,256 @@
+package es.us.dp1.lx_yy_25_26.my_game.match;
+
+import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import java.util.List;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+
+public class MatchEntityTests{
+    private Match match;
+    private User user1;
+    private User user2;
+    private User user3;
+
+    @BeforeEach
+    void setUp() {
+        match = new Match();
+        match.setPhase(GamePhase.LOBBY);
+        user1 = new User(); user1.setUsername("Player1"); user1.setId(1);
+        user2 = new User(); user2.setUsername("Player2"); user2.setId(2);
+        user3 = new User(); user3.setUsername("Player3"); user3.setId(3);
+    }
+    //-- TESTS FOR ADD PLAYER
+    @Test
+    @DisplayName("Player should be added to lobby")
+    void playerShouldBeAddedToLobby() {
+        match.addPlayer(user1);
+
+        assertThat(match.getPlayers().size()).isEqualTo(1);
+        GamePlayer gp = match.getPlayers().get(0);
+        assertThat(gp.getName()).isEqualTo("Player1");
+        assertThat(gp.getPerformIndex()).isEqualTo(0);
+        assertThat(gp.getMatch()).isEqualTo(match);
+    }
+
+    @Test
+    @DisplayName("Method throws exception for adding more than 3 people")
+    void shouldThrowExceptionWhenFull (){
+        match.addPlayer(user1);
+        match.addPlayer(user2);
+        match.addPlayer(user3);
+        User user4 = new User();
+        assertThrows(MatchFullException.class, () -> match.addPlayer(user4));
+    }
+
+    @Test
+    @DisplayName("Method throws exception when adding player in wrong phase")
+    void addingShouldThrowExceptionWhenNotInLobby (){
+        match.setPhase(GamePhase.PLAN);
+        assertThrows(IllegalStateException.class, () -> match.addPlayer(user1));
+    }
+
+    @Test
+    @DisplayName("Method throws exception when adding the same player twice")
+    void shouldNotAddSamePlayerTwice() {
+        match.addPlayer(user1);
+        assertThrows(IllegalStateException.class, () -> match.addPlayer(user1));
+    }
+    //-- TESTS FOR REMOVE PLAYER
+    @Test
+    @DisplayName("Player should removed from match")
+    void playerShouldBeRemoved(){
+        match.addPlayer(user1);
+        match.addPlayer(user2);
+        assertThat(match.getPlayers().size()).isEqualTo(2);
+        match.removePlayer(user1);
+        assertThat(match.getPlayers().size()).isEqualTo(1);
+        assertThat(match.getPlayers())
+            .extracting(GamePlayer::getUser)
+            .contains(user2)
+            .doesNotContain(user1);
+    }
+
+    @Test
+    @DisplayName("Remove Player throws exception when removing player in wrong phase")
+    void removingThrowsExceptionWhenNotInLobby (){
+        match.addPlayer(user1);
+        match.setPhase(GamePhase.PLAN);
+        assertThrows(IllegalStateException.class, () -> match.removePlayer(user1));
+    }
+
+    @Test
+    @DisplayName("Remove Player throws exception when removing nonexistent player")
+    void removingNonexistentPlayerThrowsException (){
+        match.addPlayer(user1);
+        match.addPlayer(user2);
+        assertThrows(IllegalStateException.class, () -> match.removePlayer(user3));
+    }
+
+    @Test
+    @DisplayName("Get Gameplayer correctly returns gameplayer")
+    void correctlyReturnsGamePlayer(){
+        match.addPlayer(user1);
+        assertThat(match.getGameplayer(user1).getUser()).isEqualTo(user1);
+        assertThat(match.getGameplayer(user2)).isEqualTo(null);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = GamePhase.class, names = {"PERFORM_EXPAND", "PERFORM_EXPLORE", "PERFORM_EXTERMINATE"})
+    @DisplayName("In Perform Phase Should return true for all Perform phases")
+    void shouldReturnTrueForPerformPhases(GamePhase phase) {
+        match.setPhase(phase);
+        assertThat(match.isInPerformPhase()).isTrue();
+    }
+    @ParameterizedTest
+    @EnumSource(value = GamePhase.class, names = {"LOBBY", "PLAN", "INITIAL_PLACING", "EXPLOIT_SUSTAIN", "EXPLOIT_SELECT", "EXPLOIT_SCORE", "FINISHED"}) // names is optional, can exclude others
+    @DisplayName("In Perform Phase Should return false for non-Perform phases")
+    void shouldReturnFalseForNonPerformPhases(GamePhase phase) {
+        match.setPhase(phase);
+        assertThat(match.isInPerformPhase()).isFalse();
+    }
+
+    @Test
+    @DisplayName("UpdatePlayerOrder correctly orders turns of players given their plans with all different commands")
+    void calculatesCorrectPlayerOrderWithDifferentCommands(){
+        fillAndStartMatch();
+        match.setCardIndex(0);
+        match.updatePlayerOrder();
+
+        assertThat(match.getPlayers().get(0).getPerformIndex()).isEqualTo(0);
+        assertThat(match.getPlayers().get(1).getPerformIndex()).isEqualTo(1);
+        assertThat(match.getPlayers().get(2).getPerformIndex()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Update Player Order correctly orders turns of players given equal commands")
+    void calculatesCorrectPlayerOrderWithSameCommands(){
+        fillAndStartMatch();
+        match.setCardIndex(1);
+        match.updatePlayerOrder();
+
+        assertThat(match.getPlayers().get(0).getPerformIndex()).isEqualTo(2);
+        assertThat(match.getPlayers().get(1).getPerformIndex()).isEqualTo(0);
+        assertThat(match.getPlayers().get(2).getPerformIndex()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Update Player Order throws exception given invalid card index")
+    void throwsExceptionWhenInvalidCardIndex(){
+        fillAndStartMatch();
+        match.setCardIndex(3);
+        assertThrows(IllegalStateException.class, () -> match.updatePlayerOrder());
+    }
+
+    @Test
+    @DisplayName("Update Phase correctly updates phase")
+    void updatesPhasesCorrectly(){
+        fillAndStartMatch();
+        match.setCardIndex(0);
+        match.updatePlayerOrder();
+        match.updatePhase();
+        assertThat(match.getPhase()).isEqualTo(GamePhase.PERFORM_EXPAND);
+        match.setCardIndex(2);
+        match.updatePlayerOrder();
+        match.updatePhase();
+        assertThat(match.getPhase()).isEqualTo(GamePhase.PERFORM_EXPLORE);
+    }
+
+    @Test
+    @DisplayName("Get Current Player gets correct player")
+    void getCurrentPlayerCorrectPlayer(){
+        fillAndStartMatch();
+        match.setCardIndex(0);
+
+        match.updatePlayerOrder();
+
+        assertThat(match.getCurrentPlayer()).extracting(GamePlayer::getUser).isEqualTo(user1);
+
+        match.setCardIndex(1);
+        match.updatePlayerOrder();
+
+        assertThat(match.getCurrentPlayer()).extracting(GamePlayer::getUser).isEqualTo(user2);
+    }
+
+    @Test
+    @DisplayName("Get current player throws exception when not finding a player")
+    void throwsExceptionWhenNotFindingPlayer(){
+        fillAndStartMatch();
+        match.setCurrentPerformIndex(3);
+        match.setCardIndex(0);
+        match.updatePlayerOrder();
+
+        assertThrows(IllegalStateException.class, () -> match.getCurrentPlayer());
+    }
+    @Test
+    @DisplayName("Update Perform Index increments index correctly within same round")
+    void shouldIncrementPerformIndexWithinRound() {
+        fillAndStartMatch();
+        match.setRound(1);
+        match.setCurrentPerformIndex(0);
+        match.setCardIndex(0);
+        match.updatePlayerOrder();
+
+        match.updatePerformIndex();
+
+        assertThat(match.getCurrentPerformIndex()).isEqualTo(1);
+        assertThat(match.getRound()).isEqualTo(1);
+        assertThat(match.getPhase()).isEqualTo(GamePhase.PERFORM_EXPLORE);
+    }
+
+    @Test
+    @DisplayName("Update Perform Index increments round and resets index when max index reached")
+    void shouldIncrementRoundAndResetIndex() {
+        fillAndStartMatch();
+        match.setRound(1);
+        match.setCurrentPerformIndex(2);
+        match.setCardIndex(0);
+        match.updatePlayerOrder();
+
+        match.updatePerformIndex();
+
+        assertThat(match.getRound()).isEqualTo(2);
+        assertThat(match.getCurrentPerformIndex()).isEqualTo(0);
+        assertThat(match.getPhase()).isEqualTo(GamePhase.PERFORM_EXPAND);
+    }
+
+    @Test
+    @DisplayName("Update Perform Index throws exception when round exceeds max")
+    void throwsExceptionWhenRoundExceedsMax() {
+        fillAndStartMatch();
+        match.setRound(10);
+        match.setCurrentPerformIndex(0);
+        assertThrows(IllegalStateException.class, () -> match.updatePerformIndex());
+    }
+
+    @Test
+    @DisplayName("Update Perform Index throws exception when index exceeds max")
+    void throwsExceptionWhenIndexExceedsMax() {
+        fillAndStartMatch();
+        match.setRound(1);
+        match.setCurrentPerformIndex(3);
+        assertThrows(IllegalStateException.class, () -> match.updatePerformIndex());
+    }
+    private void fillAndStartMatch(){
+        match.addPlayer(user1);
+        match.addPlayer(user2);
+        match.addPlayer(user3);
+        match.getPlayers().get(0).setId(1);
+        match.getPlayers().get(1).setId(2);
+        match.getPlayers().get(2).setId(3);
+        match.setPhase(GamePhase.PLAN);
+        match.getPlayers().get(0).setPlan(List.of(CommandType.EXPAND, CommandType.EXPLORE, CommandType.EXTERMINATE));
+        match.getPlayers().get(1).setPlan(List.of(CommandType.EXPLORE, CommandType.EXPAND, CommandType.EXTERMINATE));
+        match.getPlayers().get(2).setPlan(List.of(CommandType.EXTERMINATE, CommandType.EXPAND, CommandType.EXPLORE));
+    }
+}
