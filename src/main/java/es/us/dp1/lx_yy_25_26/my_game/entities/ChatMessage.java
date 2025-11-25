@@ -1,6 +1,6 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
-import es.us.dp1.lx_yy_25_26.my_game.match.Match;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.model.BaseEntity;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
