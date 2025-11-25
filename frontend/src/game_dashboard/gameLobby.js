@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button } from 'reactstrap';
 import getIdFromUrl from "../util/getIdFromUrl";
 import useFetchState from "../util/useFetchState";
@@ -62,7 +62,14 @@ export default function GameLobby() {
     );
 
     function handleStartGame(){
-        navigate("/game/")
+        fetch("/api/v1/matches/start/" + id, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" , "Authorization": `Bearer ${jwt}`},
+            body: JSON.stringify({})
+        }).then(res => {
+            if (res.ok) {navigate("/game/" + match.id)}
+            else console.error(res.json());
+        })
     }
 
     function handleExitLobby(){
@@ -268,7 +275,7 @@ function startButton ({user, match, handleStartGame}) {
 
 function PlayerCard({ player, match , user, handleKickPlayer}) {
     const [isCardHovered, setIsCardHovered] = useState(false);
-    const borderColor = (player.username === match.creator.username) ? COLORS.emerald : COLORS.indigo;
+    const borderColor = (player.user.username === match.creator.username) ? COLORS.emerald : COLORS.indigo;
     function handleRemPlayer(){
         handleKickPlayer(player);
     }
@@ -303,11 +310,11 @@ function PlayerCard({ player, match , user, handleKickPlayer}) {
                 </div>
 
                 <CardTitle tag="h3" className="fw-bold text-white mb-2 text-center" style={{ fontSize: '1.5rem' }}>
-                    {player.username}
+                    {player.user.username}
                 </CardTitle>
 
                 <CardText className="text-center mb-3" style={{ color: COLORS.lightGrayText, lineHeight: '1.6' }}>
-                    {(player.username === match.creator.username) ? <span style={{ color: COLORS.emerald }}>Host</span> : 'Mitspieler'}
+                    {(player.user.username === match.creator.username) ? <span style={{ color: COLORS.emerald }}>Host</span> : 'Mitspieler'}
                 </CardText>
 
                 <div
@@ -321,7 +328,7 @@ function PlayerCard({ player, match , user, handleKickPlayer}) {
                     {player.status}
                 </div>
 
-                {(user.username === match.creator.username) && !(player.username === match.creator.username) && (
+                {(user.username === match.creator.username) && !(player.user.username === match.creator.username) && (
                     <Button
                         size="sm"
                         className="mt-3"

@@ -61,11 +61,13 @@ Repeat this subsection for Sprints 2, 3 and 4.
 |----:|--------------|:------:|--------------|----------------------------|------------|-------------------------------------------------------------------------------|---------------|------------------------|--------------------------|-----------------------------|---------------|
 | 1.1 | 05/10/2025 20:16 |   1    | Kim Sacher   | ChatGPT (GPT-5, OpenAI, 2025) | web | Translate this document from Spanish to English, keeping the Markdown format. | Translated the IA usage document from Spanish to English | `docs/ai_usage.md`     | Checked and adjusted manually | Minor translation errors; reviewed by me | Accepted |
 | 1.2 | 05/10/2025 18:30 |   1    | Anca Stanoev | ChatGPT (GPT-5, OpenAI, 2025) | web | How to format UML so lines don’t overlap | Improved UML layout and readability | `deliverables/D1/Análisis de requisitos del sistema.md`     | Verified visually | None; manually reviewed after changes | Accepted |
+
 ### Sprint 2
 
-| # | Date and Time | Sprint | Member(s) | **Tool & Version** | **Access** | **Link to Conversation / Prompt** | **Purpose** | **Affected Artifacts** | **Human Verification** | **Risks & Modifications** | **Result** |
-|---:|--------------|:-----:|---------------|----------------------------|------------|------------------------------------|---------------|---------------------------|--------------------------|-----------------------------|---------------|
-| 2.1 | <!-- 04/09/2025 18:40 --> | 2 | <!-- Name --> | <!-- e.g., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integration --> | <!-- URL to chat or summarized prompt --> | <!-- idea / code / debugging / tests / technical documentation* --> | <!-- files, issue, PR, commit --> | <!-- tests, peer review, own reasoning --> | <!-- plagiarism, licenses, personal data; mitigation --> | <!-- accepted / rejected / accepted with partial changes --> |
+| # | Date and Time | Sprint | Member(s)                                               | **Tool & Version** | **Access** | **Link to Conversation / Prompt** | **Purpose** | **Affected Artifacts** | **Human Verification** | **Risks & Modifications** | **Result** |
+|---:|--------------|:-----:|---------------------------------------------------------|----------------------------|------------|------------------------------------|---------------|--------------------------|--------------------------|-----------------------------|---------------|
+| 2.1 | 23/10/2025 21:15 | 2 | Luc Henry Hirte & Anca Stanoev                          | ChatGPT (GPT-5, OpenAI, 2025) | web | – | Translation of documentation sections and adjustment of terminology for consistency | `docs/` | Verified manually | | – |
+| 2.2 | 30/10/2025 19:30 | 2 | Kim Sacher, Fabian Baus, Tyler Kelsey & Luc Henry Hirte | ChatGPT (GPT-5, OpenAI, 2025) | web | – | Generated initial UI code based on our own design drafts | | Reviewed and tested by team | Minor adjustments for layout consistency | – |
 
 ### Sprint 3
 

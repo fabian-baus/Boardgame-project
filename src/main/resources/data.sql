@@ -4,10 +4,13 @@ INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, p
 
 -- Ten player users, named player1 with passwor 0wn3r
 INSERT INTO authorities(id,authority) VALUES (2,'PLAYER');
-INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, password, username) VALUES (18, 2, 4, '2025-10-15', 'bausfabian@gmail.com', 'german','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e','player1');
+INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, password, username) VALUES (18, 2, 2, '2025-10-15', 'bausfabian@gmail.com', 'german','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e','player1');
 INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, password, username) VALUES (19, 2, 5, '2025-10-16', 'bausfabian@gmail.com', 'briish','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e','MFG6187');
 INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, password, username) VALUES (20, 2, 6, '2025-10-17', 'bausfabian@gmail.com', 'german','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e','FJK5023');
 INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, password, username) VALUES (21, 2, 7, '2025-10-18', 'bausfabian@gmail.com', 'german','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e','PYN2175');
+INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, password, username) VALUES (21, 2, 3, '2025-10-18', 'bausfabian@gmail.com', 'german','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e','player2');
+INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, password, username) VALUES (21, 2, 4, '2025-10-18', 'bausfabian@gmail.com', 'german','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e','player3');
+INSERT INTO appusers(age, authority, id, join_date, email_adress, nationality, password, username) VALUES (21, 2, 8, '2025-10-18', 'bausfabian@gmail.com', 'german','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e','player4');
 
 
 INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (1,'Principiante','Si juegas 5 partidas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
@@ -15,19 +18,123 @@ INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES
 INSERT INTO achievement(id,name,description,threshold,metric) VALUES (3,'Experto','Si ganas 20 partidas',20.0,'VICTORIES');
 
 
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,4,'2025-10-15 12:00:00','2025-10-15 10:00:00','JPA Finished Test Match', 'sus');
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,5,null,null,'JPA Waiting Test Match', null);
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,6,null,'2025-10-15 12:00:00','JPA Playing Test Match', 'sus');
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,7,'2025-10-15 12:00:00','2025-10-15 10:00:00','JPA Finished Test Match wo player1', 'sus');
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,8,null,null,'JPA Waiting Test Match wo player1', null);
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,9,null,'2025-10-15 12:00:00','JPA Playing Test Match wo player1', 'sus');
+-- Updated match inserts with new fields: phase, round, start_player_index, current_perform_index
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+(1, 'Public Finished Match (3P)', 2, NULL, 'FINISHED', 5, 0, 0, 0, '2025-10-10 12:00:00', '2025-10-10 13:00:00',0),
+(2, 'Public Ongoing Match (PLAN, 3P)', 2, NULL, 'PLAN', 1, 0, 0, 0, '2025-10-12 11:00:00', NULL,0),
+(3, 'Public Ongoing Match (LOBBY, 3P)', 2, NULL, 'LOBBY', 0, 0, 0, 0, NULL, NULL,0),
+(4, 'Private Lobby Match (1P)', 1, 'secret', 'LOBBY', 0, 0, 0, 0, NULL, NULL,0);
 
-INSERT INTO match (creator_id,id,finish, start,name, password)VALUES (4,10,null,null,'JPA Waiting Test Match wo player1', 'sus');
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index) VALUES
+(1, 1, 2, 50, 'RED', 0),
+(2, 1, 3, 30, 'YELLOW', 1),
+(3, 1, 4, 10, 'PURPLE', 2),
+(4, 2, 2, 0, 'RED', 0),
+(5, 2, 3, 0, 'YELLOW', 1),
+(6, 2, 4, 0, 'PURPLE', 2),
+(7, 3, 2, 0, 'RED', 0),
+(8, 3, 3, 0, 'YELLOW', 1),
+(9, 3, 4, 0, 'PURPLE', 2),
+(10, 4, 2, 0, 'RED', 0);
 
--- Linking the Match (ID 4) to its players using the join table
-INSERT INTO match_players (match_id, player_id) VALUES (4, 4); -- player1
-INSERT INTO match_players (match_id, player_id) VALUES (4, 5); -- player2
-INSERT INTO match_players (match_id, player_id) VALUES (4, 6); -- player3
+-- Game player 4 plans
+INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
+                                                                       (4, 0, 'EXPLORE'),
+                                                                       (4, 1, 'EXPAND'),
+                                                                       (4, 2, 'EXTERMINATE');
 
-INSERT INTO match_players (match_id, player_id) VALUES (5, 4);
-INSERT INTO match_players (match_id, player_id) VALUES (6, 4);
+-- Game player 5 plans
+INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
+                                                                       (6, 0, 'EXPLORE'),
+                                                                       (6, 1, 'EXPAND'),
+                                                                       (6, 2, 'EXTERMINATE');
+
+
+-- Create Examplary match Board for easier testing
+INSERT INTO board_sector (id, match_id, template_name, board_index, flippable) VALUES
+                                                                                   (20, 2, 'SECTOR0', 0, true),
+                                                                                   (21, 2, 'SECTOR1', 1, true),
+                                                                                   (22, 2, 'SECTOR2', 2, true),
+                                                                                   (23, 2, 'SECTOR3', 3, true),
+                                                                                   (24, 2, 'SECTOR4', 4, true),
+                                                                                   (25, 2, 'SECTOR5', 5, true),
+                                                                                   (26, 2, 'SECTOR6', 6, true),
+                                                                                   (27, 2, 'SECTOR7', 7, true),
+                                                                                   (28, 2, 'SECTOR8', 8, true);
+
+-- SECTOR0
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (200, 20, 0, 0, 2, 0, NULL),
+                                                                                              (201, 20, 1, 0, 0, 0, NULL),
+                                                                                              (202, 20, 0, 1, 1, 2, 4),
+                                                                                              (203, 20, 1, 1, 0, 0, NULL),
+                                                                                              (204, 20, 0, 2, 0, 0, NULL),
+                                                                                              (205, 20, 1, 2, 1, 0, NULL);
+
+-- SECTOR1
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (210, 21, 2, 0, 1, 0, NULL),
+                                                                                              (211, 21, 3, 0, 0, 0, NULL),
+                                                                                              (212, 21, 2, 1, 1, 2, 4),
+                                                                                              (213, 21, 2, 2, 2, 0, NULL),
+                                                                                              (214, 21, 3, 2, 0, 0, NULL);
+
+-- SECTOR2
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (220, 22, 4, 0, 1, 2, 5),
+                                                                                              (221, 22, 5, 0, 1, 0, NULL),
+                                                                                              (222, 22, 3, 1, 0, 0, NULL),
+                                                                                              (223, 22, 4, 1, 0, 0, NULL),
+                                                                                              (224, 22, 4, 2, 0, 0, NULL),
+                                                                                              (225, 22, 5, 2, 2, 0, NULL);
+
+-- SECTOR3
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (230, 23, 0, 3, 2, 0, NULL),
+                                                                                              (231, 23, 1, 3, 0, 0, NULL),
+                                                                                              (232, 23, -1, 4, 1, 2, 5),
+                                                                                              (233, 23, 0, 4, 0, 0, NULL),
+                                                                                              (234, 23, 0, 5, 1, 0, NULL),
+                                                                                              (235, 23, 1, 5, 0, 0, NULL);
+
+-- SECTOR4
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (240, 24, 2, 3, 3, 0, NULL),
+                                                                                              (241, 24, 1, 4, 3, 0, NULL),
+                                                                                              (242, 24, 2, 4, 3, 0, NULL),
+                                                                                              (243, 24, 2, 5, 3, 0, NULL);
+
+-- SECTOR5
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (250, 25, 4, 3, 0, 0, NULL),
+                                                                                              (251, 25, 5, 3, 0, 0, NULL),
+                                                                                              (252, 25, 4, 4, 0, 0, NULL),
+                                                                                              (253, 25, 5, 4, 2, 0, NULL),
+                                                                                              (254, 25, 4, 5, 1, 2, 6),
+                                                                                              (255, 25, 5, 5, 1, 0, NULL);
+
+-- SECTOR6
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (260, 26, 0, 6, 1, 0, NULL),
+                                                                                              (261, 26, 1, 6, 1, 2, 6),
+                                                                                              (262, 26, 0, 7, 2, 0, NULL),
+                                                                                              (263, 26, 1, 7, 0, 0, NULL),
+                                                                                              (264, 26, 0, 8, 0, 0, NULL),
+                                                                                              (265, 26, 1, 8, 0, 0, NULL);
+
+-- SECTOR7
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (270, 27, 2, 6, 0, 0, NULL),
+                                                                                              (271, 27, 3, 6, 1, 0, NULL),
+                                                                                              (272, 27, 2, 7, 2, 0, NULL),
+                                                                                              (273, 27, 2, 8, 0, 0, NULL),
+                                                                                              (274, 27, 3, 8, 1, 0, NULL);
+
+-- SECTOR8
+INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id) VALUES
+                                                                                              (280, 28, 4, 6, 0, 0, NULL),
+                                                                                              (281, 28, 5, 6, 0, 0, NULL),
+                                                                                              (282, 28, 3, 7, 0, 0, NULL),
+                                                                                              (283, 28, 4, 7, 2, 0, NULL),
+                                                                                              (284, 28, 4, 8, 1, 0, NULL),
+                                                                                              (285, 28, 5, 8, 1, 0, NULL);

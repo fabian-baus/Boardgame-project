@@ -1,0 +1,323 @@
+package es.us.dp1.lx_yy_25_26.my_game.services;
+
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
+import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.*;
+
+@Service
+public class MatchService {
+    private final MatchRepository matchRepository;
+    private final UserRepository userRepository;
+    private final BoardService boardService;
+    private final GamePlayerRepository gamePlayerRepository;
+    private final UserService userService;
+
+    @Autowired
+    public MatchService(MatchRepository matchRepository, UserRepository userRepository, BoardService boardService,
+                        GamePlayerRepository gamePlayerRepository, UserService userService) {
+        this.matchRepository = matchRepository;
+        this.userRepository = userRepository;
+        this.boardService = boardService;
+        this.gamePlayerRepository = gamePlayerRepository;
+        this.userService = userService;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> getAllMatches() {
+        return matchRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> getMatchesByName(String namepatterm) {
+        return matchRepository.findAll();
+    }
+
+    @Transactional
+    public Match save(Match m) {
+        matchRepository.save(m);
+        return m;
+    }
+
+    @Transactional
+    public void joinMatch(String username, int matchId, String password) {
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (match.getPlayers().size() >= MAX_PLAYERS) throw new MatchFullException("Too many people");
+        if (match.getPassword() != null && !Objects.equals(match.getPassword(), password)) {
+            throw new AccessDeniedException("Wrong Password");
+        }
+        if (checkIfPlayerInMatch(match, username)) throw new IllegalStateException("Player already in match");
+
+        match.addPlayer(user);
+        matchRepository.save(match);
+    }
+
+    @Transactional
+    public void exitGame(int id, String username) {
+        Optional<Match> m = matchRepository.findById(id);
+        Optional<User> u = userRepository.findByUsername(username);
+        if (m.isPresent() && u.isPresent() && checkIfPlayerInMatch(m.get(), username)) {
+            m.get().removePlayer(u.get());
+            matchRepository.save(m.get());
+        } else  throw new IllegalStateException("Something went wrong");
+    }
+
+    @Transactional
+    public void removePlayer(String requestor, int matchId, User player) {
+        Match m = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User host = userRepository.findByUsername(requestor)
+            .orElseThrow(() -> new ResourceNotFoundException("Host not found"));
+        if (m.getCreator().getUsername().equals(host.getUsername())) {
+            exitGame(matchId, player.getUsername());
+        } else {
+            throw new AccessDeniedException("You are not the host of this match");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Match> getMatchById(Integer id, String requestor) {
+        Optional<Match> m = matchRepository.findById(id);
+        if (m.isPresent() &&  checkIfPlayerInMatch(m.get(), requestor)) {
+            return m;
+        } else if (m.isEmpty()) {
+            return Optional.empty();
+        } else {
+            throw new AccessDeniedException("You are not in this match");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> getMatchByStatus(String status) {
+        List<Match> matches = matchRepository.findAll();
+        if (status != null) {
+            switch (status) {
+                case "finished" -> {
+                    return matches.stream().filter(match -> match.getFinish() != null).toList();
+                }
+                case "waiting" -> {
+                    return matches.stream().filter(match -> match.getStart() == null).toList();
+                }
+                case "playing" -> {
+                    return matches.stream().filter(match -> match.getStart() != null && match.getFinish() == null).toList();
+                }
+            }
+        }
+        return matches;
+    }
+
+    @Transactional
+    public void delete(Match match, String requester) {
+        if (match.getCreator().getUsername().equals(requester)) matchRepository.deleteById(match.getId());
+    }
+
+    @Transactional
+    public Match createMatch(String creator, String name, String password) {
+        User creatorUser = userRepository.findByUsername(creator)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Match match = new Match();
+        match.setName(name);
+        match.setPhase(GamePhase.LOBBY);
+        match.setPassword(password);
+        match.setCreator(creatorUser);
+        match.addPlayer(creatorUser);
+        return matchRepository.save(match);
+    }
+
+    @Transactional
+    public Match startMatch(int matchId) {
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new RuntimeException("Match not found"));
+        if (match.getPhase() != GamePhase.LOBBY) {
+            throw new IllegalStateException("Game already started");
+        }
+        if (match.getPlayers().size() != MAX_PLAYERS) {
+            throw new IllegalStateException("Need exactly 3 players to start");
+        }
+
+        boardService.populateStandardLayout(match);
+        match.setPhase(GamePhase.INITIAL_PLACING);
+        match.setRound(1);
+        match.setStart(LocalDateTime.now());
+        return matchRepository.save(match);
+    }
+
+    @Transactional(readOnly = true)
+    public MatchDto get(int matchId) {
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        return toDto(match);
+    }
+
+    @Transactional
+    public MatchDto submitPlan(int matchId, int playerId, List<CommandType> commands) {
+        System.out.println("[PLAN] matchId=" + matchId + " playerId=" + playerId + " commands=" + commands);
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        GamePlayer gamePlayer = match.getPlayers().stream().filter(p -> p.getUser().getId() == playerId).findAny()
+            .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
+        if (gamePlayer.getPlan().size() == COMMAND_COUNT) {
+            throw new IllegalStateException("Already submitted plans for this round");
+        }
+        gamePlayer.setPlan(commands);
+        gamePlayerRepository.save(gamePlayer);
+        if (allPlansSubmitted(matchId)) {
+            match.updatePlayerOrder();
+            match.updatePhase();
+        }
+        return toDto(match);
+    }
+
+    private boolean allPlansSubmitted (int matchId){
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+       List<GamePlayer> gamePlayers = match.getPlayers();
+       for (GamePlayer gamePlayer : gamePlayers) {
+           if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}
+       }
+       return true;
+    }
+
+    @Transactional
+    public MatchDto submitInitialPlacement(int matchId, PlacingDto m, String username) {
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (match.getPhase() != GamePhase.INITIAL_PLACING) {
+            throw new IllegalStateException("Game not in placement phase");
+        }
+        User player = match.getPlayers().get(match.getCurrentPerformIndex()).getUser();
+        if (player.getUsername().equals(user.getUsername())) {
+            boardService.placeInitalShips(match, m, user);
+            return toDto(incrementPerformIndex(match));
+        }
+        else throw new AccessDeniedException("It is not your turn");
+    }
+
+    private Match incrementPerformIndex(Match match) {
+        if (match.getPlacementRound() >= MAX_INITIAL_ROUNDS || match.getCurrentPerformIndex() > MAX_PERFORM_INDEX) {
+            throw new IllegalStateException("An error occured");
+        }
+        if ((match.getPlacementRound() == 1 && match.getCurrentPerformIndex() == 0)){
+            match.setPhase(GamePhase.PLAN);
+            match.setPlacementRound(MAX_INITIAL_ROUNDS);
+            match.setCurrentPerformIndex(MAX_PERFORM_INDEX + 1);
+        } else if (match.getPlacementRound() == 0 && match.getCurrentPerformIndex() == MAX_PERFORM_INDEX) {
+            match.setCurrentPerformIndex(MAX_PERFORM_INDEX);
+            match.setPlacementRound(1);
+        } else {
+            if (match.getPlacementRound() == 1) {
+                match.setCurrentPerformIndex(match.getCurrentPerformIndex() - 1);
+            } else {
+                match.setCurrentPerformIndex(match.getCurrentPerformIndex() + 1);
+            }
+        }
+        return matchRepository.save(match);
+    }
+    @Transactional
+    public MatchDto performStepExpand(int matchId, PlacingDto placing, String player) {
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User user = userRepository.findByUsername(player)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
+        performExpand(match, placing, user);
+        match.updatePerformIndex();
+        match = matchRepository.save(match);
+        return toDto(match);
+    }
+
+    private void performExpand (Match match, PlacingDto placing, User user){
+        GamePlayer player = match.getGameplayer(user);
+        if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
+            int expandSize = 4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(CommandType.EXPAND)).count());
+            if (placing.hexes().size() != expandSize) throw new IllegalStateException("Invalid amount of selected Hexes size");
+            boardService.placeExpandShips(match, placing, user);
+        } else {
+            throw new AccessDeniedException("Game is not in EXPAND phase");
+        }
+    }
+
+    @Transactional
+    public MatchDto performStepExplore(int matchId, ExploreDto exploreDto, String player){
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User user = userRepository.findByUsername(player)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
+        performExplore(match, exploreDto, user);
+        match.updatePerformIndex();
+        match = matchRepository.save(match);
+        return toDto(match);
+    }
+    private void performExplore(Match match, ExploreDto exploreDto, User user){
+        GamePlayer player = match.getGameplayer(user);
+        if (exploreDto.pathStates().size() > MAX_FLEET_MOVEMENTS) throw new IllegalStateException("Fleet movement too long");
+        if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
+
+        }
+    }
+    @Transactional
+    public MatchDto exploit(int matchId) {
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        /*Game game = match.getGame();
+        if (game.getPhase() != GamePhase.EXPLOIT_SUSTAIN)
+            throw new IllegalStateException("Game is not in EXPLOIT_SUSTAIN phase");
+        game.executeExploitPhase();*/
+        return toDto(match);
+    }
+
+
+    private MatchDto toDto(Match match) {
+
+        Map<String, Integer> score = new HashMap<>();
+        for (var entry : match.getPlayers()) {
+            score.put(entry.getUser().toString(), entry.getScore());
+        }
+
+        List<String> players = new ArrayList<>();
+        for (var pid : match.getPlayers()) {
+            players.add(pid.toString());
+        }
+
+        return new MatchDto(
+            match.getId(),
+            match.getPhase(),
+            match.getRound(),
+            match.getStartPlayerIndex(),
+            match.getId(),
+            players,
+            score
+        );
+    }
+    private boolean checkIfPlayerInMatch(Match match, String requester){
+        return match.getPlayers().stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
+    }
+}
+

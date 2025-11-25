@@ -42,7 +42,7 @@ Takes on automatic tasks like giving out achievements once player reach sufficie
 ## User Stories
 
 Below are all the user stories to be implemented:
-### HU-01: Edit Profile ([link to issue])
+### HU-01: Edit Profile (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/62)
 |Description|
 |-----------|
 |As a registered Player, I want to edit my personal details (e.g., email, username, password) in my profile so that my account information is always correct and reflects any changes.|
@@ -57,7 +57,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-02: User Login ([link to issue])
+### HU-02: User Login (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/63)
 |Description|
 |-----------|
 |As a Player, I want to log in with my credentials so that I can access my account and play games.|
@@ -72,7 +72,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-03: User Logout ([link to issue])
+### HU-03: User Logout (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/64)
 |Description|
 |-----------|
 |As a Player, I want to log out of the system so that my account remains secure.|
@@ -87,7 +87,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-04: Create Game Session ([link to issue])
+### HU-04: Create Game Session (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/65)
 |Description|
 |-----------|
 |As a Player, I want to create a new game session so that I can invite other players to join and start a match.|
@@ -102,7 +102,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-05: Join Game Session ([link to issue])
+### HU-05: Join Game Session (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/66)
 |Description|
 |-----------|
 |As a Player, I want to join an existing game session so that I can participate in a match with friends.|
@@ -117,7 +117,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-06: Choose Card Order ([link to issue])
+### HU-06: Choose Card Order (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/67)
 |Description|
 |-----------|
 |As a Player, I want to choose the order of my cards at the start of my turn so that I can plan my strategy effectively.|
@@ -132,7 +132,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-07: Manage Turn Actions ([link to issue])
+### HU-07: Manage Turn Actions (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/68)
 |Description|
 |-----------|
 |As a Player, I want to perform my game actions in turn so that the game progresses correctly and fairly.|
@@ -147,7 +147,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-08: View Game State ([link to issue])
+### HU-08: View Game State (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/69)
 |Description|
 |-----------|
 |As a Player, I want to view the current game state so that I can make informed decisions during my turn.| 
@@ -162,7 +162,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-09: Spectator Mode ([link to issue])
+### HU-09: Spectator Mode (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/70)
 |Description|
 |-----------|
 |As a Player, I want to watch games I am not participating in so that I can follow my friends’ matches.|
@@ -177,7 +177,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-10: Friend Management ([link to issue])
+### HU-10: Friend Management (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/71)
 |Description|
 |-----------|
 |As a Player, I want to send, accept, and remove friend invitations so that I can manage my social connections in the system.|
@@ -192,7 +192,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-11: Game Invitations ([link to issue])
+### HU-11: Game Invitations (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/72)
 |Description|
 |-----------|
 |As a Player, I want to invite friends to a game session so that they can join matches easily.|
@@ -207,7 +207,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-12: View Statistics ([link to issue])
+### HU-12: View Statistics (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/73)
 |Description|
 |-----------|
 |As a Player, I want to view my game statistics so that I can track my performance over time.|
@@ -222,7 +222,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-13: View Global Rankings ([link to issue])
+### HU-13: View Global Rankings (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/74)
 |Description|
 |-----------|
 |As a Player, I want to view rankings of all players so that I can compare my performance with others.|
@@ -237,7 +237,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-14: Achievements Display ([link to issue])
+### HU-14: Achievements Display (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/75)
 |Description|
 |-----------|
 |As a Player, I want to see my achievements so that I can know which milestones I have completed.|
@@ -252,7 +252,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-15: Admin: User Management ([link to issue])
+### HU-15: Admin: User Management (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/76)
 |Description|
 |-----------|
 |As an Admin, I want to view, edit, and delete user accounts so that I can manage the system effectively.|
@@ -267,7 +267,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-16: Admin: Achievement Criteria Management ([link to issue])
+### HU-16: Admin: Achievement Criteria Management (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/77)
 |Description|
 |-----------|
 |As an Admin, I want to define and edit achievement criteria so that new goals can be set for players.|
@@ -282,7 +282,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-17: Parallel Games Support ([link to issue])
+### HU-17: Parallel Games Support (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/78)
 |Description|
 |-----------|
 |As a Player, I want to participate in multiple games simultaneously so that I can enjoy more gameplay without waiting.|
@@ -297,7 +297,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-18: Game End Detection ([link to issue])
+### HU-18: Game End Detection (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/79)
 |Description|
 |-----------|
 |As a Player, I want the system to detect when a game ends so that results are recorded and displayed properly.|
@@ -312,7 +312,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-19: Notifications ([link to issue])
+### HU-19: Notifications (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/80)
 |Description|
 |-----------|
 |As a Player, I want to receive notifications for friend invitations, game invites, and system messages so that I stay informed.|
@@ -327,7 +327,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-20: Game History ([link to issue])
+### HU-20: Game History (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/81)
 |Description|
 |-----------|
 |As a Player, I want to view past game sessions so that I can analyze my previous matches.|

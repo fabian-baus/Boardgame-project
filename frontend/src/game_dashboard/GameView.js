@@ -1,7 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { Container, Row, Col } from "reactstrap";
+import {Container, Row, Col, Button, Card, CardBody} from "reactstrap";
 import CommandPlanner from "./CommandPlanner";
 import BoardView from "./BoardView";
+import getIdFromUrl from "../util/getIdFromUrl";
+import InitialPlacing from "./InitialPlacing";
+import useFetchState from "../util/useFetchState";
+import tokenService from "../services/token.service";
+import PerformStep from "./PerformStep";
+import {GameProvider} from "../context/GameContext";
+import {usePostState} from "../hooks/usePostState";
+import {useHexActions} from "../hooks/useHexActions";
+import FleetControlPanel from "./MovingFleetPanel";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -14,97 +23,215 @@ const COLORS = {
     iconBackground: "#4a5568",
     footerText: "#6b7280",
 };
+const EMPTY_GAME = {
+    id: 0,
+    name: "",
+    start: null,
+    finish: null,
+    password: null,
+
+    creator: {
+        id: 0,
+        username: "",
+        emailAdress: "",
+        age: 0,
+        joinDate: "",
+        nationality: "",
+        authority: { id: 0, authority: "" }
+    },
+
+    players: [
+    ],
+
+    phase: "LOBBY",
+    round: 0,
+    placementRound: 0,
+    startPlayerIndex: 0,
+    currentPerformIndex: 0,
+    sectors: []
+};
 
 export default function GameView() {
-    
+    const jwt = tokenService.getLocalAccessToken();
+    const user = tokenService.getUser();
+    const id = getIdFromUrl(2);
+    const [message, setMessage] = useState(null);
+    const [visible, setVisible] = useState(false);
+    const [refetch, setRefetch] = useState(Date.now().toString());
+
     // State for holding ALL sector data (an array)
-    const [allSectors, setAllSectors] = useState(null);
+    const [allSectors, setAllSectors] = useFetchState(
+        [],
+        "/api/v1/sector-templates/sectors/" + id,
+        jwt,
+        setMessage,
+        setVisible,
+        refetch
+    )
     const [error, setError] = useState(null);
+    const [game, setGame] = useFetchState(
+        EMPTY_GAME,
+        "/api/v1/matches/getMatch/" + id,
+        jwt,
+        setMessage,
+        setVisible,
+        refetch
+    )
+    const postData = usePostState (
+        jwt,
+        setMessage,
+        setVisible
+    )
+    const playingUser = game?.players?.find(p => p.performIndex === game.currentPerformIndex);
 
-    // Fetch all sector data when component mounts
-    useEffect(() => {
-        async function fetchAllSectorData() {
-            try {
-                // Fetch ALL templates from the root endpoint
-                const res = await fetch("/api/v1/sector-templates");
+    const isPlacing = playingUser?.user?.id === user?.id;
 
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-                }
-                const data = await res.json(); // data is now an array
-                setAllSectors(data);
-            } catch (err) {
-                console.error("Failed to fetch sector data:", err);
-                setError(err.message);
-            }
-        }
-        
-        fetchAllSectorData();
-    }, []); // Empty array means this runs once on mount
+    const { addShipsToFleet, removeShipsFromFleet, movingFleet, setMovingFleet, selectedHexes, onHexClick, isSelectable, clearSelection } =
+        useHexActions(game, user, isPlacing);
 
-    async function handleSubmit(order) {
-        const matchId = 4;     // TODO
-        const playerId = "P1"; // TODO
-
-        try {
-            const res = await fetch(`/api/v1/matches/${matchId}/plan`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    playerId,
-                    commands: order,
-                }),
-            });
-
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const updatedGame = await res.json();
-            console.log("Plan successfully submitted:", updatedGame);
-        } catch (err) {
-            console.error("Failed to submit plan:", err);
-        }
+    async function handleSubmitPlans(order, user, matchId, jwt) {
+        const playerId = user.id;
+        await postData(`/api/v1/matches/${matchId}/plan`,{
+            playerId,
+            commands: order,
+        }, () => setRefetch(Date.now().toString()))
+    }
+    async function handleInitialPlacing() {
+        await postData(`/api/v1/matches/${id}/placing`,{
+            hexes : [selectedHexes[0]]
+        }, () => {
+            clearSelection()
+            setRefetch(Date.now().toString())
+        })
+    }
+    async function onExpandSubmit() {
+        const exploreCount = game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length;
+        const body = {
+            hexes: selectedHexes.slice(0, exploreCount)
+        };
+        await postData(`/api/v1/matches/${id}/perform/expand`, body, () =>{
+            clearSelection()
+            setRefetch(Date.now().toString())
+        })
     }
 
+    async function onExploreSubmit() {
+        const body = {
+            finalHexId: movingFleet.hexId,
+            finalFleetShips: movingFleet.ships,
+            pathStates: movingFleet.hexStates,
+        }
+        await postData(`/api/v1/matches/${id}/perform/explore`, body, () =>{
+            clearSelection()
+            setRefetch(Date.now().toString())
+        })
+    }
+    const display_phase = (level) => {
+        switch (level) {
+            case "INITIAL_PLACING": return "SETUP PHASE";
+            case "PLAN" : return "PLAN PHASE";
+            case "PERFORM_EXPLORE": return "EXPLORE";
+            case "PERFORM_EXPAND" : return "EXPAND";
+            case "PERFORM_EXTERMINATE" : return "EXTERMINATE";
+            default: return "";
+        }
+    }
+    const gameContext = {
+        COLORS,
+        id,
+        onHexClick,
+        game,
+        selectedHexes,
+        isSelectable,
+        isPlacing,
+        movingFleet,
+        addShipsToFleet,
+        removeShipsFromFleet,
+    }
     return (
-        <Container
-            fluid
-            className="d-flex flex-column justify-content-center py-5"
-            style={{
-                minHeight: "100vh",
-                backgroundColor: COLORS.appBackground,
-                fontFamily: "system-ui, -apple-system, sans-serif",
-            }}
-        >
-            <header className="text-center mb-4">
-                <h1
-                    className="fw-bolder text-white"
-                    style={{ fontSize: "2.5rem", fontWeight: "900" }}
-                >
-                    Pocket Imperium – <span style={{ color: COLORS.emerald }}>Plan Phase</span>
-                </h1>
-                <p className="text-white-50 mb-0">Choose the order of your 3 commands below</p>
-            </header>
-
-            <Row
-                className="justify-content-center align-items-start w-100"
-                style={{ maxWidth: "1400px" }}
+        <GameProvider value={gameContext}>
+            <Container
+                fluid
+                className="d-flex flex-column justify-content-center py-5"
+                style={{
+                    minHeight: "100vh",
+                    backgroundColor: COLORS.appBackground,
+                    fontFamily: "system-ui, -apple-system, sans-serif",
+                }}
             >
-                <Col md="6" className="d-flex justify-content-center mb-4 mb-md-0">
-                    {/* Pass the *entire array* of sectors.
-                      BoardView's internal logic will handle loading/error states.
-                    */}
-                    <BoardView
-                        sectors={allSectors}
-                        error={error}
-                        COLORS={COLORS}
-                    />
-                </Col>
-                <Col md="6">
-                    <CommandPlanner
-                        onSubmit={handleSubmit}
-                        colorClass="emerald"
-                    />
-                </Col>
-            </Row>
-        </Container>
+                <header className="text-center mb-4">
+                    <h1
+                        className="fw-bolder text-white"
+                        style={{ fontSize: "2.5rem", fontWeight: "900" }}
+                    >
+                        Pocket Imperium – <span style={{ color: COLORS.emerald }}>{display_phase(game.phase)}</span>
+                    </h1>
+                    <p className="text-white-50 mb-0">Choose the order of your 3 commands below</p>
+                </header>
+
+                <Row
+                    className="justify-content-center align-items-start w-100"
+                    style={{ maxWidth: "1400px" }}
+                >
+                    <Col md="6" className="d-flex justify-content-center mb-4 mb-md-0">
+                        {/* Pass the *entire array* of sectors.
+                          BoardView's internal logic will handle loading/error states.
+                        */}
+
+                        <BoardView
+                            sectors={allSectors}
+                            error={error}
+                        />
+
+                    </Col>
+                    <Col md="6">
+                        <FleetControlPanel
+                            movingFleet={movingFleet}
+                            addShips={addShipsToFleet}
+                            removeShips={removeShipsFromFleet}
+                            COLORS={COLORS}
+                        />
+
+                        <ActionBoard
+                            game={game}
+                            onPlansSubmit={handleSubmitPlans}
+                            onInitialSubmit={handleInitialPlacing}
+                            onExpandSubmit={onExpandSubmit}
+                            onExploreSubmit={onExploreSubmit}
+                            isPlacing={isPlacing}
+                            playingUser={playingUser}
+                        />
+                    </Col>
+                </Row>
+            </Container>
+        </GameProvider>
     );
 }
+
+function ActionBoard({game, onPlansSubmit, onInitialSubmit, onExpandSubmit, onExploreSubmit, isPlacing, playingUser}) {
+    if (game.phase === "PLAN") {
+        return (<CommandPlanner
+            onSubmit={onPlansSubmit}
+            colorClass="emerald"
+            game={game}
+        />)
+    } else if (game.phase === "INITIAL_PLACING") {
+        return (
+            <InitialPlacing
+                onSubmit={onInitialSubmit}
+                game={game}
+                isPlacing={isPlacing}
+                />
+        )
+    } else if (game.phase.startsWith("PERFORM")) {
+        return (
+            <PerformStep
+                submitExpand={onExpandSubmit}
+                submitExplore={onExploreSubmit}
+                game={game}
+                playingUser={playingUser}
+            />
+        )
+    }
+}
+

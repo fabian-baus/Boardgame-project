@@ -7,6 +7,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 @Setter
 @Entity
 @Table(name = "appusers")
+@EqualsAndHashCode(of = "id")
 public class User extends BaseEntity {
 
 	@Column(unique = true)
@@ -43,5 +45,7 @@ public class User extends BaseEntity {
 		}
 		return cond;
 	}
-
+    public boolean equals (User u1){
+        return (u1.getId().equals(this.getId()));
+    }
 }

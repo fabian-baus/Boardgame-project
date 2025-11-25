@@ -32,17 +32,22 @@ public class SectorTemplate {
     public static class HexDef {
         private final int x;
         private final int y;
+        private final int level;
 
         @JsonCreator
         public HexDef(
             @JsonProperty("x") int x,
-            @JsonProperty("y") int y
+            @JsonProperty("y") int y,
+            @JsonProperty("level") int level
         ) {
             this.x = x;
             this.y = y;
+            this.level = level;
         }
 
         public int getX() { return x; }
         public int getY() { return y; }
+        public int getLevel() { return level; }
+
     }
 }

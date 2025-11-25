@@ -1,0 +1,162 @@
+package es.us.dp1.lx_yy_25_26.my_game.entities;
+
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
+import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Getter
+@Setter
+@Entity
+public class Match extends NamedEntity {
+    public static final int COMMAND_COUNT = 3;
+    public static final int MAX_PLAYERS = 3;
+    public static final int MAX_PERFORM_INDEX = 2;
+    public static final int MAX_ROUND = 9;
+    public static final int MAX_INITIAL_ROUNDS = 2;
+    public static final int MAX_FLEET_MOVEMENTS = 3;
+
+    LocalDateTime start;
+    LocalDateTime finish;
+    String password;
+    @ManyToOne
+    @JoinColumn(name = "creator_id")
+    User creator;
+
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
+    List<GamePlayer> players = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    private GamePhase phase;
+    private int round;
+    private int placementRound;
+    private int startPlayerIndex;
+    private int currentPerformIndex;
+    private int cardIndex = 0;
+
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL)
+    @OrderBy("boardIndex ASC")
+    private List<BoardSector> sectors = new ArrayList<>();
+
+    public boolean equals (Match m1){
+        return (m1.getId().equals(this.getId()));
+    }
+
+    public void addPlayer(User user) {
+        if (this.phase != GamePhase.LOBBY) {
+            throw new IllegalStateException("Match is not in LOBBY phase.");
+        }
+        if (this.players.size() >= 3) {
+            throw new MatchFullException("Game already full");
+        }
+        if (this.players.stream().anyMatch(gp -> gp.getUser().equals(user))) {
+            throw new IllegalStateException("Player already added");
+        }
+
+        GamePlayer gamePlayer = new GamePlayer();
+        gamePlayer.setUser(user);
+        gamePlayer.setName(user.getUsername());
+        gamePlayer.setPerformIndex(players.size());
+        gamePlayer.setMatch(this);
+        gamePlayer.setScore(0);
+        gamePlayer.setColour(Colour.values()[players.size()]);
+        this.players.add(gamePlayer);
+    }
+    public void removePlayer(User user) {
+        if (this.phase != GamePhase.LOBBY) {
+            throw new IllegalStateException("Match is not in LOBBY phase.");
+        }
+        if (this.players.stream().noneMatch(gp -> gp.getUser().equals(user))) {
+            throw new IllegalStateException("Player not in match");
+        }
+        this.players.removeIf(gp -> gp.getUser().equals(user));
+    }
+    public GamePlayer getGameplayer(User user){
+        for (GamePlayer gp : this.players) {
+            if (gp.getUser().equals(user)) {
+                return gp;
+            }
+        }
+        return null;
+    }
+    public boolean isInPerformPhase(){
+        return (phase.equals(GamePhase.PERFORM_EXPAND) || phase.equals(GamePhase.PERFORM_EXPLORE) || phase.equals(GamePhase.PERFORM_EXTERMINATE));
+    }
+
+    private GamePlayer calculateNextPlayer(List<GamePlayer> players, int cardIndex) {
+        if (cardIndex >= 3) throw new IllegalStateException("Invalid card index");
+        Optional<GamePlayer> gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPAND)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return gamePlayer.get();
+        }
+        gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPLORE)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return gamePlayer.get();
+        }
+        gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXTERMINATE)).findFirst();
+        if (gamePlayer.isPresent()) {
+            return gamePlayer.get();
+        }
+        throw new IllegalStateException("Card Selection not alright");
+    }
+    private int getPlayerIndex(GamePlayer gamePlayer) {
+        for (int i = 0; i < players.size(); i++) {
+            if (gamePlayer.getId().equals(players.get(i).getId())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    public void updatePlayerOrder(){
+        GamePlayer first = calculateNextPlayer(new ArrayList<>(players), cardIndex);
+        GamePlayer second = calculateNextPlayer(
+            new ArrayList<>(players).stream().filter(p -> !p.getId().equals(first.getId())).toList(),
+            cardIndex
+        );
+        GamePlayer third = calculateNextPlayer(
+            new ArrayList<>(players).stream().filter(p -> !p.getId().equals(first.getId()) && !p.getId().equals(second.getId())).toList(),
+            cardIndex
+        );
+        players.get(getPlayerIndex(first)).setPerformIndex(0);
+        players.get(getPlayerIndex(second)).setPerformIndex(1);
+        players.get(getPlayerIndex(third)).setPerformIndex(2);
+    }
+
+    public void updatePhase(){
+        GamePlayer currentPlayer = getCurrentPlayer();
+        switch (currentPlayer.getPlan().get(cardIndex)){
+            case EXPAND -> setPhase(GamePhase.PERFORM_EXPAND);
+            case EXPLORE -> setPhase(GamePhase.PERFORM_EXPLORE);
+            case EXTERMINATE ->  setPhase(GamePhase.PERFORM_EXTERMINATE);
+            default -> throw new IllegalStateException("Invalid phase");
+        }
+    }
+    public GamePlayer getCurrentPlayer(){
+        return players.stream().filter(p -> p.getPerformIndex() == currentPerformIndex).findFirst().get();
+    }
+
+    public void updatePerformIndex() {
+        if (round > MAX_ROUND || currentPerformIndex > MAX_PERFORM_INDEX) {
+            throw new IllegalStateException("Illegal round or perform index");
+        }
+        if (currentPerformIndex == MAX_PERFORM_INDEX){
+            round++;
+            currentPerformIndex = 0;
+            updatePlayerOrder();
+        } else {
+            currentPerformIndex++;
+        }
+        updatePhase();
+    }
+}

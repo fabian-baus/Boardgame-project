@@ -9,14 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-final class SectorTemplateLoader {
+public final class SectorTemplateLoader {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private SectorTemplateLoader() {
+    public SectorTemplateLoader() {
     }
 
-    static List<SectorTemplate> loadAll() {
+    public static List<SectorTemplate> loadAll() {
         List<SectorTemplate> templates = new ArrayList<>();
         PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
         Resource[] files = null;

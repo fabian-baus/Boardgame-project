@@ -1,5 +1,9 @@
 import React, { useState } from "react";
-import { Card, CardBody, CardTitle, Button, Row, Col, ListGroup, ListGroupItem } from "reactstrap";
+import {Card, CardBody, CardTitle, Button, Row, Col, ListGroup, ListGroupItem, CardFooter} from "reactstrap";
+import {useSearchParams} from "react-router-dom";
+import getIdFromUrl from "../util/getIdFromUrl";
+import tokenService from "../services/token.service";
+import button from "bootstrap/js/src/button";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -15,18 +19,21 @@ const COLORS = {
 
 const ALL_CARDS = ["EXPAND", "EXPLORE", "EXTERMINATE"];
 
-export default function CommandPlanner({ onSubmit, disabled = false, colorClass = "emerald" }) {
+export default function CommandPlanner({ game, onSubmit, disabled = false, colorClass = "emerald" }) {
     const [order, setOrder] = useState([]);
-
+    const matchId = getIdFromUrl(2);
     const color = colorClass === "emerald" ? COLORS.emerald : COLORS.indigo;
     const hover = colorClass === "emerald" ? COLORS.emeraldHover : COLORS.indigoHover;
-
+    const jwt = tokenService.getLocalAccessToken();
+    const user = tokenService.getUser();
     const remaining = ALL_CARDS.filter(c => !order.includes(c));
+    const currentPlayer = game.players.find(pr => pr.user.id === user.id);
+    const hasSubmittedPlan = currentPlayer?.plan?.length > 0;
 
     const add = c => !disabled && order.length < 3 && setOrder([...order, c]);
     const remove = i => !disabled && setOrder(order.filter((_, idx) => idx !== i));
     const move = (i, d) => {
-        if (disabled) return;
+        if (disabled || hasSubmittedPlan) return;
         const j = i + d;
         if (j < 0 || j >= order.length) return;
         const copy = [...order];
@@ -34,7 +41,11 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
         setOrder(copy);
     };
     const reset = () => !disabled && setOrder([]);
-    const submit = () => !disabled && order.length === 3 && onSubmit?.(order);
+    const submit = () => {
+        if (!disabled && order.length === 3) {
+            onSubmit?.(order, user, matchId, jwt);
+        }
+    }
 
     return (
         <Card
@@ -58,7 +69,7 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
                             {remaining.map(c => (
                                 <Button
                                     key={c}
-                                    disabled={disabled || order.length >= 3}
+                                    disabled={hasSubmittedPlan || disabled || order.length >= 3}
                                     onClick={() => add(c)}
                                     className="fw-bold border-0"
                                     style={{
@@ -95,9 +106,9 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
                                 >
                                     <span>{i + 1}. {c}</span>
                                     <div className="d-flex gap-2">
-                                        <Button size="sm" disabled={i === 0} onClick={() => move(i, -1)} style={{ backgroundColor: COLORS.iconBackground }}>↑</Button>
-                                        <Button size="sm" disabled={i === order.length - 1} onClick={() => move(i, 1)} style={{ backgroundColor: COLORS.iconBackground }}>↓</Button>
-                                        <Button size="sm" onClick={() => remove(i)} style={{ backgroundColor: "#8b0000" }}>×</Button>
+                                        <Button size="sm" disabled={hasSubmittedPlan || i === 0} onClick={() => move(i, -1)} style={{ backgroundColor: COLORS.iconBackground }}>↑</Button>
+                                        <Button size="sm" disabled={hasSubmittedPlan || i === order.length - 1} onClick={() => move(i, 1)} style={{ backgroundColor: COLORS.iconBackground }}>↓</Button>
+                                        <Button size="sm" disabled={hasSubmittedPlan} onClick={() => remove(i)} style={{ backgroundColor: "#8b0000" }}>×</Button>
                                     </div>
                                 </ListGroupItem>
                             ))}
@@ -118,30 +129,62 @@ export default function CommandPlanner({ onSubmit, disabled = false, colorClass 
                 </Row>
 
                 <div className="d-flex gap-3 mt-4">
-                    <Button onClick={reset} disabled={order.length === 0}
-                            className="fw-bold border-0"
-                            style={{ backgroundColor: COLORS.iconBackground }}>
-                        Reset
-                    </Button>
-                    <Button
-                        onClick={submit}
-                        disabled={order.length !== 3}
-                        className="fw-bold border-0 flex-grow-1"
-                        style={{
-                            backgroundColor: order.length === 3 ? color : COLORS.iconBackground,
-                            boxShadow: "0 10px 15px -3px rgba(0,0,0,0.3)",
-                        }}
-                        onMouseEnter={e => {
-                            if (order.length === 3) e.currentTarget.style.backgroundColor = hover;
-                        }}
-                        onMouseLeave={e => {
-                            if (order.length === 3) e.currentTarget.style.backgroundColor = color;
-                        }}
-                    >
-                        Submit Plan
-                    </Button>
+                    {submitCardsButton(submit, reset, order, color, hover, hasSubmittedPlan)}
                 </div>
             </CardBody>
+            {cardFooterRounds("Game Round: ", game.round, "/ 9")}
         </Card>
     );
+}
+function submitCardsButton(submit, reset, order, color, hover, hasSubmittedPlan) {
+    let button;
+    if (!hasSubmittedPlan) {
+            button = (
+                <>
+                    <Button onClick={reset} disabled={order.length === 0}
+                className="fw-bold border-0"
+                style={{backgroundColor: COLORS.iconBackground}}>
+            Reset
+        </Button>
+        <Button
+            onClick={submit}
+            disabled={order.length !== 3}
+            className="fw-bold border-0 flex-grow-1"
+            style={{
+                backgroundColor: order.length === 3 ? color : COLORS.iconBackground,
+                boxShadow: "0 10px 15px -3px rgba(0,0,0,0.3)",
+            }}
+            onMouseEnter={e => {
+                if (order.length === 3) e.currentTarget.style.backgroundColor = hover;
+            }}
+            onMouseLeave={e => {
+                if (order.length === 3) e.currentTarget.style.backgroundColor = color;
+            }}
+        >
+            Submit Plan
+        </Button></>)
+    } else {
+        button = (<p className="text-center" style={{ color: COLORS.lightGrayText, fontSize: '1.1rem' }}>
+            Wait for the other players to make their selection
+        </p>)
+    }
+    return button;
+}
+export function cardFooterRounds (text0, text, text2) {
+    return (<CardFooter
+        className="text-center"
+        style={{
+            backgroundColor: "transparent",
+            borderTop: `1px solid ${COLORS.iconBackground}`,
+            color: COLORS.lightGrayText,
+        }}
+    >
+                <span style={{ fontSize: "1.1rem" }}>
+                    {text0}
+                    <span className="fw-bold" style={{ color: "white" }}>
+                        {text}
+                    </span>{" "}
+                    {text2}
+                </span>
+    </CardFooter>)
 }
