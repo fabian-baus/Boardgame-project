@@ -22,6 +22,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -75,6 +77,35 @@ public class MatchServiceTests {
         user3 = new User();
         user3.setId(3);
         user3.setUsername(username3);
+    }
+
+
+    @Test
+    @DisplayName("Get Match Should return a match if requesting player is in match and match exists")
+    void shouldReturnValidMatch(){
+        fillAndStartMatchLobby();
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        Match match1 = matchService.getMatchById(matchId, user1.getUsername());
+        assertThat(match).isEqualTo(match1);
+    }
+
+    @Test
+    @DisplayName("Get Match Should throw exception if match does not exist")
+    void getMatchWithInvalidMatchId(){
+        fillAndStartMatchLobby();
+        when(matchRepository.findById(anyInt())).thenReturn(Optional.empty());
+        assertThrows(ResourceNotFoundException.class, () -> matchService.getMatchById((matchId + 1), user1.getUsername()));
+    }
+
+    @Test
+    @DisplayName("Get Match should throw exception if requesting player is not in match")
+    void getMatchWithInvalidPlayer(){
+        fillAndStartMatchLobby();
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        User notInMatch = new User();
+        notInMatch.setId(1);
+        notInMatch.setUsername("player5");
+        assertThrows(AccessDeniedException.class, () -> matchService.getMatchById(matchId, notInMatch.getUsername()));
     }
 
     @Test

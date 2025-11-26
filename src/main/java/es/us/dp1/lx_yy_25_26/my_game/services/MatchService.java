@@ -140,9 +140,7 @@ public class MatchService {
     public Match startMatch(int matchId, String username) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new RuntimeException("Match not found"));
-        if (match.getPhase() != GamePhase.LOBBY) {
-            throw new IllegalStateException("Game already started");
-        }
+        assertIsInPhase(match,  GamePhase.LOBBY);
         if (match.getPlayers().size() != MAX_PLAYERS) {
             throw new IllegalStateException("Need exactly 3 players to start");
         }
@@ -173,9 +171,7 @@ public class MatchService {
         if (gamePlayer.getPlan().size() == COMMAND_COUNT) {
             throw new IllegalStateException("Already submitted plans for this round");
         }
-        if (match.getPhase() != GamePhase.PLAN) {
-            throw new IllegalStateException("Game is not in PLAN Phase");
-        }
+        assertIsInPhase(match, GamePhase.PLAN);
         if (commands.size() != COMMAND_COUNT || commands.stream().distinct().count() != COMMAND_COUNT) {
             throw new IllegalArgumentException("Each command can only be chosen once");
         }
@@ -196,13 +192,17 @@ public class MatchService {
         return true;
     }
 
+    private void assertIsInPhase(Match match, GamePhase gamePhase) {
+        if (match.getPhase() != gamePhase) {
+            throw new IllegalStateException("Game not in " + gamePhase.toString() + " phase");
+        }
+    }
+
     @Transactional
     public MatchDto submitInitialPlacement(int matchId, PlacingDto m, String username) {
         Match match = getMatchById(matchId, username);
         User user = userService.findUser(username);
-        if (match.getPhase() != GamePhase.INITIAL_PLACING) {
-            throw new IllegalStateException("Game not in placement phase");
-        }
+        assertIsInPhase(match, GamePhase.INITIAL_PLACING);
         User player = match.getCurrentPlayer().getUser();
         if (player.getUsername().equals(user.getUsername())) {
             boardService.placeInitalShips(match, m, user);
@@ -233,7 +233,7 @@ public class MatchService {
     public MatchDto performStepExpand(int matchId, PlacingDto placing, String player) {
         Match match = getMatchById(matchId, player);
         User user = userService.findUser(player);
-        if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
+        assertIsInPhase(match, GamePhase.PERFORM_EXPAND);
         performExpand(match, placing, user);
         match.updatePerformIndex();
         match = matchRepository.save(match);
@@ -257,7 +257,7 @@ public class MatchService {
     public MatchDto performStepExplore(int matchId, ExploreDto exploreDto, String player){
         Match match = getMatchById(matchId, player);
         User user = userService.findUser(player);
-        if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
+        assertIsInPhase(match, GamePhase.PERFORM_EXPLORE);
         performExplore(match, exploreDto, user);
         match = matchRepository.save(match);
         return toDto(match);
@@ -284,9 +284,7 @@ public class MatchService {
 
         User user = userService.findUser(player);
 
-        if (!match.isInPerformPhase()) {
-            throw new IllegalStateException("Game is not in PERFORM phase");
-        }
+        assertIsInPhase(match, GamePhase.PERFORM_EXTERMINATE);
         performExterminate(match, exterminateDto, user);
         match.updatePerformIndex();
         match = matchRepository.save(match);
