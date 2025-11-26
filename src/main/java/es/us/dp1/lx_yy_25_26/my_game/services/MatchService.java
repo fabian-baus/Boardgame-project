@@ -188,11 +188,11 @@ public class MatchService {
     private boolean allPlansSubmitted (int matchId){
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-       List<GamePlayer> gamePlayers = match.getPlayers();
-       for (GamePlayer gamePlayer : gamePlayers) {
-           if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}
-       }
-       return true;
+        List<GamePlayer> gamePlayers = match.getPlayers();
+        for (GamePlayer gamePlayer : gamePlayers) {
+            if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}
+        }
+        return true;
     }
 
     @Transactional
@@ -284,8 +284,9 @@ public class MatchService {
     public MatchDto performStepExterminate(int matchId, ExterminateDto exterminateDto, String player) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        User user = userRepository.findByUsername(player)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        User user = userService.findUser(player);
+
         if (!match.isInPerformPhase()) {
             throw new IllegalStateException("Game is not in PERFORM phase");
         }
@@ -364,4 +365,3 @@ public class MatchService {
         return r;
     }
 }
-
