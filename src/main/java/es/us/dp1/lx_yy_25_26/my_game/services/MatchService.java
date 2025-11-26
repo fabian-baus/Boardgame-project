@@ -29,16 +29,14 @@ import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.*;
 @Service
 public class MatchService {
     private final MatchRepository matchRepository;
-    private final UserRepository userRepository;
     private final BoardService boardService;
     private final GamePlayerRepository gamePlayerRepository;
     private final UserService userService;
 
     @Autowired
-    public MatchService(MatchRepository matchRepository, UserRepository userRepository, BoardService boardService,
+    public MatchService(MatchRepository matchRepository, BoardService boardService,
                         GamePlayerRepository gamePlayerRepository, UserService userService) {
         this.matchRepository = matchRepository;
-        this.userRepository = userRepository;
         this.boardService = boardService;
         this.gamePlayerRepository = gamePlayerRepository;
         this.userService = userService;
@@ -64,15 +62,10 @@ public class MatchService {
     public void joinMatch(String username, int matchId, String password) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-
-        if (match.getPlayers().size() >= MAX_PLAYERS) throw new MatchFullException("Too many people");
+        User user = userService.findUser(username);
         if (match.getPassword() != null && !Objects.equals(match.getPassword(), password)) {
             throw new AccessDeniedException("Wrong Password");
         }
-        if (checkIfPlayerInMatch(match, username)) throw new IllegalStateException("Player already in match");
-
         match.addPlayer(user);
         matchRepository.save(match);
     }
@@ -80,19 +73,18 @@ public class MatchService {
     @Transactional
     public void exitGame(int id, String username) {
         Optional<Match> m = matchRepository.findById(id);
-        Optional<User> u = userRepository.findByUsername(username);
-        if (m.isPresent() && u.isPresent() && checkIfPlayerInMatch(m.get(), username)) {
-            m.get().removePlayer(u.get());
+        User u = userService.findUser(username);
+        if (m.isPresent()) {
+            m.get().removePlayer(u);
             matchRepository.save(m.get());
-        } else  throw new IllegalStateException("Something went wrong");
+        } else  throw new ResourceNotFoundException("Something went wrong");
     }
 
     @Transactional
     public void removePlayer(String requestor, int matchId, User player) {
         Match m = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        User host = userRepository.findByUsername(requestor)
-            .orElseThrow(() -> new ResourceNotFoundException("Host not found"));
+        User host = userService.findUser(requestor);
         if (m.getCreator().getUsername().equals(host.getUsername())) {
             exitGame(matchId, player.getUsername());
         } else {
@@ -138,8 +130,7 @@ public class MatchService {
 
     @Transactional
     public Match createMatch(String creator, String name, String password) {
-        User creatorUser = userRepository.findByUsername(creator)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User creatorUser = userService.findUser(creator);
 
         Match match = new Match();
         match.setName(name);
@@ -208,8 +199,7 @@ public class MatchService {
     public MatchDto submitInitialPlacement(int matchId, PlacingDto m, String username) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = userService.findUser(username);
         if (match.getPhase() != GamePhase.INITIAL_PLACING) {
             throw new IllegalStateException("Game not in placement phase");
         }
@@ -243,8 +233,7 @@ public class MatchService {
     public MatchDto performStepExpand(int matchId, PlacingDto placing, String player) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        User user = userRepository.findByUsername(player)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = userService.findUser(player);
         if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
         performExpand(match, placing, user);
         match.updatePerformIndex();
@@ -269,8 +258,7 @@ public class MatchService {
     public MatchDto performStepExplore(int matchId, ExploreDto exploreDto, String player){
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        User user = userRepository.findByUsername(player)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = userService.findUser(player);
         if (!match.isInPerformPhase()) throw new IllegalStateException("Game is not in PERFORM phase");
         performExplore(match, exploreDto, user);
         match = matchRepository.save(match);
