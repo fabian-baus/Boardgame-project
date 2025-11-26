@@ -4,8 +4,11 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
+import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
@@ -19,6 +22,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,13 +37,20 @@ public class MatchServiceTests {
     private MatchRepository matchRepository;
 
     @Mock
+    private GamePlayerRepository gamePlayerRepository;
+
+    @Mock
     private UserService userService;
+
+    @Mock
+    private BoardService boardService;
 
     @InjectMocks
     private MatchService matchService;
     private Match match;
-    private User user;
+    private User user1;
     private User user2;
+    private User user3;
     private int matchId;
     @BeforeEach
     void setUp() {
@@ -51,14 +62,19 @@ public class MatchServiceTests {
         match.setPassword(password);
 
         String username = "player1";
-        user = new User();
-        user.setId(1);
-        user.setUsername(username);
+        user1 = new User();
+        user1.setId(1);
+        user1.setUsername(username);
 
         String username2 = "player2";
         user2 = new User();
         user2.setId(2);
         user2.setUsername(username2);
+
+        String username3 = "player3";
+        user3 = new User();
+        user3.setId(3);
+        user3.setUsername(username3);
     }
 
     @Test
@@ -92,12 +108,12 @@ public class MatchServiceTests {
     @DisplayName("Should join match succesfully if validation passes")
     void successfullyJoinMatchAfterValidation () {
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
-        when(userService.findUser(user.getUsername())).thenReturn(user);
+        when(userService.findUser(user1.getUsername())).thenReturn(user1);
 
-        matchService.joinMatch(user.getUsername(), match.getId(), match.getPassword());
+        matchService.joinMatch(user1.getUsername(), match.getId(), match.getPassword());
 
         assertThat(match.getPlayers()).hasSize(1);
-        verify(userService).findUser(user.getUsername());
+        verify(userService).findUser(user1.getUsername());
         verify(matchRepository).save(match);
     }
 
@@ -105,11 +121,11 @@ public class MatchServiceTests {
     @DisplayName("Throws exception when joining match with wrong password")
     void joinMatchWithWrongPassword() {
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
-        when(userService.findUser(user.getUsername())).thenReturn(user);
+        when(userService.findUser(user1.getUsername())).thenReturn(user1);
 
-        assertThrows(AccessDeniedException.class, () -> matchService.joinMatch(user.getUsername(), matchId, "wrong password"));
+        assertThrows(AccessDeniedException.class, () -> matchService.joinMatch(user1.getUsername(), matchId, "wrong password"));
 
-        verify(userService).findUser(user.getUsername());
+        verify(userService).findUser(user1.getUsername());
         verify(matchRepository).findById(matchId);
     }
 
@@ -117,22 +133,22 @@ public class MatchServiceTests {
     @DisplayName("Should throw exception if no match was found")
     void joinMatchthrowsResourceNotFoundException () {
         when(matchRepository.findById(matchId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> matchService.joinMatch(user.getUsername(), match.getId(), match.getPassword()));
+        assertThrows(ResourceNotFoundException.class, () -> matchService.joinMatch(user1.getUsername(), match.getId(), match.getPassword()));
         verify(matchRepository).findById(matchId);
     }
 
     @Test
     @DisplayName("Exit Game correctly removes player from match")
-    void removeMatchRemovesPlayer () {
+    void exitMatchRemovesPlayer () {
         when( matchRepository.findById(matchId)).thenReturn(Optional.of(match));
-        when(userService.findUser(user.getUsername())).thenReturn(user);
-        match.addPlayer(user);
+        when(userService.findUser(user1.getUsername())).thenReturn(user1);
+        match.addPlayer(user1);
 
-        matchService.exitGame(matchId, user.getUsername());
+        matchService.exitGame(matchId, user1.getUsername());
 
         assertThat(match.getPlayers()).isEmpty();
 
-        verify(userService).findUser(user.getUsername());
+        verify(userService).findUser(user1.getUsername());
         verify(matchRepository).findById(matchId);
         verify(matchRepository).save(match);
     }
@@ -140,35 +156,226 @@ public class MatchServiceTests {
     @Test
     @DisplayName("Remove Player correctly removes Player if requesting player is host")
     void removePlayerRemovesPlayer () {
-        match.addPlayer(user);
+        match.addPlayer(user1);
         match.addPlayer(user2);
-        match.setCreator(user);
+        match.setCreator(user1);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
-        when(userService.findUser(user.getUsername())).thenReturn(user);
+        when(userService.findUser(user1.getUsername())).thenReturn(user1);
         when(userService.findUser(user2.getUsername())).thenReturn(user2);
 
-        matchService.removePlayer(user.getUsername(), matchId, user2);
+        matchService.removePlayer(user1.getUsername(), matchId, user2);
 
         assertThat(match.getPlayers()).hasSize(1);
-        assertThat(match.getPlayers()).extracting(GamePlayer::getUser).contains(user);
+        assertThat(match.getPlayers()).extracting(GamePlayer::getUser).contains(user1);
         assertThat(match.getPlayers()).extracting(GamePlayer::getUser).doesNotContain(user2);
 
-        verify(userService).findUser(user.getUsername());
+        verify(userService).findUser(user1.getUsername());
         verify(matchRepository, times(2)).findById(matchId);
     }
 
     @Test
     @DisplayName("Remove player throws exception if requesting player is not the host")
     void illegalRemovePlayerFromMatch () {
-        match.addPlayer(user);
+        match.addPlayer(user1);
         match.addPlayer(user2);
-        match.setCreator(user);
+        match.setCreator(user1);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
         when(userService.findUser(user2.getUsername())).thenReturn(user2);
 
-        assertThrows(AccessDeniedException.class, () -> matchService.removePlayer(user2.getUsername(), matchId, user));
+        assertThrows(AccessDeniedException.class, () -> matchService.removePlayer(user2.getUsername(), matchId, user1));
 
         verify(userService).findUser(user2.getUsername());
         verify(matchRepository).findById(matchId);
+    }
+
+    @Test
+    @DisplayName("Get match by status returns all matches when called without status")
+    void getMatchStatusWithoutStatus(){
+        match.setStart(LocalDateTime.now());
+        match.setFinish(LocalDateTime.now());
+        Match match_waiting = new Match();
+        Match match_playing = new Match();
+        match_playing.setStart(LocalDateTime.now());
+        when(matchRepository.findAll()).thenReturn(List.of(match_playing, match_waiting, match));
+
+        List<Match> matches = matchService.getMatchByStatus("");
+
+        assertThat(matches).hasSize(3);
+        verify(matchRepository).findAll();
+    }
+
+    @Test
+    @DisplayName("Get match by status returns only matches with the correct status")
+    void getMatchStatusWithStatus() {
+        Match waiting = new Match();
+        Match playing = new Match();
+        Match finished = new Match();
+        finished.setStart(LocalDateTime.now());
+        finished.setFinish(LocalDateTime.now());
+        playing.setStart(LocalDateTime.now());
+
+        when(matchRepository.findAll())
+            .thenReturn(List.of(waiting, playing, finished));
+
+        List<Match> result = matchService.getMatchByStatus("playing");
+
+        assertThat(result.stream().filter(x -> (x.getStart() != null) && (x.getFinish() == null)).toList()).hasSize(1);
+        verify(matchRepository).findAll();
+    }
+
+    @Test
+    @DisplayName("Delete Match deletes match when requesting user is host")
+    void deleteMatchWhenUserIsHost(){
+        match.setCreator(user1);
+        matchService.delete(match, user1.getUsername());
+
+        verify(matchRepository).deleteById(matchId);
+    }
+
+    @Test
+    @DisplayName("Delete Match throws exception when user is not host")
+    void deleteMatchWhenUserIsNotHost(){
+        User user2 = new User();
+        user2.setUsername("notHost");
+        match.setCreator(user2);
+
+        assertThrows(AccessDeniedException.class, () -> matchService.delete(match, user1.getUsername()));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = GamePhase.class, names = {"PLAN", "INITIAL_PLACING", "EXPLOIT_SUSTAIN", "EXPLOIT_SELECT", "EXPLOIT_SCORE", "FINISHED"})
+    @DisplayName("Start Match throws exception with invalid starting conditions")
+    void startMatchWithInvalidConditions (GamePhase phase){
+        match.setCreator(user1);
+        match.setPhase(phase);
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+
+        assertThrows(IllegalStateException.class, () -> matchService.startMatch(matchId));
+    }
+
+    @Test
+    @DisplayName("Start match does not work without 3 players")
+    void startMatchWithout3Players(){
+        match.setPhase(GamePhase.LOBBY);
+        match.addPlayer(user1);
+        match.addPlayer(user2);
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+
+        assertThrows(IllegalStateException.class, () -> matchService.startMatch(matchId));
+    }
+
+    @Test
+    @DisplayName("Start match correctly starts match")
+    void startMatchCorrect(){
+        fillAndStartMatchLobby();
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        when(matchRepository.save(match)).thenReturn(match);
+
+        matchService.startMatch(matchId);
+
+        assertThat(match.getStart()).isBefore(LocalDateTime.now());
+        assertThat(match.getFinish()).isNull();
+        assertThat(match.getPhase()).isEqualTo(GamePhase.INITIAL_PLACING);
+        verify(boardService).populateStandardLayout(match);
+        verify(matchRepository).findById(matchId);
+        verify(matchRepository).save(match);
+    }
+
+    @Test
+    @DisplayName("Submit plans should throw an exception when gameplayer is not in match")
+    void submitPlanWithInvalidPlayer(){
+        fillAndStartMatchLobby();
+        match.setPhase(GamePhase.PLAN);
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        int invalidPlayerId = 4;
+        assertThrows(ResourceNotFoundException.class, () -> matchService.submitPlan(matchId, invalidPlayerId, List.of()));
+    }
+
+    @Test
+    @DisplayName("Submit plans should throw exception if plans were already submitted")
+    void submitPlanWithAlreadySubmitted(){
+        fillAndStartMatchLobby();
+        match.setPhase(GamePhase.PLAN);
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        int playerId = 1;
+        match.getPlayers().get(playerId).setPlan(List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPAND));
+
+        assertThrows(IllegalStateException.class, () -> matchService.submitPlan(matchId, playerId, List.of()));
+    }
+
+    @Test
+    @DisplayName("Submit plans should throw an exception if it is not in PLAN phase")
+    void submitPlanWithNotInPLANPhase(){
+        fillAndStartMatchLobby();
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        assertThrows(IllegalStateException.class, () -> matchService.submitPlan(matchId, 1, List.of()));
+    }
+
+    @Test
+    @DisplayName("Submit plans should throw an exception if a command is committed twice or more commands are commited")
+    void submitPlanWithInvalidCommands(){
+        fillAndStartMatchLobby();
+        match.setPhase(GamePhase.PLAN);
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        int playerId = 1;
+        List<CommandType> invalidCommands = List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPLORE);
+        assertThrows(IllegalArgumentException.class, () -> matchService.submitPlan(matchId, playerId, invalidCommands));
+
+        List<CommandType> tooFewCommands = List.of(CommandType.EXTERMINATE, CommandType.EXPLORE);
+        assertThrows(IllegalArgumentException.class, () -> matchService.submitPlan(matchId, playerId, tooFewCommands));
+
+        List<CommandType> tooManyCommands = List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPAND,  CommandType.EXPLORE);
+        assertThrows(IllegalArgumentException.class, () -> matchService.submitPlan(matchId, playerId, tooManyCommands));
+    }
+
+    @Test
+    @DisplayName("Submit Plans correctly set plans with valid commands")
+    void submitPlanWithValidCommands(){
+        fillAndStartMatchLobby();
+        match.setPhase(GamePhase.PLAN);
+        Match spyMatch = spy(match);
+        int playerId = 1;
+        GamePlayer player = spyMatch.getPlayers().stream().filter(x -> x.getId().equals(playerId)).findFirst().get();
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(spyMatch));
+        when(gamePlayerRepository.save(player)).thenReturn(player);
+        List<CommandType> validCommands = List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPAND);
+
+        matchService.submitPlan(matchId, playerId, validCommands);
+
+        assertThat(player.getPlan()).isEqualTo(validCommands);
+        verify(gamePlayerRepository, times(1)).save(player);
+        verify(spyMatch, never()).updatePlayerOrder();
+    }
+
+    @Test
+    @DisplayName("Submit plan should invoke update Player order methods when all plans are submitted")
+    void submitPlanwithAllPlansSubmitted(){
+        fillAndStartMatchLobby();
+        match.setPhase(GamePhase.PLAN);
+        List<CommandType> validCommands = List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPAND);
+        match.getPlayers().get(1).setPlan(validCommands);
+        match.getPlayers().get(2).setPlan(validCommands);
+        Match spyMatch = spy(match);
+        int playerId = 1;
+        GamePlayer player = spyMatch.getPlayers().get(0);
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(spyMatch));
+        when(gamePlayerRepository.save(player)).thenReturn(player);
+
+        matchService.submitPlan(matchId, playerId, validCommands);
+
+        assertThat(player.getPlan()).isEqualTo(validCommands);
+        verify(gamePlayerRepository, times(1)).save(player);
+        verify(spyMatch, times(1)).updatePlayerOrder();
+        verify(spyMatch).updatePhase();
+    }
+
+    private void fillAndStartMatchLobby(){
+        match.addPlayer(user1);
+        match.addPlayer(user2);
+        match.addPlayer(user3);
+        match.getPlayers().get(0).setId(1);
+        match.getPlayers().get(1).setId(2);
+        match.getPlayers().get(2).setId(3);
+        match.setPhase(GamePhase.LOBBY);
     }
 }

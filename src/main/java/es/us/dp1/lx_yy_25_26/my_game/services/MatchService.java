@@ -126,6 +126,7 @@ public class MatchService {
     @Transactional
     public void delete(Match match, String requester) {
         if (match.getCreator().getUsername().equals(requester)) matchRepository.deleteById(match.getId());
+        else throw new  AccessDeniedException("You are not the host of this match");
     }
 
     @Transactional
@@ -175,6 +176,12 @@ public class MatchService {
             .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
         if (gamePlayer.getPlan().size() == COMMAND_COUNT) {
             throw new IllegalStateException("Already submitted plans for this round");
+        }
+        if (match.getPhase() != GamePhase.PLAN) {
+            throw new IllegalStateException("Game is not in PLAN Phase");
+        }
+        if (commands.size() != COMMAND_COUNT || commands.stream().distinct().count() != COMMAND_COUNT) {
+            throw new IllegalArgumentException("Each command can only be chosen once");
         }
         gamePlayer.setPlan(commands);
         gamePlayerRepository.save(gamePlayer);
