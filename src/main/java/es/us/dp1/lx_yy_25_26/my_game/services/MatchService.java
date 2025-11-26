@@ -206,29 +206,12 @@ public class MatchService {
         User player = match.getCurrentPlayer().getUser();
         if (player.getUsername().equals(user.getUsername())) {
             boardService.placeInitalShips(match, m, user);
-            return toDto(incrementInitialPerformIndex(match));
+            return toDto(match.incrementInitialPerformIndex());
         }
         else throw new AccessDeniedException("It is not your turn");
     }
 
-    private Match incrementInitialPerformIndex(Match match) {
-        if (match.getPlacementRound() >= MAX_INITIAL_ROUNDS || match.getCurrentPerformIndex() > MAX_PERFORM_INDEX) {
-            throw new IllegalStateException("An error occured");
-        }
-        if ((match.getPlacementRound() == 1 && match.getCurrentPerformIndex() == 0)){
-            match.setPhase(GamePhase.PLAN);
-        } else if (match.getPlacementRound() == 0 && match.getCurrentPerformIndex() == MAX_PERFORM_INDEX) {
-            match.setCurrentPerformIndex(MAX_PERFORM_INDEX);
-            match.setPlacementRound(1);
-        } else {
-            if (match.getPlacementRound() == 1) {
-                match.setCurrentPerformIndex(match.getCurrentPerformIndex() - 1);
-            } else {
-                match.setCurrentPerformIndex(match.getCurrentPerformIndex() + 1);
-            }
-        }
-        return matchRepository.save(match);
-    }
+
     @Transactional
     public MatchDto performStepExpand(int matchId, PlacingDto placing, String player) {
         Match match = getMatchById(matchId, player);
