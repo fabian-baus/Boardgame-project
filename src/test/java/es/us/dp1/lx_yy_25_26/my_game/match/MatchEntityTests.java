@@ -241,6 +241,61 @@ public class MatchEntityTests{
         match.setCurrentPerformIndex(3);
         assertThrows(IllegalStateException.class, () -> match.updatePerformIndex());
     }
+
+    @Test
+    @DisplayName("Increment initial perform index cannot be called in invalid phase")
+    void incrementPerformIndexInvalidPhase(){
+        match.setPhase(GamePhase.LOBBY);
+        assertThrows(IllegalStateException.class, () -> match.incrementInitialPerformIndex());
+    }
+
+    @Test
+    @DisplayName("Increment initial perform index throws exception for invalid states")
+    void incrementInitialPerformIndexInvalidStates(){
+        match.setCurrentPerformIndex(Match.MAX_PERFORM_INDEX + 1);
+        assertThrows(IllegalStateException.class, () -> match.incrementInitialPerformIndex());
+        match.setCurrentPerformIndex(0);
+        match.setPlacementRound(Match.MAX_INITIAL_ROUNDS);
+        assertThrows(IllegalStateException.class, () -> match.incrementInitialPerformIndex());
+    }
+
+    @Test
+    @DisplayName("Increment initial perform index increments perform index for first round")
+    void incrementInitialPerformIndexFirstPlacementRound(){
+        match.setPhase(GamePhase.INITIAL_PLACING);
+        match.setPlacementRound(0);
+        match.setCurrentPerformIndex(0);
+
+        match.incrementInitialPerformIndex();
+
+        assertThat(match.getCurrentPerformIndex()).isEqualTo(1);
+        assertThat(match.getPlacementRound()).isEqualTo(0);
+    }
+
+    @Test
+    @DisplayName("Increment initial Perorm index decrements perform index for second round")
+    void incrementInitialPerformIndexSecondPlacementRound(){
+        match.setPhase(GamePhase.INITIAL_PLACING);
+        match.setPlacementRound(1);
+        match.setCurrentPerformIndex(Match.MAX_PERFORM_INDEX);
+
+        match.incrementInitialPerformIndex();
+
+        assertThat(match.getCurrentPerformIndex()).isEqualTo(Match.MAX_PERFORM_INDEX-1);
+        assertThat(match.getPlacementRound()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Increment initial Perform index sets phase to PLAN when setup both rounds completed")
+    void incrementInitialPerformIndexCompletedPlacementRound(){
+        match.setPhase(GamePhase.INITIAL_PLACING);
+        match.setPlacementRound(1);
+        match.setCurrentPerformIndex(0);
+
+        match.incrementInitialPerformIndex();
+
+        assertThat(match.getPhase()).isEqualTo(GamePhase.PLAN);
+    }
     private void fillAndStartMatch(){
         match.addPlayer(user1);
         match.addPlayer(user2);
