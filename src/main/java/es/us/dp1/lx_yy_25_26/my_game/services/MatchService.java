@@ -3,6 +3,7 @@ package es.us.dp1.lx_yy_25_26.my_game.services;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
@@ -15,6 +16,7 @@ import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -289,6 +291,48 @@ public class MatchService {
             throw new AccessDeniedException("Game is not in EXPLORE Phase");
         }
     }
+
+    @Transactional
+    public MatchDto performStepExterminate(int matchId, ExterminateDto exterminateDto, String player) {
+        Match match = matchRepository.findById(matchId)
+            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        User user = userRepository.findByUsername(player)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!match.isInPerformPhase()) {
+            throw new IllegalStateException("Game is not in PERFORM phase");
+        }
+        performExterminate(match, exterminateDto, user);
+        match.updatePerformIndex();
+        match = matchRepository.save(match);
+        return toDto(match);
+    }
+
+    private void performExterminate(Match match, ExterminateDto exterminateDto, User user) {
+        GamePlayer player = match.getGameplayer(user);
+        if (player == null) {
+            throw new IllegalStateException("Player not in match");
+        }
+
+        boolean isCurrentPlayer = player.equals(match.getCurrentPlayer());
+        boolean hasExterminateCard =
+            CommandType.EXTERMINATE.equals(player.getPlan().get(match.getCardIndex()));
+
+        if (!isCurrentPlayer || !hasExterminateCard) {
+            throw new AccessDeniedException("Game is not in EXTERMINATE phase for this player");
+        }
+
+        int exterminateCount = getCommandSize(match, CommandType.EXTERMINATE);
+        if (exterminateDto == null || exterminateDto.invasions() == null || exterminateDto.invasions().isEmpty()) {
+            throw new IllegalArgumentException("No invasions provided");
+        }
+        if (exterminateDto.invasions().size() > exterminateCount) {
+            throw new IllegalStateException("Too many invasions for this command");
+        }
+
+        boardService.resolveExterminateInvasions(match, player, exterminateDto);
+    }
+
+
     @Transactional
     public MatchDto exploit(int matchId) {
         Match match = matchRepository.findById(matchId)

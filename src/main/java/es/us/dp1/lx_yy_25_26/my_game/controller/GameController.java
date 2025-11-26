@@ -4,6 +4,7 @@ import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlanRequest;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import org.springframework.web.bind.annotation.*;
 
@@ -47,6 +48,14 @@ public class GameController {
     public MatchDto performExplore(@PathVariable int matchId, @RequestBody ExploreDto exploreDto, java.security.Principal requester) {
         return matchService.performStepExplore(matchId, exploreDto, requester.getName());
     }
+
+    @PostMapping("/{matchId}/perform/exterminate")
+    public MatchDto performExterminate(@PathVariable int matchId,
+                                       @RequestBody ExterminateDto exterminateDto,
+                                       java.security.Principal requester) {
+        return matchService.performStepExterminate(matchId, exterminateDto, requester.getName());
+    }
+
 
     /** EXPLOIT: Sustain + Sektorenwertung + Rundenübergang */
     @PostMapping("/{matchId}/exploit")
