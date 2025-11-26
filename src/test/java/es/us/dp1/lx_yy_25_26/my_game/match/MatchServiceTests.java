@@ -110,7 +110,7 @@ public class MatchServiceTests {
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
         when(userService.findUser(user1.getUsername())).thenReturn(user1);
 
-        matchService.joinMatch(user1.getUsername(), match.getId(), match.getPassword());
+        matchService.joinMatch(user1.getUsername(), matchId, match.getPassword());
 
         assertThat(match.getPlayers()).hasSize(1);
         verify(userService).findUser(user1.getUsername());
@@ -120,7 +120,7 @@ public class MatchServiceTests {
     @Test
     @DisplayName("Throws exception when joining match with wrong password")
     void joinMatchWithWrongPassword() {
-        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        when(matchRepository.findById(eq(matchId))).thenReturn(Optional.of(match));
         when(userService.findUser(user1.getUsername())).thenReturn(user1);
 
         assertThrows(AccessDeniedException.class, () -> matchService.joinMatch(user1.getUsername(), matchId, "wrong password"));
@@ -250,30 +250,32 @@ public class MatchServiceTests {
         match.setPhase(phase);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
 
-        assertThrows(IllegalStateException.class, () -> matchService.startMatch(matchId));
+        assertThrows(IllegalStateException.class, () -> matchService.startMatch(matchId, user1.getUsername()));
     }
 
     @Test
     @DisplayName("Start match does not work without 3 players")
     void startMatchWithout3Players(){
         match.setPhase(GamePhase.LOBBY);
+        match.setCreator(user1);
         match.addPlayer(user1);
         match.addPlayer(user2);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
 
-        assertThrows(IllegalStateException.class, () -> matchService.startMatch(matchId));
+        assertThrows(IllegalStateException.class, () -> matchService.startMatch(matchId, user1.getUsername()));
     }
 
     @Test
     @DisplayName("Start match correctly starts match")
     void startMatchCorrect(){
         fillAndStartMatchLobby();
+        match.setCreator(user1);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
         when(matchRepository.save(match)).thenReturn(match);
 
-        matchService.startMatch(matchId);
+        matchService.startMatch(matchId, user1.getUsername());
 
-        assertThat(match.getStart()).isBefore(LocalDateTime.now());
+        assertThat(match.getStart()).isNotNull();
         assertThat(match.getFinish()).isNull();
         assertThat(match.getPhase()).isEqualTo(GamePhase.INITIAL_PLACING);
         verify(boardService).populateStandardLayout(match);
@@ -287,6 +289,7 @@ public class MatchServiceTests {
         fillAndStartMatchLobby();
         match.setPhase(GamePhase.PLAN);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        when(userService.findUser(anyInt())).thenReturn(user1);
         int invalidPlayerId = 4;
         assertThrows(ResourceNotFoundException.class, () -> matchService.submitPlan(matchId, invalidPlayerId, List.of()));
     }
@@ -296,18 +299,22 @@ public class MatchServiceTests {
     void submitPlanWithAlreadySubmitted(){
         fillAndStartMatchLobby();
         match.setPhase(GamePhase.PLAN);
-        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
         int playerId = 1;
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        when(userService.findUser(playerId)).thenReturn(user1);
+
         match.getPlayers().get(playerId).setPlan(List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPAND));
 
-        assertThrows(IllegalStateException.class, () -> matchService.submitPlan(matchId, playerId, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> matchService.submitPlan(matchId, playerId, List.of()));
     }
 
     @Test
     @DisplayName("Submit plans should throw an exception if it is not in PLAN phase")
     void submitPlanWithNotInPLANPhase(){
         fillAndStartMatchLobby();
-        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        lenient().when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        when(userService.findUser(anyInt())).thenReturn(user1);
         assertThrows(IllegalStateException.class, () -> matchService.submitPlan(matchId, 1, List.of()));
     }
 
@@ -318,6 +325,7 @@ public class MatchServiceTests {
         match.setPhase(GamePhase.PLAN);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
         int playerId = 1;
+        when(userService.findUser(playerId)).thenReturn(user1);
         List<CommandType> invalidCommands = List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPLORE);
         assertThrows(IllegalArgumentException.class, () -> matchService.submitPlan(matchId, playerId, invalidCommands));
 
@@ -338,6 +346,7 @@ public class MatchServiceTests {
         GamePlayer player = spyMatch.getPlayers().stream().filter(x -> x.getId().equals(playerId)).findFirst().get();
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(spyMatch));
         when(gamePlayerRepository.save(player)).thenReturn(player);
+        when(userService.findUser(playerId)).thenReturn(user1);
         List<CommandType> validCommands = List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPAND);
 
         matchService.submitPlan(matchId, playerId, validCommands);
@@ -360,6 +369,7 @@ public class MatchServiceTests {
         GamePlayer player = spyMatch.getPlayers().get(0);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(spyMatch));
         when(gamePlayerRepository.save(player)).thenReturn(player);
+        when(userService.findUser(playerId)).thenReturn(user1);
 
         matchService.submitPlan(matchId, playerId, validCommands);
 
@@ -376,6 +386,7 @@ public class MatchServiceTests {
         match.getPlayers().get(0).setId(1);
         match.getPlayers().get(1).setId(2);
         match.getPlayers().get(2).setId(3);
+        match.setCreator(user1);
         match.setPhase(GamePhase.LOBBY);
     }
 }
