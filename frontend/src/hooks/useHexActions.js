@@ -39,7 +39,7 @@ export function useHexActions(game, user, isPlacing) {
                     (p) => p.plan[game.cardIndex] === "EXPAND"
                 ).length;
                 setSelectedHexes((prev) => {
-                    if (prev.length >= 4 - expandCount) {
+                    if (prev.length >= expandCount) {
                         return [...prev.slice(1), hex];
                     }
                     return [...prev, hex];
