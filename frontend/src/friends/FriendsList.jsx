@@ -27,8 +27,12 @@ export default function FriendsList({ friends }) {
                 },
             });
             window.location.reload();
-        } catch (error) {
-            console.error("Error removing friend:", error);
+        // } catch (error) {
+        //     console.error("Error removing friend:", error);
+        // }
+        }catch (error) {
+            const backendMessage = error.response?.data || "Unexpected error.";
+            console.error("Error removing friend:", backendMessage);
         }
     };
 
