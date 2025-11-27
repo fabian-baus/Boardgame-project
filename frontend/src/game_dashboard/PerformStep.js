@@ -16,7 +16,7 @@ const COLORS = {
     footerText: "#6b7280",
 };
 
-export default function PerformStep({ submitExpand, submitExplore, submitExterminate, game, playingUser }) {
+export default function PerformStep({ submitExpand, submitExplore, submitExterminate, skipExterminate, game, playingUser }) {
     const user = tokenService.getUser();
     const { isPlacing } = useGameContext();
     const players = game?.players ?? [];
@@ -61,11 +61,12 @@ export default function PerformStep({ submitExpand, submitExplore, submitExtermi
                             <div style={{ fontSize: "0.95rem", color: "white" }}>
                                 {formatPlan(game.cardIndex, p.plan)}
                             </div>
-                            <div style={{ width: "110px", textAlign: "center" }}>
+                            <div style={{ width: "140px", textAlign: "center", display: 'flex', gap: '8px', justifyContent: 'center' }}>
                                 <FinishButton
                                     submitExpand={submitExpand}
                                     submitExplore={submitExplore}
                                     submitExterminate={submitExterminate}
+                                    skipExterminate={skipExterminate}
                                     isPlacing={isPlacing}
                                     p={p}
                                     user={user}
@@ -81,7 +82,7 @@ export default function PerformStep({ submitExpand, submitExplore, submitExtermi
     );
 }
 
-function FinishButton({ submitExpand, submitExplore, submitExterminate, isPlacing, p, user, playingUser }) {
+function FinishButton({ submitExpand, submitExplore, submitExterminate, skipExterminate, isPlacing, p, user, playingUser }) {
     const { game } = useGameContext();
 
     const onSubmitPhase = () => {
@@ -100,6 +101,10 @@ function FinishButton({ submitExpand, submitExplore, submitExterminate, isPlacin
         }
     };
 
+    const onSkipExterminate = () => {
+        skipExterminate && skipExterminate();
+    };
+
     if (p.user.id === user.id && isPlacing) {
         const label =
             game.phase === "PERFORM_EXPLORE"
@@ -109,23 +114,47 @@ function FinishButton({ submitExpand, submitExplore, submitExterminate, isPlacin
                     : "Finish Turn";
 
         return (
-            <Button
-                onClick={onSubmitPhase}
-                className="fw-bold border-0"
-                style={{
-                    backgroundColor: COLORS.emerald,
-                    boxShadow: "0 10px 15px -3px rgba(0,0,0,0.3)",
-                    padding: "0.25rem 0.75rem",
-                }}
-                onMouseEnter={e => {
-                    e.currentTarget.style.backgroundColor = COLORS.emeraldHover;
-                }}
-                onMouseLeave={e => {
-                    e.currentTarget.style.backgroundColor = COLORS.emerald;
-                }}
-            >
-                {label}
-            </Button>
+            <>
+                {game.phase === "PERFORM_EXTERMINATE" && (
+                    <Button
+                        onClick={onSkipExterminate}
+                        className="fw-bold border-0"
+                        style={{
+                            backgroundColor: COLORS.lightGrayText,
+                            color: COLORS.cardBackground,
+                            boxShadow: "0 10px 15px -3px rgba(0,0,0,0.3)",
+                            padding: "0.25rem 0.5rem",
+                            flexGrow: 1,
+                        }}
+                        onMouseEnter={e => {
+                            e.currentTarget.style.backgroundColor = 'white';
+                        }}
+                        onMouseLeave={e => {
+                            e.currentTarget.style.backgroundColor = COLORS.lightGrayText;
+                        }}
+                    >
+                        Skip
+                    </Button>
+                )}
+                <Button
+                    onClick={onSubmitPhase}
+                    className="fw-bold border-0"
+                    style={{
+                        backgroundColor: COLORS.emerald,
+                        boxShadow: "0 10px 15px -3px rgba(0,0,0,0.3)",
+                        padding: "0.25rem 0.75rem",
+                        flexGrow: 1,
+                    }}
+                    onMouseEnter={e => {
+                        e.currentTarget.style.backgroundColor = COLORS.emeraldHover;
+                    }}
+                    onMouseLeave={e => {
+                        e.currentTarget.style.backgroundColor = COLORS.emerald;
+                    }}
+                >
+                    {label}
+                </Button>
+            </>
         );
     } else if (p.user.id !== user.id && p.user.id === playingUser.user.id) {
         return "Playing...";
@@ -142,3 +171,4 @@ function formatPlan(cardIndex, plan) {
         .map((c, i) => (i <= cardIndex ? `${c}` : "Hidden"))
         .join(" → ");
 }
+

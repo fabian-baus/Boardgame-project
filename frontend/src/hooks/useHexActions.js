@@ -35,11 +35,11 @@ export function useHexActions(game, user, isPlacing) {
 
         if (isPlacing && game.phase === "PERFORM_EXPAND") {
             if (isOwned) {
-                const expandCount = game.players.filter(
+                const expandCount = 4 - game.players.filter(
                     (p) => p.plan[game.cardIndex] === "EXPAND"
                 ).length;
                 setSelectedHexes((prev) => {
-                    if (prev.length >= 4 - expandCount) {
+                    if (prev.length >= expandCount) {
                         return [...prev.slice(1), hex];
                     }
                     return [...prev, hex];
@@ -164,6 +164,32 @@ export function useHexActions(game, user, isPlacing) {
 
             return;
         }
+
+        if (isPlacing && game.phase === "EXPLOIT_SELECT") {
+            if (!hex.owner) return;
+
+            if (hex.level === 3) return;
+
+            const sectorId = hex.sector.id;
+
+            const sectorAlreadySelected = selectedHexes.some(h => h.sector.id === sectorId);
+
+            const uniqueSelectedSectorIds = selectedHexes
+                .map(h => h.sector.id)
+                .filter((id, index, self) => self.indexOf(id) === index);
+
+            const controlsTriPrime = game.players.find(p => p.user.id === user.id)?.isTriPrimeController;
+            const requiredSelections = controlsTriPrime ? 2 : 1;
+
+            if (sectorAlreadySelected) {
+                setSelectedHexes(prev => prev.filter(h => h.sector.id !== sectorId));
+            } else {
+                if (uniqueSelectedSectorIds.length < requiredSelections) {
+                    setSelectedHexes(prev => [...prev, hex]);
+                }
+            }
+            return;
+        }
     };
 
 
@@ -214,6 +240,32 @@ export function useHexActions(game, user, isPlacing) {
                     isAdjacent(target, hex)
                 );
 
+            }
+
+            case "EXPLOIT_SELECT": {
+                if (!player || player.user?.id !== user.id) return false;
+
+                if (!hex.owner || hex.level === 3) return false;
+
+                const uniqueSelectedSectorIds = selectedHexes
+                    .map(h => h.sector.id)
+                    .filter((id, index, self) => self.indexOf(id) === index);
+
+                const controlsTriPrime = game.players.find(p => p.user.id === user.id)?.isTriPrimeController;
+                const requiredSelections = controlsTriPrime ? 2 : 1;
+                const sectorId = hex.sector.id;
+
+                const isCurrentlySelected = selectedHexes.some(h => h.sector.id === sectorId);
+
+                if (isCurrentlySelected) return true;
+
+                if (game.scoredSectorIds?.includes(sectorId)) return false;
+
+                if (uniqueSelectedSectorIds.length < requiredSelections) {
+                    return true;
+                }
+
+                return false;
             }
 
             default:
@@ -287,10 +339,10 @@ export function useHexActions(game, user, isPlacing) {
     ];
 
     const isAdjacent = (hex1, hex2) => {
-        const distanceX = hex2.hexDefX - hex1.hexDefX;
-        const distanceY = hex2.hexDefY - hex1.hexDefY;
+        const distanceX = parseInt(hex2.hexDefX) - parseInt(hex1.hexDefX);
+        const distanceY = parseInt(hex2.hexDefY) - parseInt(hex1.hexDefY);
         const offsets =
-            hex1.hexDefY % 2 === 0 ? evenRowOffsets : oddRowOffsets;
+            parseInt(hex1.hexDefY) % 2 === 0 ? evenRowOffsets : oddRowOffsets;
 
         return offsets.some(
             ([offsetX, offsetY]) =>
