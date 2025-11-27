@@ -15,9 +15,7 @@
  */
 package es.us.dp1.lx_yy_25_26.my_game.user;
 
-import java.util.Optional;
-
-import jakarta.validation.Valid;
+import java.util.List;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import jakarta.validation.Valid;
 
 @Service
 public class UserService {
@@ -55,6 +54,11 @@ public class UserService {
 	@Transactional(readOnly = true)
 	public User findUser(Integer id) {
 		return userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
+	}
+
+	@Transactional(readOnly = true)
+	public List<User> searchUser(String usernamePart) {
+		return userRepository.findByUsernameContainingIgnoreCase(usernamePart);
 	}
 
 	@Transactional(readOnly = true)

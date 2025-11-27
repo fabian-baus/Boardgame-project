@@ -1,8 +1,8 @@
 package es.us.dp1.lx_yy_25_26.my_game.user;
 
+import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
@@ -19,5 +19,6 @@ public interface UserRepository extends  CrudRepository<User, Integer>{
 	@Query("SELECT u FROM User u WHERE u.authority.authority = :auth")
 	Iterable<User> findAllByAuthority(String auth);
 
+	List<User> findByUsernameContainingIgnoreCase(String usernamePart);
 
 }
