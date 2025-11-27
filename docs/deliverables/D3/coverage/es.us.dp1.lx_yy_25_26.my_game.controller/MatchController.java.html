@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MatchController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2025-2026-LI-1</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.lx_yy_25_26.my_game.controller</a> &gt; <span class="el_source">MatchController.java</span></div><h1>MatchController.java</h1><pre class="source lang-java linenums">package es.us.dp1.lx_yy_25_26.my_game.controller;
+
+
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping(&quot;/api/v1/matches&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+@Tag(name = &quot;Matches&quot;, description = &quot;API for the management of Matches&quot;)
+public class MatchController {
+
+    @Getter
+    @Setter
+    @EqualsAndHashCode()
+<span class="nc" id="L34">    public static class PasswordObject {</span>
+        String password;
+    }
+    @Getter
+    @Setter
+<span class="nc" id="L39">    public static class MatchCreation {</span>
+        String password;
+        String name;
+    }
+    MatchService matchService;
+    @Autowired
+<span class="fc" id="L45">    public MatchController(MatchService matchService) {</span>
+<span class="fc" id="L46">        this.matchService = matchService;</span>
+<span class="fc" id="L47">    }</span>
+    @GetMapping
+    public List&lt;Match&gt; getAllGames(@ParameterObject() @RequestParam(value=&quot;name&quot;,required = false) String name, @ParameterObject @RequestParam(value=&quot;status&quot;,required = false) String status){
+<span class="nc" id="L50">        return matchService.getMatchByStatus(status);</span>
+    }
+
+    @GetMapping(&quot;/getMatch/{id}&quot;)
+    public Match getMatchById(@PathVariable(&quot;id&quot;)Integer id, java.security.Principal requester) {
+<span class="nc" id="L55">        return matchService.getMatchById(id, requester.getName());</span>
+    }
+
+    @PostMapping()
+    public ResponseEntity&lt;Match&gt; createGame(@Valid @RequestBody MatchCreation m, java.security.Principal creator){
+<span class="nc" id="L60">        Match m1 =matchService.createMatch(creator.getName(), m.getName(), m.getPassword());</span>
+        URI location = ServletUriComponentsBuilder
+<span class="nc" id="L62">            .fromCurrentRequest()</span>
+<span class="nc" id="L63">            .path(&quot;/{id}&quot;)</span>
+<span class="nc" id="L64">            .buildAndExpand(m1.getId())</span>
+<span class="nc" id="L65">            .toUri();</span>
+<span class="nc" id="L66">        return ResponseEntity.created(location).body(m1);</span>
+    }
+
+    @PutMapping(value=&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; updateGame(@Valid @RequestBody Match m,@PathVariable(&quot;id&quot;)Integer id, java.security.Principal requester){
+<span class="nc" id="L71">        Match mToUpdate=getMatchById(id,requester);</span>
+<span class="nc" id="L72">        BeanUtils.copyProperties(m,mToUpdate, &quot;id&quot;);</span>
+<span class="nc" id="L73">        matchService.save(mToUpdate);</span>
+<span class="nc" id="L74">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @PostMapping(value = &quot;/join/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; joinGame(@PathVariable(&quot;id&quot;)Integer id, java.security.Principal principal, @RequestBody PasswordObject password ){
+<span class="nc" id="L79">        matchService.joinMatch(principal.getName(), id, password.getPassword());</span>
+<span class="nc" id="L80">        return ResponseEntity.ok().build();</span>
+    }
+    @PostMapping(value = &quot;/remove/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; removePlayer(@PathVariable(&quot;id&quot;) Integer MatchId, java.security.Principal principal, @RequestBody User player){
+<span class="nc" id="L84">        matchService.removePlayer(principal.getName(), MatchId, player);</span>
+<span class="nc" id="L85">        return ResponseEntity.ok().build();</span>
+    }
+    @PostMapping(value = &quot;/exit/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; exitGame(@PathVariable(&quot;id&quot;)Integer id, java.security.Principal principal){
+<span class="nc" id="L89">        matchService.exitGame(id, principal.getName());</span>
+<span class="nc" id="L90">        return ResponseEntity.ok().build();</span>
+    }
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteGame(@PathVariable(&quot;id&quot;)Integer id, java.security.Principal principal){
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if(getMatchById(id, principal)!=null)</span>
+<span class="nc" id="L95">            matchService.delete(getMatchById(id, principal), principal.getName());</span>
+<span class="nc" id="L96">        return ResponseEntity.noContent().build();</span>
+    }
+    @PostMapping(&quot;start/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; startGame(@PathVariable(&quot;id&quot;)Integer id, java.security.Principal principal){
+<span class="nc" id="L100">        matchService.startMatch(id, principal.getName());</span>
+<span class="nc" id="L101">        return ResponseEntity.ok().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

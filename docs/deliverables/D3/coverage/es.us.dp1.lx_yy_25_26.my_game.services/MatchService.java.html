@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MatchService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2025-2026-LI-1</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.lx_yy_25_26.my_game.services</a> &gt; <span class="el_source">MatchService.java</span></div><h1>MatchService.java</h1><pre class="source lang-java linenums">package es.us.dp1.lx_yy_25_26.my_game.services;
+
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
+import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.*;
+
+@Service
+public class MatchService {
+    private final MatchRepository matchRepository;
+    private final BoardService boardService;
+    private final GamePlayerRepository gamePlayerRepository;
+    private final UserService userService;
+
+    @Autowired
+    public MatchService(MatchRepository matchRepository, BoardService boardService,
+<span class="fc" id="L36">                        GamePlayerRepository gamePlayerRepository, UserService userService) {</span>
+<span class="fc" id="L37">        this.matchRepository = matchRepository;</span>
+<span class="fc" id="L38">        this.boardService = boardService;</span>
+<span class="fc" id="L39">        this.gamePlayerRepository = gamePlayerRepository;</span>
+<span class="fc" id="L40">        this.userService = userService;</span>
+<span class="fc" id="L41">    }</span>
+
+    @Transactional(readOnly = true)
+    public List&lt;Match&gt; getAllMatches() {
+<span class="fc" id="L45">        return matchRepository.findAll();</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Match&gt; getMatchesByName(String namepatterm) {
+<span class="nc" id="L50">        return matchRepository.findAll();</span>
+    }
+
+    @Transactional
+    public Match save(Match m) {
+<span class="fc" id="L55">        matchRepository.save(m);</span>
+<span class="fc" id="L56">        return m;</span>
+    }
+
+    @Transactional
+    public void joinMatch(String username, int matchId, String password) {
+<span class="fc" id="L61">        Match match = matchRepository.findById(matchId).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;match not found&quot;));</span>
+<span class="fc" id="L62">        User user = userService.findUser(username);</span>
+<span class="pc bpc" id="L63" title="1 of 4 branches missed.">        if (match.getPassword() != null &amp;&amp; !Objects.equals(match.getPassword(), password)) {</span>
+<span class="fc" id="L64">            throw new AccessDeniedException(&quot;Wrong Password&quot;);</span>
+        }
+<span class="fc" id="L66">        match.addPlayer(user);</span>
+<span class="fc" id="L67">        matchRepository.save(match);</span>
+<span class="fc" id="L68">    }</span>
+
+    @Transactional
+    public void exitGame(int id, String username) {
+<span class="fc" id="L72">        Match m = getMatchById(id, username);</span>
+<span class="fc" id="L73">        User u = userService.findUser(username);</span>
+<span class="fc" id="L74">        m.removePlayer(u);</span>
+<span class="fc" id="L75">        matchRepository.save(m);</span>
+<span class="fc" id="L76">    }</span>
+
+    @Transactional
+    public void removePlayer(String requestor, int matchId, User player) {
+<span class="fc" id="L80">        Match m = getMatchById(matchId, requestor);</span>
+<span class="fc" id="L81">        User host = userService.findUser(requestor);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (m.getCreator().getUsername().equals(host.getUsername())) {</span>
+<span class="fc" id="L83">            exitGame(matchId, player.getUsername());</span>
+        } else {
+<span class="fc" id="L85">            throw new AccessDeniedException(&quot;You are not the host of this match&quot;);</span>
+        }
+<span class="fc" id="L87">    }</span>
+
+    @Transactional(readOnly = true)
+    public Match getMatchById(int id, String requestor) {
+<span class="fc" id="L91">        Optional&lt;Match&gt; m = matchRepository.findById(id);</span>
+<span class="fc bfc" id="L92" title="All 4 branches covered.">        if (m.isPresent() &amp;&amp;  checkIfPlayerInMatch(m.get(), requestor)) {</span>
+<span class="fc" id="L93">            return m.get();</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        } else if (m.isEmpty()) {</span>
+<span class="fc" id="L95">            throw new ResourceNotFoundException(&quot;Match does not exist&quot;);</span>
+        } else {
+<span class="fc" id="L97">            throw new AccessDeniedException(&quot;You are not in this match&quot;);</span>
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Match&gt; getMatchByStatus(String status) {
+<span class="fc" id="L103">        List&lt;Match&gt; matches = matchRepository.findAll();</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        if (status != null) {</span>
+<span class="pc bpc" id="L105" title="2 of 4 branches missed.">            switch (status) {</span>
+                case &quot;finished&quot; -&gt; {
+<span class="nc bnc" id="L107" title="All 2 branches missed.">                    return matches.stream().filter(match -&gt; match.getFinish() != null).toList();</span>
+                }
+                case &quot;waiting&quot; -&gt; {
+<span class="nc bnc" id="L110" title="All 2 branches missed.">                    return matches.stream().filter(match -&gt; match.getStart() == null).toList();</span>
+                }
+                case &quot;playing&quot; -&gt; {
+<span class="fc bfc" id="L113" title="All 4 branches covered.">                    return matches.stream().filter(match -&gt; match.getStart() != null &amp;&amp; match.getFinish() == null).toList();</span>
+                }
+            }
+        }
+<span class="fc" id="L117">        return matches;</span>
+    }
+
+    @Transactional
+    public void delete(Match match, String requester) {
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (match.getCreator().getUsername().equals(requester)) matchRepository.deleteById(match.getId());</span>
+<span class="fc" id="L123">        else throw new  AccessDeniedException(&quot;You are not the host of this match&quot;);</span>
+<span class="fc" id="L124">    }</span>
+
+    @Transactional
+    public Match createMatch(String creator, String name, String password) {
+<span class="nc" id="L128">        User creatorUser = userService.findUser(creator);</span>
+
+<span class="nc" id="L130">        Match match = new Match();</span>
+<span class="nc" id="L131">        match.setName(name);</span>
+<span class="nc" id="L132">        match.setPhase(GamePhase.LOBBY);</span>
+<span class="nc" id="L133">        match.setPassword(password);</span>
+<span class="nc" id="L134">        match.setCreator(creatorUser);</span>
+<span class="nc" id="L135">        match.addPlayer(creatorUser);</span>
+<span class="nc" id="L136">        return matchRepository.save(match);</span>
+    }
+
+    @Transactional
+    public Match startMatch(int matchId, String username) {
+<span class="fc" id="L141">        Match match = matchRepository.findById(matchId)</span>
+<span class="pc" id="L142">            .orElseThrow(() -&gt; new RuntimeException(&quot;Match not found&quot;));</span>
+<span class="fc" id="L143">        assertIsInPhase(match,  GamePhase.LOBBY);</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (match.getPlayers().size() != MAX_PLAYERS) {</span>
+<span class="fc" id="L145">            throw new IllegalStateException(&quot;Need exactly 3 players to start&quot;);</span>
+        }
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        if (!match.getCreator().getUsername().equals(username)) {</span>
+<span class="nc" id="L148">            throw new AccessDeniedException(&quot;You are not the host of this match&quot;);</span>
+        }
+<span class="fc" id="L150">        boardService.populateStandardLayout(match);</span>
+<span class="fc" id="L151">        match.setPhase(GamePhase.INITIAL_PLACING);</span>
+<span class="fc" id="L152">        match.setRound(1);</span>
+<span class="fc" id="L153">        match.setStart(LocalDateTime.now());</span>
+<span class="fc" id="L154">        return matchRepository.save(match);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public MatchDto get(int matchId) {
+<span class="nc" id="L159">        Match match = matchRepository.findById(matchId)</span>
+<span class="nc" id="L160">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Match not found&quot;));</span>
+<span class="nc" id="L161">        return toDto(match);</span>
+    }
+
+    @Transactional
+    public MatchDto submitPlan(int matchId, int playerId, List&lt;CommandType&gt; commands) {
+<span class="fc" id="L166">        System.out.println(&quot;[PLAN] matchId=&quot; + matchId + &quot; playerId=&quot; + playerId + &quot; commands=&quot; + commands);</span>
+<span class="fc" id="L167">        User u =  userService.findUser(playerId);</span>
+<span class="fc" id="L168">        Match match = getMatchById(matchId, u.getUsername());</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        GamePlayer gamePlayer = match.getPlayers().stream().filter(p -&gt; p.getUser().getId() == playerId).findAny()</span>
+<span class="fc" id="L170">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Player not found&quot;));</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">        if (gamePlayer.getPlan().size() == COMMAND_COUNT) {</span>
+<span class="nc" id="L172">            throw new IllegalStateException(&quot;Already submitted plans for this round&quot;);</span>
+        }
+<span class="fc" id="L174">        assertIsInPhase(match, GamePhase.PLAN);</span>
+<span class="fc bfc" id="L175" title="All 4 branches covered.">        if (commands.size() != COMMAND_COUNT || commands.stream().distinct().count() != COMMAND_COUNT) {</span>
+<span class="fc" id="L176">            throw new IllegalArgumentException(&quot;Each command can only be chosen once&quot;);</span>
+        }
+<span class="fc" id="L178">        gamePlayer.setPlan(commands);</span>
+<span class="fc" id="L179">        gamePlayerRepository.save(gamePlayer);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        if (allPlansSubmitted(match)) {</span>
+<span class="fc" id="L181">            match.updatePlayerOrder();</span>
+<span class="fc" id="L182">            match.updatePhase();</span>
+        }
+<span class="fc" id="L184">        return toDto(match);</span>
+    }
+
+    private boolean allPlansSubmitted (Match match){
+<span class="fc" id="L188">        List&lt;GamePlayer&gt; gamePlayers = match.getPlayers();</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (GamePlayer gamePlayer : gamePlayers) {</span>
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">            if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}</span>
+<span class="fc" id="L191">        }</span>
+<span class="fc" id="L192">        return true;</span>
+    }
+
+    private void assertIsInPhase(Match match, GamePhase gamePhase) {
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (match.getPhase() != gamePhase) {</span>
+<span class="fc" id="L197">            throw new IllegalStateException(&quot;Game not in &quot; + gamePhase.toString() + &quot; phase&quot;);</span>
+        }
+<span class="fc" id="L199">    }</span>
+
+    @Transactional
+    public MatchDto submitInitialPlacement(int matchId, PlacingDto m, String username) {
+<span class="fc" id="L203">        Match match = getMatchById(matchId, username);</span>
+<span class="fc" id="L204">        User user = userService.findUser(username);</span>
+<span class="fc" id="L205">        assertIsInPhase(match, GamePhase.INITIAL_PLACING);</span>
+<span class="fc" id="L206">        User player = match.getCurrentPlayer().getUser();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (player.getUsername().equals(user.getUsername())) {</span>
+<span class="fc" id="L208">            boardService.placeInitalShips(match, m, user);</span>
+<span class="fc" id="L209">            return toDto(match.incrementInitialPerformIndex());</span>
+        }
+<span class="fc" id="L211">        else throw new AccessDeniedException(&quot;It is not your turn&quot;);</span>
+    }
+
+
+    @Transactional
+    public MatchDto performStepExpand(int matchId, PlacingDto placing, String player) {
+<span class="nc" id="L217">        Match match = getMatchById(matchId, player);</span>
+<span class="nc" id="L218">        User user = userService.findUser(player);</span>
+<span class="nc" id="L219">        assertIsInPhase(match, GamePhase.PERFORM_EXPAND);</span>
+<span class="nc" id="L220">        performExpand(match, placing, user);</span>
+<span class="nc" id="L221">        match.updatePerformIndex();</span>
+<span class="nc" id="L222">        match = matchRepository.save(match);</span>
+<span class="nc" id="L223">        return toDto(match);</span>
+    }
+
+    private void performExpand (Match match, PlacingDto placing, User user){
+<span class="nc" id="L227">        GamePlayer player = match.getGameplayer(user);</span>
+<span class="nc bnc" id="L228" title="All 4 branches missed.">        if (player.equals(match.getCurrentPlayer()) &amp;&amp; (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){</span>
+<span class="nc" id="L229">            int expandSize = getCommandSize(match, CommandType.EXPAND);</span>
+<span class="nc" id="L230">            System.out.println(expandSize);</span>
+<span class="nc" id="L231">            System.out.println(placing.hexes().size());</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">            if (placing.hexes().size() != expandSize) throw new IllegalStateException(&quot;Invalid amount of selected Hexes size&quot;);</span>
+<span class="nc" id="L233">            boardService.placeExpandShips(placing, player);</span>
+<span class="nc" id="L234">        } else {</span>
+<span class="nc" id="L235">            throw new AccessDeniedException(&quot;Game is not in EXPAND phase&quot;);</span>
+        }
+<span class="nc" id="L237">    }</span>
+
+    @Transactional
+    public MatchDto performStepExplore(int matchId, ExploreDto exploreDto, String player){
+<span class="nc" id="L241">        Match match = getMatchById(matchId, player);</span>
+<span class="nc" id="L242">        User user = userService.findUser(player);</span>
+<span class="nc" id="L243">        assertIsInPhase(match, GamePhase.PERFORM_EXPLORE);</span>
+<span class="nc" id="L244">        performExplore(match, exploreDto, user);</span>
+<span class="nc" id="L245">        match = matchRepository.save(match);</span>
+<span class="nc" id="L246">        return toDto(match);</span>
+    }
+    private void performExplore(Match match, ExploreDto exploreDto, User user){
+<span class="nc" id="L249">        GamePlayer player = match.getGameplayer(user);</span>
+<span class="nc bnc" id="L250" title="All 4 branches missed.">        if (player.equals(match.getCurrentPlayer()) &amp;&amp; (CommandType.EXPLORE).equals(player.getPlan().get(match.getCardIndex()))){</span>
+<span class="nc" id="L251">            int exploreCount = getCommandSize(match, CommandType.EXPLORE);</span>
+<span class="nc bnc" id="L252" title="All 2 branches missed.">            if (player.getExploreMovesCommited() &gt;= exploreCount){ throw new IllegalStateException(&quot;Invalid amount fleet movements&quot;); }</span>
+<span class="nc bnc" id="L253" title="All 8 branches missed.">            if (exploreDto.path().size() &gt; MAX_FLEET_MOVEMENTS || exploreDto.pathStates().size() &gt; MAX_FLEET_MOVEMENTS || exploreDto.pathStates().isEmpty() || exploreDto.path().isEmpty()) {throw new IllegalArgumentException(&quot;Fleet movement is invalid&quot;);}</span>
+<span class="nc" id="L254">            boardService.placeExploreShips(exploreDto, player);</span>
+<span class="nc bnc" id="L255" title="All 2 branches missed.">            if (player.getExploreMovesCommited() &gt;= (exploreCount - 1)){</span>
+<span class="nc" id="L256">                match.updatePerformIndex();</span>
+            }
+<span class="nc" id="L258">            player.incrementExploreMovesCommited();</span>
+<span class="nc" id="L259">        } else {</span>
+<span class="nc" id="L260">            throw new AccessDeniedException(&quot;Game is not in EXPLORE Phase&quot;);</span>
+        }
+<span class="nc" id="L262">    }</span>
+
+    @Transactional
+    public MatchDto performStepExterminate(int matchId, ExterminateDto exterminateDto, String player) {
+<span class="nc" id="L266">        Match match = getMatchById(matchId, player);</span>
+
+<span class="nc" id="L268">        User user = userService.findUser(player);</span>
+
+<span class="nc" id="L270">        assertIsInPhase(match, GamePhase.PERFORM_EXTERMINATE);</span>
+<span class="nc" id="L271">        performExterminate(match, exterminateDto, user);</span>
+<span class="nc" id="L272">        match.updatePerformIndex();</span>
+<span class="nc" id="L273">        match = matchRepository.save(match);</span>
+<span class="nc" id="L274">        return toDto(match);</span>
+    }
+
+    private void performExterminate(Match match, ExterminateDto exterminateDto, User user) {
+<span class="nc" id="L278">        GamePlayer player = match.getGameplayer(user);</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">        if (player == null) {</span>
+<span class="nc" id="L280">            throw new IllegalStateException(&quot;Player not in match&quot;);</span>
+        }
+
+<span class="nc" id="L283">        boolean isCurrentPlayer = player.equals(match.getCurrentPlayer());</span>
+<span class="nc" id="L284">        boolean hasExterminateCard =</span>
+<span class="nc" id="L285">            CommandType.EXTERMINATE.equals(player.getPlan().get(match.getCardIndex()));</span>
+
+<span class="nc bnc" id="L287" title="All 4 branches missed.">        if (!isCurrentPlayer || !hasExterminateCard) {</span>
+<span class="nc" id="L288">            throw new AccessDeniedException(&quot;Game is not in EXTERMINATE phase for this player&quot;);</span>
+        }
+
+<span class="nc" id="L291">        int exterminateCount = getCommandSize(match, CommandType.EXTERMINATE);</span>
+<span class="nc bnc" id="L292" title="All 6 branches missed.">        if (exterminateDto == null || exterminateDto.invasions() == null || exterminateDto.invasions().isEmpty()) {</span>
+<span class="nc" id="L293">            throw new IllegalArgumentException(&quot;No invasions provided&quot;);</span>
+        }
+<span class="nc bnc" id="L295" title="All 2 branches missed.">        if (exterminateDto.invasions().size() &gt; exterminateCount) {</span>
+<span class="nc" id="L296">            throw new IllegalStateException(&quot;Too many invasions for this command&quot;);</span>
+        }
+
+<span class="nc" id="L299">        boardService.resolveExterminateInvasions(match, player, exterminateDto);</span>
+<span class="nc" id="L300">    }</span>
+
+
+    @Transactional
+    public MatchDto exploit(int matchId) {
+<span class="nc" id="L305">        Match match = matchRepository.findById(matchId)</span>
+<span class="nc" id="L306">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Match not found&quot;));</span>
+        /*Game game = match.getGame();
+        if (game.getPhase() != GamePhase.EXPLOIT_SUSTAIN)
+            throw new IllegalStateException(&quot;Game is not in EXPLOIT_SUSTAIN phase&quot;);
+        game.executeExploitPhase();*/
+<span class="nc" id="L311">        return toDto(match);</span>
+    }
+
+
+    private MatchDto toDto(Match match) {
+
+<span class="fc" id="L317">        Map&lt;String, Integer&gt; score = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">        for (var entry : match.getPlayers()) {</span>
+<span class="fc" id="L319">            score.put(entry.getUser().toString(), entry.getScore());</span>
+<span class="fc" id="L320">        }</span>
+
+<span class="fc" id="L322">        List&lt;String&gt; players = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L323" title="All 2 branches covered.">        for (var pid : match.getPlayers()) {</span>
+<span class="fc" id="L324">            players.add(pid.toString());</span>
+<span class="fc" id="L325">        }</span>
+
+<span class="fc" id="L327">        return new MatchDto(</span>
+<span class="fc" id="L328">            match.getId(),</span>
+<span class="fc" id="L329">            match.getPhase(),</span>
+<span class="fc" id="L330">            match.getRound(),</span>
+<span class="fc" id="L331">            match.getStartPlayerIndex(),</span>
+<span class="fc" id="L332">            match.getId(),</span>
+            players,
+            score
+        );
+    }
+    private boolean checkIfPlayerInMatch(Match match, String requester){
+<span class="fc" id="L338">        return match.getPlayers().stream().anyMatch(p -&gt; p.getUser().getUsername().equals(requester));</span>
+    }
+    private int getCommandSize(Match match, CommandType commandType){
+<span class="nc" id="L341">        int r = (4 - ((int) match.getPlayers().stream().map(x -&gt; x.getPlan().get(match.getCardIndex())).filter(x -&gt; x.equals(commandType)).count()));</span>
+<span class="nc" id="L342">        System.out.println(&quot;koko&quot; + r);</span>
+<span class="nc" id="L343">        return r;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

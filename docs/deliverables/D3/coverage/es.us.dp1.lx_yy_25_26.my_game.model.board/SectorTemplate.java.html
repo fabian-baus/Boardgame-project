@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SectorTemplate.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2025-2026-LI-1</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.lx_yy_25_26.my_game.model.board</a> &gt; <span class="el_source">SectorTemplate.java</span></div><h1>SectorTemplate.java</h1><pre class="source lang-java linenums">package es.us.dp1.lx_yy_25_26.my_game.model.board;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
+
+// Converted from record to class for wider compatibility
+public class SectorTemplate {
+
+    private final String name;
+    private final boolean flippable;
+    private final List&lt;HexDef&gt; hexes;
+
+    @JsonCreator // Tells Jackson to use this constructor for deserialization
+    public SectorTemplate(
+        @JsonProperty(&quot;name&quot;) String name,
+        @JsonProperty(&quot;flippable&quot;) boolean flippable,
+        @JsonProperty(&quot;hexes&quot;) List&lt;HexDef&gt; hexes
+<span class="fc" id="L19">    ) {</span>
+<span class="fc" id="L20">        this.name = name;</span>
+<span class="fc" id="L21">        this.flippable = flippable;</span>
+<span class="fc" id="L22">        this.hexes = hexes;</span>
+<span class="fc" id="L23">    }</span>
+
+    // Standard getters
+<span class="fc" id="L26">    public String getName() { return name; }</span>
+<span class="nc" id="L27">    public boolean isFlippable() { return flippable; }</span>
+<span class="nc" id="L28">    public List&lt;HexDef&gt; getHexes() { return hexes; }</span>
+
+
+    // --- Inner class for HexDef ---
+    public static class HexDef {
+        private final int x;
+        private final int y;
+        private final int level;
+
+        @JsonCreator
+        public HexDef(
+            @JsonProperty(&quot;x&quot;) int x,
+            @JsonProperty(&quot;y&quot;) int y,
+            @JsonProperty(&quot;level&quot;) int level
+<span class="fc" id="L42">        ) {</span>
+<span class="fc" id="L43">            this.x = x;</span>
+<span class="fc" id="L44">            this.y = y;</span>
+<span class="fc" id="L45">            this.level = level;</span>
+<span class="fc" id="L46">        }</span>
+
+<span class="nc" id="L48">        public int getX() { return x; }</span>
+<span class="nc" id="L49">        public int getY() { return y; }</span>
+<span class="nc" id="L50">        public int getLevel() { return level; }</span>
+
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

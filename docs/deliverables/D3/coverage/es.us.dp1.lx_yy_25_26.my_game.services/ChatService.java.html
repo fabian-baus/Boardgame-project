@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2025-2026-LI-1</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.lx_yy_25_26.my_game.services</a> &gt; <span class="el_source">ChatService.java</span></div><h1>ChatService.java</h1><pre class="source lang-java linenums">package es.us.dp1.lx_yy_25_26.my_game.services;
+import es.us.dp1.lx_yy_25_26.my_game.entities.ChatMessage;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.ChatMessageRepository;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class ChatService {
+
+    private final ChatMessageRepository chatMessageRepository;
+    private final UserRepository userRepository;
+    private final MatchRepository matchRepository; // todo for match chats
+
+    @Autowired
+    public ChatService(ChatMessageRepository chatMessageRepository,
+                       UserRepository userRepository,
+<span class="fc" id="L25">                       MatchRepository matchRepository) {</span>
+<span class="fc" id="L26">        this.chatMessageRepository = chatMessageRepository;</span>
+<span class="fc" id="L27">        this.userRepository = userRepository;</span>
+<span class="fc" id="L28">        this.matchRepository = matchRepository;</span>
+<span class="fc" id="L29">    }</span>
+
+    // GLOBAL
+
+    @Transactional(readOnly = true)
+    public List&lt;ChatMessage&gt; getGlobalMessages() {
+<span class="nc" id="L35">        return chatMessageRepository</span>
+<span class="nc" id="L36">            .findByRecipientIsNullAndMatchIsNullOrderByTimestampAsc();</span>
+    }
+
+    @Transactional
+    public ChatMessage sendGlobalMessage(String username, String content) {
+<span class="nc" id="L41">        User sender = userRepository.findByUsername(username)</span>
+<span class="nc" id="L42">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found&quot;));</span>
+
+<span class="nc" id="L44">        ChatMessage msg = new ChatMessage();</span>
+<span class="nc" id="L45">        msg.setSender(sender);</span>
+<span class="nc" id="L46">        msg.setRecipient(null);   // wichtig!</span>
+<span class="nc" id="L47">        msg.setMatch(null);       // wichtig!</span>
+<span class="nc" id="L48">        msg.setContent(content);</span>
+<span class="nc" id="L49">        msg.setTimestamp(LocalDateTime.now());</span>
+
+<span class="nc" id="L51">        return chatMessageRepository.save(msg);</span>
+    }
+
+    //PRIVATE
+
+    @Transactional(readOnly = true)
+    public List&lt;ChatMessage&gt; getPrivateMessages(String me, String other) {
+<span class="nc" id="L58">        User u1 = userRepository.findByUsername(me)</span>
+<span class="nc" id="L59">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found: &quot; + me));</span>
+<span class="nc" id="L60">        User u2 = userRepository.findByUsername(other)</span>
+<span class="nc" id="L61">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found: &quot; + other));</span>
+
+<span class="nc" id="L63">        return chatMessageRepository.findDirectMessages(u1, u2);</span>
+    }
+
+    @Transactional
+    public ChatMessage sendPrivateMessage(String me, String other, String content) {
+<span class="nc" id="L68">        User sender = userRepository.findByUsername(me)</span>
+<span class="nc" id="L69">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Sender not found&quot;));</span>
+
+<span class="nc" id="L71">        User recipient = userRepository.findByUsername(other)</span>
+<span class="nc" id="L72">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Recipient not found&quot;));</span>
+
+<span class="nc" id="L74">        ChatMessage msg = new ChatMessage();</span>
+<span class="nc" id="L75">        msg.setSender(sender);</span>
+<span class="nc" id="L76">        msg.setRecipient(recipient);</span>
+<span class="nc" id="L77">        msg.setContent(content);</span>
+<span class="nc" id="L78">        msg.setTimestamp(LocalDateTime.now());</span>
+
+<span class="nc" id="L80">        return chatMessageRepository.save(msg);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

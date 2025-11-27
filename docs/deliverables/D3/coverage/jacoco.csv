@@ -1,36 +1,77 @@
 GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.model,NamedEntity,13,0,0,0,5,0,4,0,4,0
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.model,Person,6,11,0,0,2,5,2,3,2,3
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.model,BaseEntity,7,10,2,0,1,4,2,3,1,3
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration.services,UserDetailsImpl,64,24,6,0,17,9,11,4,8,4
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration.services,UserDetailsServiceImpl,18,3,0,0,3,1,2,1,2,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.util,CallMonitoringAspect,83,0,4,0,24,0,9,0,7,0
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.util,EntityUtils,32,0,6,0,6,0,5,0,2,0
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.util,RestPreconditions,13,4,1,1,3,2,2,1,1,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.developers,DevelopersController,33,0,2,0,12,0,4,0,3,0
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.auth.payload.request,LoginRequest,0,3,0,0,0,1,0,1,0,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.auth.payload.request,SignupRequest,0,3,0,0,0,1,0,1,0,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.exceptions,ErrorMessage,0,15,0,0,0,6,0,1,0,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.exceptions,AccessDeniedException,4,4,0,0,2,2,1,1,1,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.exceptions,ResourceNotFoundException,0,23,0,0,0,4,0,2,0,2
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.exceptions,ExceptionHandlerController,81,43,0,0,12,7,4,3,4,3
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.exceptions,ResourceNotOwnedException,13,0,0,0,2,0,1,0,1,0
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.user,AuthoritiesService,0,32,0,0,0,8,0,5,0,5
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.user,UserService,9,107,0,2,3,20,1,13,1,12
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.user,Authorities,0,3,0,0,0,1,0,1,0,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.user,User,37,3,4,0,6,1,4,1,2,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.user,UserRestController,0,116,0,4,0,20,0,9,0,7
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration,ExceptionHandlerConfiguration,19,0,0,0,5,0,2,0,2,0
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration,SecurityConfiguration,0,162,0,0,0,24,0,10,0,10
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration,OpenApiConfiguration,0,3,0,0,0,1,0,1,0,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration,WebConfig,8,0,0,0,3,0,2,0,2,0
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration,GenericIdToEntityConverter,51,34,10,0,10,7,7,3,2,3
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name,GameApplication,5,3,0,0,2,1,1,1,1,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name,GameInitializer,12,0,0,0,2,0,2,0,2,0
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.auth.payload.response,MessageResponse,0,6,0,0,0,3,0,1,0,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.auth.payload.response,JwtResponse,13,18,0,0,1,7,1,1,1,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.auth,AuthService,0,67,0,2,0,18,0,3,0,2
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.auth,AuthController,5,97,0,2,2,20,0,6,0,5
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration.jwt,AuthTokenFilter,70,3,8,0,17,1,6,1,2,1
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration.jwt,JwtUtils,142,7,0,0,27,2,5,2,5,2
-DP1 Game Template,es.us.dp1.lx_xy_24_25.your_game_name.configuration.jwt,AuthEntryPointJwt,48,7,0,0,11,2,1,2,1,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.auth,AuthController,31,71,2,0,6,16,2,4,1,4
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.auth,AuthService,18,65,0,2,4,18,0,3,0,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration.services,UserDetailsServiceImpl,18,3,0,0,3,1,2,1,2,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration.services,UserDetailsImpl,64,24,6,0,17,9,11,4,8,4
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,ChatController.ChatMessageResponse,26,0,0,0,7,0,2,0,2,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,DevelopersController,30,3,2,0,11,1,3,1,2,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,SectorTemplateController,32,9,0,0,6,4,5,1,5,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,ChatController,44,6,0,0,14,3,4,1,4,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,MatchController.PasswordObject,3,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,GameController,51,6,0,0,7,3,7,1,7,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,ChatController.ChatMessageRequest,3,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,MatchController.MatchCreation,3,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.controller,MatchController,124,6,2,0,23,3,10,1,9,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.auth.payload.request,SignupRequest,0,3,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.auth.payload.request,LoginRequest,0,3,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.exceptions,ExceptionHandlerController,60,84,0,0,9,13,3,5,3,5
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.exceptions,MatchFullException,0,4,0,0,0,2,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.exceptions,ResourceNotFoundException,0,23,0,0,0,4,0,2,0,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.exceptions,ErrorMessage,0,15,0,0,0,6,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.exceptions,AccessDeniedException,4,4,0,0,2,2,1,1,1,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.exceptions,ResourceNotOwnedException,13,0,0,0,2,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.exceptions,BadRequestException,15,0,0,0,6,0,2,0,2,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.services,BoardService,918,12,126,0,184,5,73,1,10,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.services,SectorTemplateService,12,36,0,0,2,11,2,2,2,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.services,ChatService,126,12,0,0,26,5,9,1,9,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.services,MatchService,428,487,47,45,79,98,45,41,18,21
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.board,SectorTemplate.HexDef,9,12,0,0,3,5,3,1,3,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.board,SectorTemplateLoader,13,56,1,3,5,13,2,3,1,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.board,SystemLevel,39,0,0,0,2,0,2,0,2,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.board,SectorTemplate,6,15,0,0,2,6,2,2,2,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration.jwt,AuthEntryPointJwt,48,7,0,0,11,2,1,2,1,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration.jwt,JwtUtils,142,7,0,0,27,2,5,2,5,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration.jwt,AuthTokenFilter,70,3,8,0,17,1,6,1,2,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.util,EntityUtils,32,0,6,0,6,0,5,0,2,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.util,CallMonitoringAspect,83,0,4,0,24,0,9,0,7,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.util,RestPreconditions,13,4,1,1,3,2,2,1,1,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.statistic,Metric,0,21,0,0,0,2,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.statistic,Achievement,8,3,0,0,1,1,1,1,1,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.statistic,AchievementRestController,112,6,10,0,21,3,10,1,5,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.statistic,AchievementService,36,6,2,0,7,3,6,1,5,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game,GameApplication,5,3,0,0,2,1,1,1,1,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game,GameInitializer,12,0,0,0,2,0,2,0,2,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.entities,BoardHex,144,166,34,0,21,3,23,2,6,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.entities,BoardSector,0,3,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.entities,Match,26,493,6,62,6,78,6,51,1,21
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.entities,GamePlayer,23,11,4,0,3,3,4,1,2,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.entities,ChatMessage,0,3,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.player,PlayerId,6,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.auth.payload.response,MessageResponse,0,6,0,0,0,3,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.auth.payload.response,JwtResponse,13,18,0,0,1,7,1,1,1,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.user,User,37,9,4,0,6,2,4,2,2,2
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.user,Authorities,0,3,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.user,AuthoritiesService,0,32,0,0,0,8,0,5,0,5
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.user,UserRestController,19,119,0,4,2,21,1,9,1,7
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.user,UserService,9,107,0,2,3,20,1,13,1,12
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,GameDto,21,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,ExploreDto,15,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,ExterminateDto,6,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,MatchDto,0,24,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,InvasionDto,9,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,SectorDto,13,0,0,0,3,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,PlanRequest,9,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,JoinRequest,6,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.api.dto,PlacingDto,0,6,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model,Person,6,11,0,0,2,5,2,3,2,3
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model,BaseEntity,7,10,2,0,1,4,2,3,1,3
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model,NamedEntity,0,13,0,0,0,5,0,4,0,4
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration,SecurityConfiguration,0,305,0,0,0,34,0,10,0,10
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration,ExceptionHandlerConfiguration,19,0,0,0,5,0,2,0,2,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration,OpenApiConfiguration,0,3,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration,GenericIdToEntityConverter,51,34,10,0,10,7,7,3,2,3
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.configuration,WebConfig,8,0,0,0,3,0,2,0,2,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.game,GamePhase,0,63,0,0,0,1,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.game,Rules,3,0,0,0,1,0,1,0,1,0
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.game,Colour,0,21,0,0,0,2,0,1,0,1
+2025-2026-LI-1,es.us.dp1.lx_yy_25_26.my_game.model.game,CommandType,0,21,0,0,0,1,0,1,0,1
