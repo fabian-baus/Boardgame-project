@@ -76,7 +76,7 @@ public class ChatController {
 
     // PRIVATE
 
-    @GetMapping("/direct/{username}")
+    @GetMapping("/private/{username}")
     public List<ChatMessageResponse> getDirectMessages(
         @PathVariable String username,
         Principal principal) {
@@ -86,7 +86,7 @@ public class ChatController {
             .toList();
     }
 
-    @PostMapping("/direct/{username}")
+    @PostMapping("/private/{username}")
     public ResponseEntity<ChatMessageResponse> sendDirectMessage(
         @PathVariable String username,
         @Valid @RequestBody ChatMessageRequest request,
