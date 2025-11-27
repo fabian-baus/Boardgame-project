@@ -79,7 +79,7 @@ class MatchServiceExterminateIT {
         matchService.joinMatch(p2.getUsername(), matchId, null);
         matchService.joinMatch(p3.getUsername(), matchId, null);
 
-        match = matchService.startMatch(matchId);
+        match = matchService.startMatch(matchId, p1.getUsername());
         match = matchRepository.findById(matchId).orElseThrow();
 
         GamePlayer attacker = match.getPlayers().stream()

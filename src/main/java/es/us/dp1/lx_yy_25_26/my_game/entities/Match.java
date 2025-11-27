@@ -180,5 +180,21 @@ public class Match extends NamedEntity {
 
     public List<Integer> getScoredSectorIds() {
         return this.scoredSectorIds;
+    public Match incrementInitialPerformIndex() {
+        if (this.placementRound >= MAX_INITIAL_ROUNDS || this.currentPerformIndex > MAX_PERFORM_INDEX || this.phase != GamePhase.INITIAL_PLACING) {
+            throw new IllegalStateException("An error occured");
+        }
+        if ((this.placementRound == 1 && this.currentPerformIndex == 0)){ // means placement is complete
+            this.phase = GamePhase.PLAN;
+        } else if (this.placementRound == 0 && this.currentPerformIndex == MAX_PERFORM_INDEX) {
+            this.placementRound = 1;
+        } else {
+            if (this.placementRound == 1) {
+                this.currentPerformIndex -= 1;
+            } else {
+                this.currentPerformIndex += 1;
+            }
+        }
+        return this;
     }
 }

@@ -52,10 +52,7 @@ public class MatchController {
 
     @GetMapping("/getMatch/{id}")
     public Match getMatchById(@PathVariable("id")Integer id, java.security.Principal requester) {
-        Optional<Match> m=matchService.getMatchById(id, requester.getName());
-        if(!m.isPresent())
-            throw new ResourceNotFoundException("Match", "id", id);
-        return m.get();
+        return matchService.getMatchById(id, requester.getName());
     }
 
     @PostMapping()
@@ -100,7 +97,7 @@ public class MatchController {
     }
     @PostMapping("start/{id}")
     public ResponseEntity<Void> startGame(@PathVariable("id")Integer id, java.security.Principal principal){
-        matchService.startMatch(id);
+        matchService.startMatch(id, principal.getName());
         return ResponseEntity.ok().build();
     }
 }

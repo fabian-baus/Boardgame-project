@@ -6,6 +6,7 @@
 .attach_pid*
 .idea
 *.iml
+src/main/java/es/us/dp1/lx_yy_25_26/my_game/target/
 target/*
 target/site/jacoco/*
 target/jacoco.exec
