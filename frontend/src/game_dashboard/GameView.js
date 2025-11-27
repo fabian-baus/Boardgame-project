@@ -7,6 +7,7 @@ import InitialPlacing from "./InitialPlacing";
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
 import PerformStep from "./PerformStep";
+import ExploitSelectView from "./ExploitSelectView";
 import { GameProvider } from "../context/GameContext";
 import { usePostState } from "../hooks/usePostState";
 import { useHexActions } from "../hooks/useHexActions";
@@ -45,7 +46,8 @@ const EMPTY_GAME = {
     placementRound: 0,
     startPlayerIndex: 0,
     currentPerformIndex: 0,
-    sectors: []
+    sectors: [],
+    scoredSectorIds: [],
 };
 
 export default function GameView() {
@@ -156,6 +158,44 @@ export default function GameView() {
         });
     }
 
+    async function onSkipExterminate() {
+        await postData(`/api/v1/matches/${id}/perform/skip`, {}, () => {
+            clearSelection();
+            setRefetch(Date.now().toString());
+        });
+    }
+
+    async function onSustainReady() {
+        if (playingUser?.performIndex === game.startPlayerIndex) {
+            await postData(`/api/v1/matches/${id}/exploit/sustain`, {}, () => {
+                setRefetch(Date.now().toString());
+            });
+        }
+    }
+
+    async function onExploitSelectSubmit(selectedSectorIds) {
+        const body = {
+            chosenSectorIds: selectedSectorIds
+        };
+        await postData(`/api/v1/matches/${id}/exploit/select`, body, () => {
+            clearSelection();
+            setRefetch(Date.now().toString());
+        });
+    }
+
+    async function onExploitScoreReady() {
+        await postData(`/api/v1/matches/${id}/exploit/score`, {}, () => {
+            setRefetch(Date.now().toString());
+        });
+    }
+
+    useEffect(() => {
+        if (game.phase === "EXPLOIT_SUSTAIN" && playingUser?.user?.id === user?.id) {
+            onSustainReady();
+        }
+    }, [game.phase, playingUser]);
+
+
     const display_phase = (level) => {
         switch (level) {
             case "INITIAL_PLACING": return "SETUP PHASE";
@@ -163,6 +203,10 @@ export default function GameView() {
             case "PERFORM_EXPLORE": return "EXPLORE";
             case "PERFORM_EXPAND": return "EXPAND";
             case "PERFORM_EXTERMINATE": return "EXTERMINATE";
+            case "EXPLOIT_SUSTAIN": return "SUSTAIN";
+            case "EXPLOIT_SELECT": return "SCORE SELECTION";
+            case "EXPLOIT_SCORE": return "SCORING";
+            case "FINISHED": return "GAME ENDED";
             default: return "";
         }
     };
@@ -176,6 +220,8 @@ export default function GameView() {
         isSelectable,
         isPlacing,
         movingFleet,
+        startPlayer: game.players.find(p => p.performIndex === game.startPlayerIndex),
+        user: user,
     };
 
     return (
@@ -224,6 +270,9 @@ export default function GameView() {
                             onExpandSubmit={onExpandSubmit}
                             onExploreSubmit={onExploreSubmit}
                             onExterminateSubmit={onExterminateSubmit}
+                            onExploitSelectSubmit={onExploitSelectSubmit}
+                            onExploitScoreReady={onExploitScoreReady}
+                            skipExterminate={onSkipExterminate}
                             isPlacing={isPlacing}
                             playingUser={playingUser}
                         />
@@ -241,6 +290,9 @@ function ActionBoard({
                          onExpandSubmit,
                          onExploreSubmit,
                          onExterminateSubmit,
+                         onExploitSelectSubmit,
+                         onExploitScoreReady,
+                         skipExterminate,
                          isPlacing,
                          playingUser
                      }) {
@@ -266,8 +318,16 @@ function ActionBoard({
                 submitExpand={onExpandSubmit}
                 submitExplore={onExploreSubmit}
                 submitExterminate={onExterminateSubmit}
+                skipExterminate={skipExterminate}
                 game={game}
                 playingUser={playingUser}
+            />
+        );
+    } else if (game.phase === "EXPLOIT_SELECT" || game.phase === "EXPLOIT_SCORE") {
+        return (
+            <ExploitSelectView
+                onSubmit={onExploitSelectSubmit}
+                onScoreReady={onExploitScoreReady}
             />
         );
     }

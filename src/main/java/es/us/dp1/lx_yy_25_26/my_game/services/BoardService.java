@@ -31,8 +31,8 @@ public class BoardService {
 
     @Autowired
     public BoardService(BoardHexRepository boardHexRepository,
-                         BoardSectorRepository boardSectorRepository,
-                         SectorTemplateService templateService) {
+                        BoardSectorRepository boardSectorRepository,
+                        SectorTemplateService templateService) {
         this.boardHexRepository = boardHexRepository;
         this.boardSectorRepository = boardSectorRepository;
         this.templateService = templateService;
@@ -319,7 +319,66 @@ public class BoardService {
     }
 
 
+
+    @Transactional
+    public boolean sustainShips(Match match) {
+        List<BoardHex> allHexes = match.getSectors().stream()
+            .flatMap(sector -> sector.getHexes().stream())
+            .collect(Collectors.toList());
+
+        List<BoardHex> hexesToSave = new ArrayList<>();
+        Set<GamePlayer> eliminatedPlayers = new HashSet<>(match.getPlayers());
+
+        for (BoardHex hex : allHexes) {
+            int sustainCapacity = 1 + hex.getLevel();
+
+            if (hex.getOwner() != null) {
+                eliminatedPlayers.remove(hex.getOwner());
+            }
+
+            if (hex.getShips() > sustainCapacity) {
+                hex.setShips(sustainCapacity);
+                hexesToSave.add(hex);
+            }
+
+            if (hex.getShips() > 0 && hex.getOwner() == null) {
+
+                if (hex.getOwner() == null) {
+                    hex.setOwner(null);
+                }
+
+            }
+        }
+
+        boardHexRepository.saveAll(hexesToSave);
+
+
+        Map<GamePlayer, Long> shipCounts = allHexes.stream()
+            .filter(h -> h.getOwner() != null)
+            .collect(Collectors.groupingBy(BoardHex::getOwner, Collectors.summingLong(BoardHex::getShips)));
+
+        boolean gameEndsEarly = match.getPlayers().stream()
+            .anyMatch(player -> shipCounts.getOrDefault(player, 0L) == 0);
+
+        return gameEndsEarly;
+    }
+
+
+    @Transactional(readOnly = true)
+    public int scoreSector(BoardSector sector, GamePlayer player, boolean isFinalScoring) {
+        int baseScore = 0;
+
+        for (BoardHex hex : sector.getHexes()) {
+            if (hex.getLevel() > 0 && hex.getOwner() != null && hex.getOwner().equals(player)) {
+                baseScore += hex.getLevel();
+            }
+        }
+
+        if (isFinalScoring) {
+            return baseScore * 2;
+        }
+
+        return baseScore;
+    }
+
 }
-
-
-
