@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {Container, Row, Col, Button, Card, CardBody} from "reactstrap";
+import { Container, Row, Col } from "reactstrap";
 import CommandPlanner from "./CommandPlanner";
 import BoardView from "./BoardView";
 import getIdFromUrl from "../util/getIdFromUrl";
@@ -7,11 +7,10 @@ import InitialPlacing from "./InitialPlacing";
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
 import PerformStep from "./PerformStep";
-import {GameProvider} from "../context/GameContext";
-import {usePostState} from "../hooks/usePostState";
-import {useHexActions} from "../hooks/useHexActions";
+import { GameProvider } from "../context/GameContext";
+import { usePostState } from "../hooks/usePostState";
+import { useHexActions } from "../hooks/useHexActions";
 import FleetControlPanel from "./MovingFleetPanel";
-
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -24,13 +23,13 @@ const COLORS = {
     iconBackground: "#4a5568",
     footerText: "#6b7280",
 };
+
 const EMPTY_GAME = {
     id: 0,
     name: "",
     start: null,
     finish: null,
     password: null,
-
     creator: {
         id: 0,
         username: "",
@@ -40,10 +39,7 @@ const EMPTY_GAME = {
         nationality: "",
         authority: { id: 0, authority: "" }
     },
-
-    players: [
-    ],
-
+    players: [],
     phase: "LOBBY",
     round: 0,
     placementRound: 0,
@@ -59,7 +55,6 @@ export default function GameView() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [refetch, setRefetch] = useState(Date.now().toString());
-    // State for holding ALL sector data (an array)
     const [allSectors, setAllSectors] = useFetchState(
         [],
         "/api/v1/sector-templates/sectors/" + id,
@@ -67,7 +62,7 @@ export default function GameView() {
         setMessage,
         setVisible,
         refetch
-    )
+    );
     const [error, setError] = useState(null);
     const [game, setGame] = useFetchState(
         EMPTY_GAME,
@@ -76,14 +71,9 @@ export default function GameView() {
         setMessage,
         setVisible,
         refetch
-    )
-    const postData = usePostState (
-        jwt,
-        setMessage,
-        setVisible
-    )
+    );
+    const postData = usePostState(jwt, setMessage, setVisible);
     const playingUser = game?.players?.find(p => p.performIndex === game.currentPerformIndex);
-
     const isPlacing = playingUser?.user?.id === user?.id;
 
     const {
@@ -93,34 +83,35 @@ export default function GameView() {
         selectedHexes,
         onHexClick,
         isSelectable,
-        clearSelection } =
-        useHexActions(game, user, isPlacing);
-
+        clearSelection
+    } = useHexActions(game, user, isPlacing);
 
     async function handleSubmitPlans(order, user, matchId, jwt) {
         const playerId = user.id;
-        await postData(`/api/v1/matches/${matchId}/plan`,{
+        await postData(`/api/v1/matches/${matchId}/plan`, {
             playerId,
             commands: order,
-        }, () => setRefetch(Date.now().toString()))
+        }, () => setRefetch(Date.now().toString()));
     }
+
     async function handleInitialPlacing() {
-        await postData(`/api/v1/matches/${id}/placing`,{
-            hexes : [selectedHexes[0]]
+        await postData(`/api/v1/matches/${id}/placing`, {
+            hexes: [selectedHexes[0]]
         }, () => {
-            clearSelection()
-            setRefetch(Date.now().toString())
-        })
+            clearSelection();
+            setRefetch(Date.now().toString());
+        });
     }
+
     async function onExpandSubmit() {
-        const exploreCount = (4- game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length);
+        const expandCount = 4 - game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length;
         const body = {
-            hexes: selectedHexes.slice(0, exploreCount)
+            hexes: selectedHexes.slice(0, expandCount)
         };
-        await postData(`/api/v1/matches/${id}/perform/expand`, body, () =>{
-            clearSelection()
-            setRefetch(Date.now().toString())
-        })
+        await postData(`/api/v1/matches/${id}/perform/expand`, body, () => {
+            clearSelection();
+            setRefetch(Date.now().toString());
+        });
     }
 
     async function onExploreSubmit() {
@@ -129,24 +120,53 @@ export default function GameView() {
             finalFleetShips: movingFleet.ships,
             pathStates: movingFleet.hexStates,
             path: selectedHexes.map(h => h.id)
-        }
-        console.log(body)
+        };
         await postData(`/api/v1/matches/${id}/perform/explore`, body, () => {
-            setRefetch(Date.now().toString())
-            clearSelection()
-        })
+            setRefetch(Date.now().toString());
+            clearSelection();
+        });
+    }
+
+    async function onExterminateSubmit() {
+        if (!game || selectedHexes.length < 2) {
+            return;
+        }
+        const targetHex = selectedHexes[0];
+        const sourceHexes = selectedHexes.slice(1);
+        const attackingShipsPerSourceHex = {};
+        sourceHexes.forEach(hex => {
+            if (hex.ships > 0) {
+                attackingShipsPerSourceHex[hex.id] = hex.ships;
+            }
+        });
+        if (Object.keys(attackingShipsPerSourceHex).length === 0) {
+            return;
+        }
+        const body = {
+            invasions: [
+                {
+                    targetHexId: targetHex.id,
+                    attackingShipsPerSourceHex
+                }
+            ]
+        };
+        await postData(`/api/v1/matches/${id}/perform/exterminate`, body, () => {
+            clearSelection();
+            setRefetch(Date.now().toString());
+        });
     }
 
     const display_phase = (level) => {
         switch (level) {
             case "INITIAL_PLACING": return "SETUP PHASE";
-            case "PLAN" : return "PLAN PHASE";
+            case "PLAN": return "PLAN PHASE";
             case "PERFORM_EXPLORE": return "EXPLORE";
-            case "PERFORM_EXPAND" : return "EXPAND";
-            case "PERFORM_EXTERMINATE" : return "EXTERMINATE";
+            case "PERFORM_EXPAND": return "EXPAND";
+            case "PERFORM_EXTERMINATE": return "EXTERMINATE";
             default: return "";
         }
-    }
+    };
+
     const gameContext = {
         COLORS,
         id,
@@ -156,7 +176,8 @@ export default function GameView() {
         isSelectable,
         isPlacing,
         movingFleet,
-    }
+    };
+
     return (
         <GameProvider value={gameContext}>
             <Container
@@ -183,15 +204,10 @@ export default function GameView() {
                     style={{ maxWidth: "1400px" }}
                 >
                     <Col md="6" className="d-flex justify-content-center mb-4 mb-md-0">
-                        {/* Pass the *entire array* of sectors.
-                          BoardView's internal logic will handle loading/error states.
-                        */}
-
                         <BoardView
                             sectors={allSectors}
                             error={error}
                         />
-
                     </Col>
                     <Col md="6">
                         <FleetControlPanel
@@ -207,6 +223,7 @@ export default function GameView() {
                             onInitialSubmit={handleInitialPlacing}
                             onExpandSubmit={onExpandSubmit}
                             onExploreSubmit={onExploreSubmit}
+                            onExterminateSubmit={onExterminateSubmit}
                             isPlacing={isPlacing}
                             playingUser={playingUser}
                         />
@@ -217,30 +234,42 @@ export default function GameView() {
     );
 }
 
-function ActionBoard({game, onPlansSubmit, onInitialSubmit, onExpandSubmit, onExploreSubmit, isPlacing, playingUser}) {
+function ActionBoard({
+                         game,
+                         onPlansSubmit,
+                         onInitialSubmit,
+                         onExpandSubmit,
+                         onExploreSubmit,
+                         onExterminateSubmit,
+                         isPlacing,
+                         playingUser
+                     }) {
     if (game.phase === "PLAN") {
-        return (<CommandPlanner
-            onSubmit={onPlansSubmit}
-            colorClass="emerald"
-            game={game}
-        />)
+        return (
+            <CommandPlanner
+                onSubmit={onPlansSubmit}
+                colorClass="emerald"
+                game={game}
+            />
+        );
     } else if (game.phase === "INITIAL_PLACING") {
         return (
             <InitialPlacing
                 onSubmit={onInitialSubmit}
                 game={game}
                 isPlacing={isPlacing}
-                />
-        )
+            />
+        );
     } else if (game.phase.startsWith("PERFORM")) {
         return (
             <PerformStep
                 submitExpand={onExpandSubmit}
                 submitExplore={onExploreSubmit}
+                submitExterminate={onExterminateSubmit}
                 game={game}
                 playingUser={playingUser}
             />
-        )
+        );
     }
+    return null;
 }
-
