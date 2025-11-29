@@ -37,6 +37,11 @@ public class Match extends NamedEntity {
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
     List<GamePlayer> players = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "match_scored_sectors", joinColumns = @JoinColumn(name = "match_id"))
+    @Column(name = "sector_id")
+    private List<Integer> scoredSectorIds = new ArrayList<>();
+
     @Enumerated(EnumType.STRING)
     private GamePhase phase;
     private int round;
@@ -149,6 +154,13 @@ public class Match extends NamedEntity {
     }
 
     public void updatePerformIndex() {
+        if (cardIndex >= COMMAND_COUNT - 1 && currentPerformIndex == MAX_PERFORM_INDEX) {
+            currentPerformIndex = 0;
+            cardIndex = 0;
+            setPhase(GamePhase.EXPLOIT_SUSTAIN);
+            return;
+        }
+
         if (round > MAX_ROUND || currentPerformIndex > MAX_PERFORM_INDEX) {
             throw new IllegalStateException("Illegal round or perform index");
         }
@@ -161,6 +173,13 @@ public class Match extends NamedEntity {
         }
         updatePhase();
     }
+
+    public GamePlayer getStartPlayer(){
+        return players.stream().filter(p -> p.getPerformIndex() == startPlayerIndex).findFirst().orElseThrow(IllegalStateException::new);
+    }
+
+    public List<Integer> getScoredSectorIds() {
+        return this.scoredSectorIds;
     public Match incrementInitialPerformIndex() {
         if (this.placementRound >= MAX_INITIAL_ROUNDS || this.currentPerformIndex > MAX_PERFORM_INDEX || this.phase != GamePhase.INITIAL_PLACING) {
             throw new IllegalStateException("An error occured");

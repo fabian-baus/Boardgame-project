@@ -1,5 +1,4 @@
-
-import {useState} from "react";
+import { useState } from "react";
 
 export function useHexActions(game, user, isPlacing) {
     const [selectedHexes, setSelectedHexes] = useState([]);
@@ -18,16 +17,15 @@ export function useHexActions(game, user, isPlacing) {
         return hex.ships;
     };
 
-    //Defines what happens on hex click, to specify whether the selction is valid or not (only for display purposes)
     const onHexClick = (hex, hexLevel) => {
         const isOwned = hex.owner && hex.owner.user.id === user.id;
         const isEmpty = !hex.owner;
         const belongsToOther = hex.owner && hex.owner.user.id !== user.id;
 
         if (isPlacing && game.phase === "INITIAL_PLACING") {
-            if ((hexLevel !== 1) || belongsToOther) return;
+            if (hexLevel !== 1 || belongsToOther) return;
 
-            setSelectedHexes(prev => {
+            setSelectedHexes((prev) => {
                 if (!prev) prev = [];
                 if (prev.length >= 1) return [...prev.slice(1), hex];
                 return [...prev, hex];
@@ -37,9 +35,11 @@ export function useHexActions(game, user, isPlacing) {
 
         if (isPlacing && game.phase === "PERFORM_EXPAND") {
             if (isOwned) {
-                const exploreCount = game.players.filter(p => p.plan[game.cardIndex] === "EXPAND").length;
-                setSelectedHexes(prev => {
-                    if (prev.length >= (4 - exploreCount)) {
+                const expandCount = 4 - game.players.filter(
+                    (p) => p.plan[game.cardIndex] === "EXPAND"
+                ).length;
+                setSelectedHexes((prev) => {
+                    if (prev.length >= expandCount) {
                         return [...prev.slice(1), hex];
                     }
                     return [...prev, hex];
@@ -49,22 +49,23 @@ export function useHexActions(game, user, isPlacing) {
         }
 
         if (isPlacing && game.phase === "PERFORM_EXPLORE") {
-            if (selectedHexes.some(h => h.id === hex.id)) return;
+            if (selectedHexes.some((h) => h.id === hex.id)) return;
+
             if (selectedHexes.length === 0 && isOwned) {
                 setMovingFleet({
                     hexId: hex.id,
                     hexOwner: hex.owner,
                     ships: 0,
-                    hexStates: { [hex.id] : getCurrentShips(hex) },
+                    hexStates: { [hex.id]: getCurrentShips(hex) },
                     movesLeft: 2,
                 });
                 setSelectedHexes([hex]);
                 return;
             }
+
             if (selectedHexes.length >= 1 && selectedHexes.length <= 2) {
                 const lastHex = selectedHexes[selectedHexes.length - 1];
 
-                // Validate
                 if (movingFleet.ships <= 0) {
                     console.warn("Cannot move: No ships loaded.");
                     return;
@@ -74,15 +75,18 @@ export function useHexActions(game, user, isPlacing) {
                     return;
                 }
                 if (!isOwned && !isEmpty) {
-                    console.warn("Cannot move: Target hex is owned by another player.");
+                    console.warn(
+                        "Cannot move: Target hex is owned by another player."
+                    );
                     return;
                 }
                 if (!isAdjacent(lastHex, hex)) {
                     console.warn("Cannot move: Hexes are not adjacent.");
                     return;
                 }
+
                 if ((isOwned || isEmpty) && isAdjacent(lastHex, hex)) {
-                    setMovingFleet(prevFleet => {
+                    setMovingFleet((prevFleet) => {
                         const newHexStates = { ...prevFleet.hexStates };
                         newHexStates[hex.id] = getCurrentShips(hex) || 0;
 
@@ -94,12 +98,13 @@ export function useHexActions(game, user, isPlacing) {
                             movesLeft: prevFleet.movesLeft - 1,
                         };
                     });
-                    setSelectedHexes(prev => [...prev, hex]);
+                    setSelectedHexes((prev) => [...prev, hex]);
                 }
                 return;
             }
+
             if (selectedHexes.length > 2 && isOwned) {
-                const currentShips = getCurrentShips(hex)
+                const currentShips = getCurrentShips(hex);
                 setMovingFleet({
                     hexId: hex.id,
                     hexOwner: hex.owner,
@@ -109,24 +114,167 @@ export function useHexActions(game, user, isPlacing) {
                 });
                 setSelectedHexes([hex]);
             }
+            return;
         }
-    }
 
-    //specifies for gui which hexes are selectable
+        if (isPlacing && game.phase === "PERFORM_EXTERMINATE") {
+            const targetSelected = selectedHexes.length > 0;
+            const currentTarget = targetSelected ? selectedHexes[0] : null;
+
+            if (!targetSelected) {
+                if (hex.level <= 0) {
+                    console.warn("The objective must be a system.");
+                    return;
+                }
+                if (isOwned) {
+                    console.warn(
+                        "You cannot exterminate a system you already control."
+                    );
+                    return;
+                }
+
+                setSelectedHexes([hex]);
+                return;
+            }
+
+            if (currentTarget && hex.id === currentTarget.id) {
+                setSelectedHexes([]);
+                return;
+            }
+
+            const isSourceValid = isOwned && hex.ships > 0 && isAdjacent(currentTarget, hex);
+
+            if (!isSourceValid) {
+                if (!isOwned) {
+                    console.warn("You can only attack from your own systems.");
+                } else if (hex.ships <= 0) {
+                    console.warn("No ships in this system to attack.");
+                } else if (!isAdjacent(currentTarget, hex)) {
+                    console.warn("The attacking system must be adjacent to the objective.");
+                }
+                return;
+            }
+
+            const alreadySelected = selectedHexes.some((h) => h.id === hex.id);
+            if (alreadySelected) {
+                setSelectedHexes((prev) => prev.filter((h) => h.id !== hex.id));
+            } else {
+                setSelectedHexes((prev) => [...prev, hex]);
+            }
+
+            return;
+        }
+
+        if (isPlacing && game.phase === "EXPLOIT_SELECT") {
+            if (!hex.owner) return;
+
+            if (hex.level === 3) return;
+
+            const sectorId = hex.sector.id;
+
+            const sectorAlreadySelected = selectedHexes.some(h => h.sector.id === sectorId);
+
+            const uniqueSelectedSectorIds = selectedHexes
+                .map(h => h.sector.id)
+                .filter((id, index, self) => self.indexOf(id) === index);
+
+            const controlsTriPrime = game.players.find(p => p.user.id === user.id)?.isTriPrimeController;
+            const requiredSelections = controlsTriPrime ? 2 : 1;
+
+            if (sectorAlreadySelected) {
+                setSelectedHexes(prev => prev.filter(h => h.sector.id !== sectorId));
+            } else {
+                if (uniqueSelectedSectorIds.length < requiredSelections) {
+                    setSelectedHexes(prev => [...prev, hex]);
+                }
+            }
+            return;
+        }
+    };
+
+
     const isSelectable = (player, hex) => {
         switch (game.phase) {
             case "INITIAL_PLACING":
-                return !hex.owner || (!!player && hex.owner.id === player.id && player.user?.id === user.id);
+                return (
+                    !hex.owner ||
+                    (!!player &&
+                        hex.owner.id === player.id &&
+                        player.user?.id === user.id)
+                );
+
             case "PLAN":
                 return false;
+
             case "PERFORM_EXPAND":
-                return (hex.owner && !!player && hex.owner.id === player.id && player.user?.id === user.id);
+                return (
+                    hex.owner &&
+                    !!player &&
+                    hex.owner.id === player.id &&
+                    player.user?.id === user.id
+                );
+
+            case "PERFORM_EXTERMINATE": {
+                if (!player || player.user?.id !== user.id) return false;
+
+                const targetSelected = selectedHexes.length > 0;
+                const target = targetSelected ? selectedHexes[0] : null;
+                const isOwnedByPlayer =
+                    hex.owner && hex.owner.id === player.id;
+                const hasShips = hex.ships > 0;
+                const isSystemHex =
+                    typeof hex.level === "number" ? hex.level > 0 : false;
+
+                if (!targetSelected) {
+                    return isSystemHex && !isOwnedByPlayer;
+                }
+
+                if (target && hex.id === target.id) {
+                    return true;
+                }
+
+                return (
+                    isOwnedByPlayer &&
+                    hasShips &&
+                    target !== null &&
+                    isAdjacent(target, hex)
+                );
+
+            }
+
+            case "EXPLOIT_SELECT": {
+                if (!player || player.user?.id !== user.id) return false;
+
+                if (!hex.owner || hex.level === 3) return false;
+
+                const uniqueSelectedSectorIds = selectedHexes
+                    .map(h => h.sector.id)
+                    .filter((id, index, self) => self.indexOf(id) === index);
+
+                const controlsTriPrime = game.players.find(p => p.user.id === user.id)?.isTriPrimeController;
+                const requiredSelections = controlsTriPrime ? 2 : 1;
+                const sectorId = hex.sector.id;
+
+                const isCurrentlySelected = selectedHexes.some(h => h.sector.id === sectorId);
+
+                if (isCurrentlySelected) return true;
+
+                if (game.scoredSectorIds?.includes(sectorId)) return false;
+
+                if (uniqueSelectedSectorIds.length < requiredSelections) {
+                    return true;
+                }
+
+                return false;
+            }
+
             default:
                 return false;
         }
     };
+
     const addShipsToFleet = () => {
-        setMovingFleet(prev => {
+        setMovingFleet((prev) => {
             const currentHexShips = prev.hexStates[prev.hexId] || 0;
             if (currentHexShips <= 0 && movingFleet.hexOwner !== null) {
                 console.warn("No ships to move");
@@ -141,9 +289,10 @@ export function useHexActions(game, user, isPlacing) {
                 },
             };
         });
-    }
+    };
+
     const removeShipsFromFleet = () => {
-        setMovingFleet(prev => {
+        setMovingFleet((prev) => {
             if (prev.ships <= 0) {
                 console.warn("No ships in fleet to remove.");
                 return prev;
@@ -158,7 +307,8 @@ export function useHexActions(game, user, isPlacing) {
                 },
             };
         });
-    }
+    };
+
     const clearSelection = () => {
         setSelectedHexes([]);
         setMovingFleet({
@@ -166,32 +316,47 @@ export function useHexActions(game, user, isPlacing) {
             hexOwner: null,
             ships: 0,
             movesLeft: 2,
-            hexStates: {}
-        })
-    }
-    const evenRowOffsets = [
-        [+1,  0],  // Right
-        [0, +1],   // Bottom-right
-        [-1, +1],  // Bottom-left
-        [-1,  0],  // Left
-        [-1, -1],  // Top-left
-        [0, -1]    // Top-right
-    ];
-    const oddRowOffsets = [
-        [+1,  0],  // Right
-        [+1, +1],  // Bottom-right
-        [0, +1],   // Bottom-left
-        [-1,  0],  // Left
-        [0, -1],   // Top-left
-        [+1, -1]   // Top-right
-    ];
-    const isAdjacent = (hex1, hex2) => {
-        const distanceX = hex2.hexDefX - hex1.hexDefX;
-        const distanceY = hex2.hexDefY - hex1.hexDefY;
-        const offsets = hex1.hexDefY % 2 === 0 ? evenRowOffsets : oddRowOffsets;
-
-        return offsets.some(([offsetX, offsetY]) => offsetX === distanceX && offsetY === distanceY);
+            hexStates: {},
+        });
     };
 
-    return { movingFleet, addShipsToFleet, removeShipsFromFleet, selectedHexes, onHexClick, isSelectable, clearSelection };
+    const evenRowOffsets = [
+        [+1, 0],
+        [0, +1],
+        [-1, +1],
+        [-1, 0],
+        [-1, -1],
+        [0, -1],
+    ];
+
+    const oddRowOffsets = [
+        [+1, 0],
+        [+1, +1],
+        [0, +1],
+        [-1, 0],
+        [0, -1],
+        [+1, -1],
+    ];
+
+    const isAdjacent = (hex1, hex2) => {
+        const distanceX = parseInt(hex2.hexDefX) - parseInt(hex1.hexDefX);
+        const distanceY = parseInt(hex2.hexDefY) - parseInt(hex1.hexDefY);
+        const offsets =
+            parseInt(hex1.hexDefY) % 2 === 0 ? evenRowOffsets : oddRowOffsets;
+
+        return offsets.some(
+            ([offsetX, offsetY]) =>
+                offsetX === distanceX && offsetY === distanceY
+        );
+    };
+
+    return {
+        movingFleet,
+        addShipsToFleet,
+        removeShipsFromFleet,
+        selectedHexes,
+        onHexClick,
+        isSelectable,
+        clearSelection,
+    };
 }

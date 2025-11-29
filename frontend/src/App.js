@@ -23,7 +23,7 @@ import CreateGame from "./game_dashboard/createGame";
 import GameView from "./game_dashboard/GameView";
 import GameLobby from "./game_dashboard/gameLobby";
 import ChatPage from "./chat/ChatPage";
-
+import Friends from "./friends/Friends";
 
 
 function ErrorFallback({error, resetErrorBoundary}) {
@@ -93,6 +93,7 @@ function App() {
                 <Route path="/profile" exact={true} element={<PrivateRoute><Profile/></PrivateRoute>}/>
                 <Route path="/game/:id" element={<GameView />} />
                 <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
+                <Route path="/friends" element={<PrivateRoute><Friends/></PrivateRoute>}/>  
             </>
         )
     }
