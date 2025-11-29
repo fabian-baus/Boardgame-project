@@ -1,4 +1,4 @@
-package es.us.dp1.lx_yy_25_26.my_game.match;
+package es.us.dp1.lx_yy_25_26.my_game.entities;
 
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
