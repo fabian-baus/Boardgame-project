@@ -44,6 +44,7 @@ We will perform them at the API level, testing our Spring controllers.
 - **Allure**: Generates reports showing the status of the latest test executions. It allows grouping tests by module/epic and feature. When running the `maven install` command, the status report is copied to the subfolder `/docs/deliverables/D3/status` (viewable via `index.html` in that directory).
 - **Mockito**: For mocking dependencies in unit tests.
 - **AssertJ**: For fluent assertions.
+- **GitHub Actions**: To create an automated testing pipeline.
 
 
 ### 4.2 Testing Environment
