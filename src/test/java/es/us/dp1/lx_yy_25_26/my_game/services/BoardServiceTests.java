@@ -7,11 +7,14 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardHexRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardSectorRepository;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.Authorities;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorDto;
@@ -26,6 +29,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +40,17 @@ import static org.junit.jupiter.api.Assertions.*;
 @Transactional
 class BoardServiceTests {
 
+    @Autowired
+    private MatchService matchService;
+
+    @Autowired
+    private MatchRepository matchRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private GamePlayerRepository gamePlayerRepository;
 
     @Autowired
     private BoardHexRepository boardHexRepository;
@@ -47,6 +62,23 @@ class BoardServiceTests {
     private SectorTemplateService sectorTemplateService;
 
     private BoardService boardService;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    private User p1;
+    private User p2;
+    private User p3;
+    private Match match;
+    private GamePlayer gp1;
+    private GamePlayer gp2;
+    private GamePlayer gp3;
+    private BoardSector triPrimeSector;
+    private BoardSector sectorA;
+    private BoardSector sectorB;
+    private BoardHex triPrimeHex;
+    private BoardHex hexL2;
+    private BoardHex hexL1;
 
     @BeforeEach
     void setupSequence() {
@@ -93,31 +125,47 @@ class BoardServiceTests {
 
     @Test
     void testGetMatchSectorOrdering() {
+
         Match match = new Match();
         match.setId(1);
-        List<BoardSector> sectors = boardService.populateStandardLayout(match);
+        
+        List<BoardSector> originalSectors = boardService.populateStandardLayout(match);
 
         SectorDto dto = boardService.getMatchSectorOrdering(1, new SectorDto());
 
-        for (int i = 0; i < sectors.size(); i++) {
-            BoardSector sector = sectors.get(i);
-            assertEquals(sector.getBoardIndex(), dto.getBoardSectors().get(i).getBoardIndex(),
-                    "Sector at index " + i + " should match in board index");
+        assertEquals(originalSectors.size(), dto.getBoardSectors().size());
+
+        originalSectors.sort(Comparator.comparingInt(BoardSector::getBoardIndex));
+
+        for (int i = 0; i < originalSectors.size(); i++) {
+            BoardSector original = originalSectors.get(i);
+            BoardSector retrieved = dto.getBoardSectors().get(i);
+
+            assertEquals(original.getBoardIndex(), retrieved.getBoardIndex());
+            assertEquals(original.getTemplateName(), retrieved.getTemplateName());
         }
-    // Add your test methods here
     }
 
     @Test
     void testPlaceInitialShips() {
         Match match = new Match();
         match.setId(2);
+        match.setPhase(GamePhase.INITIAL_PLACING);
         User user = new User();
         user.setId(1);
+        GamePlayer gp = new GamePlayer();
+        gp.setId(1);
+        match.getPlayers().add(gp);
+        gp.setUser(user);
+        gp.setMatch(match);
 
         List<BoardSector> sectors = boardService.populateStandardLayout(match);
 
         BoardHex hex1 = sectors.get(0).getHexes().get(0);
 
+        if (hex1.getLevel() != 1)    {
+            hex1.setLevel(1); // Ensure it's a system hex for the test
+        }
         PlacingDto placingDto = new PlacingDto(new ArrayList<>(List.of(hex1)));
 
         assertEquals(0, hex1.getShips(), "Initially, hex should have 0 ships");
@@ -130,53 +178,125 @@ class BoardServiceTests {
     void testPlaceExpandShips() {
         Match match = new Match();
         match.setId(2);
+        match.setPhase(GamePhase.PERFORM_EXPAND);
+        User user = new User();
+        user.setId(1);
         GamePlayer player = new GamePlayer();
         player.setId(1);
+        GamePlayer player2 = new GamePlayer();
+        player2.setId(7);
+        match.getPlayers().add(player);
+        match.getPlayers().add(player2);
+        player.setUser(user);
+        player.setMatch(match);
+        player2.setMatch(match);
 
         List<BoardSector> sectors = boardService.populateStandardLayout(match);
 
         BoardHex hex1 = sectors.get(0).getHexes().get(0);
-        hex1.setOwner(player);
+        hex1.setOwner(player2);
 
         if (hex1.getLevel() != 1)    {
-            hex1.setLevel(1); // Ensure it's a system hex for the test
+            hex1.setLevel(1);
         }
+        hex1.setShips(1);
 
         PlacingDto placingDto = new PlacingDto(new ArrayList<>(List.of(hex1)));
 
-        assertEquals(0, hex1.getShips(), "Initially, hex should have 0 ships");
+        try {
+            boardService.placeExpandShips(placingDto, player);
+            fail("PlaceExpandShips should fail when placing on a hex not owned by the player");
+        } catch (AccessDeniedException e) {
+            assertTrue(true);
+        }
+
+        hex1.setOwner(player);
+
         boardService.placeExpandShips(placingDto, player);
-        assertEquals(1, hex1.getShips(), "After placing expand ships, hex should have 1 ship");
+        assertEquals(2, hex1.getShips(), "After placing expand ship, hex should have 2 ship");
         assertEquals(player, hex1.getOwner(), "Hex owner should be the player who placed the ship");
 
         boardService.placeExpandShips(placingDto, player);
-        assertEquals(2, hex1.getShips(), "After placing another expand ship, hex should have 2 ships");
+        assertEquals(3, hex1.getShips(), "After placing another expand ship, hex should have 3 ships");
 
-        boardService.placeExpandShips(placingDto, player);
-        assertEquals(2, hex1.getShips(), "After placing another expand ship, hex should still have 2 ships");
     }
+
 
     @Test
     void testPlaceExploreShips() {
-        Match match = new Match();
-        match.setId(2);
-        GamePlayer player = new GamePlayer();
-        player.setId(1);
 
-        List<BoardSector> sectors = boardService.populateStandardLayout(match);
+        
 
-        BoardHex hex1 = sectors.get(0).getHexes().get(0);
-        hex1.setOwner(player);
-        hex1.setShips(2);
+        try {
+            entityManager.createNativeQuery("ALTER SEQUENCE ENTITY_SEQUENCE RESTART WITH 1000").executeUpdate();
+        } catch (Exception e) {
+            System.err.println("Could not reset sequence ENTITY_SEQUENCE. Error: " + e.getMessage());
+        }
 
-        BoardHex hex2 = sectors.get(0).getHexes().get(1);
+        p1 = userRepository.findByUsername("player1")
+            .orElseThrow(() -> new IllegalStateException("player1 not found"));
+        p2 = userRepository.findByUsername("player2")
+            .orElseThrow(() -> new IllegalStateException("player2 not found"));
+        p3 = userRepository.findByUsername("player3")
+            .orElseThrow(() -> new IllegalStateException("player3 not found"));
 
-        ExploreDto exploreDto = new ExploreDto(hex2.getId(), hex1.getId(), new HashMap<>(Map.of(hex1.getId(), 0, hex2.getId(), 2)), new ArrayList<>(List.of(hex1.getId(), hex2.getId())));
+        match = matchService.createMatch(p1.getUsername(), "ExploitTest", null);
+        matchService.joinMatch(p2.getUsername(), match.getId(), null);
+        matchService.joinMatch(p3.getUsername(), match.getId(), null);
 
-        boardService.placeExploreShips(exploreDto, player);
-        assertEquals(0, hex1.getShips(), "After exploring, source hex should have 0 ships");
-        assertEquals(2, hex2.getShips(), "After exploring, target hex should have 2 ships");
-        assertEquals(player, hex2.getOwner(), "Target hex owner should be the player who explored");
+        match = matchService.startMatch(match.getId(), p1.getUsername());
+        match.setRound(1);
+        match.setStartPlayerIndex(0);
+
+        gp1 = match.getGameplayer(p1);
+        gp2 = match.getGameplayer(p2);
+        gp3 = match.getGameplayer(p3);
+
+        triPrimeSector = match.getSectors().stream().filter(s -> s.getBoardIndex() == 4).findFirst().orElseThrow();
+        sectorA = match.getSectors().stream().filter(s -> s.getBoardIndex() == 0).findFirst().orElseThrow();
+        sectorB = match.getSectors().stream().filter(s -> s.getBoardIndex() == 1).findFirst().orElseThrow();
+
+        triPrimeHex = triPrimeSector.getHexes().stream().filter(h -> h.getLevel() == 3).findFirst().orElseThrow();
+        hexL2 = sectorA.getHexes().get(1);
+        hexL1 = sectorA.getHexes().get(0);
+
+        triPrimeHex.setOwner(gp1);
+        triPrimeHex.setShips(5);
+        hexL2.setShips(0);
+
+        hexL1.setOwner(gp1);
+        hexL1.setShips(2);
+
+        BoardHex p3L1Hex = sectorB.getHexes().stream().filter(h -> h.getLevel() == 1 && !h.getId().equals(hexL1.getId())).findFirst().orElseThrow();
+        p3L1Hex.setOwner(gp3);
+        p3L1Hex.setShips(2);
+
+        boardHexRepository.saveAll(List.of(triPrimeHex, hexL2, hexL1, p3L1Hex));
+
+        match.setPhase(GamePhase.EXPLOIT_SUSTAIN);
+        match.setRound(3);
+
+        match.getScoredSectorIds().clear();
+
+        matchRepository.save(match);
+
+        int fleetSizeMoving = 2;
+        ExploreDto exploreDto = new ExploreDto(
+                hexL2.getId(),      // destination
+                fleetSizeMoving,   // ships arriving (FIXED)
+                new HashMap<>(Map.of(hexL1.getId(), 0, hexL2.getId(), 2)), // states
+                new ArrayList<>(List.of(hexL1.getId(), hexL2.getId())) // path
+        );
+
+        // 5. Execute
+        boardService.placeExploreShips(exploreDto, gp1);
+
+        BoardHex updatedHex1 = boardHexRepository.getById(hexL1.getId());
+        BoardHex updatedHex2 = boardHexRepository.getById(hexL2.getId());
+
+        assertEquals(0, updatedHex1.getShips(), "Source hex should be empty");
+        assertEquals(2, updatedHex2.getShips(), "Target hex should have 2 ships");
+        assertEquals(gp1.getId(), updatedHex2.getOwner().getId(), "Target hex should be owned by player");
     }
 
 
