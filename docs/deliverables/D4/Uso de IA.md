@@ -69,11 +69,16 @@ Repeat this subsection for Sprints 2, 3 and 4.
 | 2.1 | 23/10/2025 21:15 | 2 | Luc Henry Hirte & Anca Stanoev                          | ChatGPT (GPT-5, OpenAI, 2025) | web | – | Translation of documentation sections and adjustment of terminology for consistency | `docs/` | Verified manually | | – |
 | 2.2 | 30/10/2025 19:30 | 2 | Kim Sacher, Fabian Baus, Tyler Kelsey & Luc Henry Hirte | ChatGPT (GPT-5, OpenAI, 2025) | web | – | Generated initial UI code based on our own design drafts | | Reviewed and tested by team | Minor adjustments for layout consistency | – |
 
+
+
 ### Sprint 3
 
-| # | Date and Time | Sprint | Member(s) | **Tool & Version** | **Access** | **Link to Conversation / Prompt** | **Purpose** | **Affected Artifacts** | **Human Verification** | **Risks & Mitigations** | **Result** |
-|---:|--------------|:-----:|---------------|----------------------------|------------|------------------------------------|---------------|---------------------------|--------------------------|-----------------------------|---------------|
-| 3.1 | <!-- 04/09/2025 18:40 --> | 3 | <!-- Name --> | <!-- e.g., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integration --> | <!-- URL to chat or summarized prompt --> | <!-- idea / code / debugging / tests / technical documentation* --> | <!-- files, issue, PR, commit --> | <!-- tests, peer review, own reasoning --> | <!-- plagiarism, licenses, personal data; mitigation --> | <!-- accepted / rejected / accepted with partial changes --> |
+| # | Date and Time | Sprint | Member(s) | **Tool & Version** | **Access** | Link | Purpose                                                                 | Affected Artifacts | Human Verification | Risks & Mitigations | Result |
+|---:|--------------|:-----:|-----------|---------------------|------------|-------|-------------------------------------------------------------------------|---------------------|---------------------|----------------------|---------|
+| 3.1 | 15/11/2025 18:20 | 3 | Kim Sacher & Fabian Baus | ChatGPT (GPT-5, OpenAI, 2025) | web | – | Support for the UI | `ui/` | Manual review | Only layout suggestions used | Accepted |
+| 3.2 | 21/11/2025 19:40 | 3 | Tyler Kelsey & Anca Stanoev | ChatGPT (GPT-5, OpenAI, 2025) | web | – | help with debugging (test failures)                                     | `game/`, `tests/` | Tested in-game | None; manually reviewed after changes| Accepted |
+| 3.3 | 27/11/2025 16:10 | 3 | Luc Henry Hirte | ChatGPT (GPT-5, OpenAI, 2025) | web | – | Short clarification on model structure                                  | `model/` | Checked manually | No code generated | Accepted |
+
 
 ### Sprint 4
 

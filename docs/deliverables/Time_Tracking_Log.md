@@ -83,6 +83,24 @@
 | **Total (≈)** | **27.5 h** | **28.0 h** | **29.0 h** | **33.0 h** | **26.0 h** |
 
 ---
+# Sprint 2 – Time Tracking Log
+
+**Project:** DP1 2025/2026  
+**Sprint Duration:** 2 November 2025 - 30 November 2025
+**Team Members:** Anca Stanoev, Kim Sacher, Tyler Kelsey, Fabian Baus, Luc Henry Hirte
+
+---
+
+## Summary
+
+| Member | Total Hours | Main Focus                                                      |
+|:--|:-----------:|:----------------------------------------------------------------|
+| Fabian Baus |    35.0     | Core game logic, command handling, tests, and interface support |
+| Tyler Kelsey |    35.0     | Command logic, tests, and debugging across the project          |
+| Kim Sacher |    25.0     | Chat system and tests                                           |
+| Anca Stanoev |    26.5     | Command logic and tests                                         |
+| Luc Henry Hirte |    19.0     | Tests                                                           |
+
 
 ---
 
