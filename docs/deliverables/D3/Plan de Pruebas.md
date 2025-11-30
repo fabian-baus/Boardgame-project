@@ -47,7 +47,11 @@ We will perform them at the API level, testing our Spring controllers.
 
 
 ### 4.2 Testing Environment
-Tests will be executed in the development environment and, eventually, in the test environment of the continuous integration server. This is currently planned to be done via an automated pipeline using GitHub Actions.
+Tests will be executed in the development environment and in the test environment of the continuous integration server via GitHub Actions.
+
+**Pipeline Configuration**: We have established a CI pipeline `.github/workflows/automated_testing.yaml` designed to automatically run all unit and integration tests to ensure code quality and functionality of new commits. This is simply being done by running the `maven install` command. This workflow can be extended to also include static scanning for vulnerabilities and code quality.
+- **Intended Behavior**: The pipeline is designed to trigger on every Pull Request (PR) to the main branch.
+- **Current Configuration**: To conserve GitHub Actions minutes during the initial development phase, the trigger is currently set to workflow_dispatch (manual trigger). In a production environment this would be set to pull_request to branch main or every push to main.
 
 ## 5. Test Planning
 
