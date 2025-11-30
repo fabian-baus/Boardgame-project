@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GamePlayer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2025-2026-LI-1</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.lx_yy_25_26.my_game.entities</a> &gt; <span class="el_source">GamePlayer.java</span></div><h1>GamePlayer.java</h1><pre class="source lang-java linenums">package es.us.dp1.lx_yy_25_26.my_game.entities;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+
+@Getter
+@Setter
+@Entity
+@JsonIgnoreProperties(value = {&quot;match&quot;})
+<span class="fc" id="L21">public class GamePlayer extends NamedEntity {</span>
+
+    @ManyToOne
+    @JoinColumn(name = &quot;match_id&quot;)
+    private Match match;
+
+    @ManyToOne
+    @JoinColumn(name = &quot;user_id&quot;)
+    private User user;
+    private int score;
+    @Enumerated(EnumType.STRING)
+    private Colour colour;
+<span class="fc" id="L33">    @ElementCollection(targetClass = CommandType.class)</span>
+    @CollectionTable(name = &quot;game_player_plans&quot;, joinColumns = @JoinColumn(name = &quot;game_player_id&quot;))
+    @Column(name = &quot;command&quot;)
+    @OrderColumn
+    @Enumerated(EnumType.STRING)
+    private List&lt;CommandType&gt; plan = new ArrayList&lt;&gt;();
+    private int performIndex;
+<span class="fc" id="L40">    private int exploreMovesCommited = 0;</span>
+
+    public boolean equals(GamePlayer g1) {
+<span class="nc bnc" id="L43" title="All 4 branches missed.">        return (g1.getId().equals(this.getId()) &amp;&amp; g1.getMatch().equals(this.getMatch()));</span>
+    }
+
+    public void incrementExploreMovesCommited() {
+<span class="nc" id="L47">        this.exploreMovesCommited++;</span>
+<span class="nc" id="L48">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

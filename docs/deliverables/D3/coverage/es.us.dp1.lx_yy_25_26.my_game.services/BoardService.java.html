@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BoardService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2025-2026-LI-1</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.lx_yy_25_26.my_game.services</a> &gt; <span class="el_source">BoardService.java</span></div><h1>BoardService.java</h1><pre class="source lang-java linenums">package es.us.dp1.lx_yy_25_26.my_game.services;
+
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.InvasionDto;
+import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
+import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
+import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardHexRepository;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardSectorRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+public class BoardService {
+
+    private final BoardHexRepository boardHexRepository;
+    private final BoardSectorRepository boardSectorRepository;
+    private final SectorTemplateService templateService;
+
+    @Autowired
+    public BoardService(BoardHexRepository boardHexRepository,
+                         BoardSectorRepository boardSectorRepository,
+<span class="fc" id="L35">                         SectorTemplateService templateService) {</span>
+<span class="fc" id="L36">        this.boardHexRepository = boardHexRepository;</span>
+<span class="fc" id="L37">        this.boardSectorRepository = boardSectorRepository;</span>
+<span class="fc" id="L38">        this.templateService = templateService;</span>
+<span class="fc" id="L39">    }</span>
+    @Transactional
+    public List&lt;BoardSector&gt; populateStandardLayout(Match match) {
+<span class="nc" id="L42">        List&lt;SectorTemplate&gt; allTemplates = templateService.getAllTemplates();</span>
+<span class="nc" id="L43">        List&lt;SectorTemplate&gt; sus = allTemplates.stream().sorted(Comparator.comparing(SectorTemplate::getName)).toList();</span>
+
+<span class="nc" id="L45">        List&lt;BoardSector&gt; createdSectors = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L46">        Integer[] temp = {0, 1, 2, 6, 7, 8};</span>
+<span class="nc" id="L47">        Collections.shuffle(Arrays.asList(temp));</span>
+<span class="nc" id="L48">        Integer[] boardIndexes = {temp[0], temp[1], temp[2], 3, 4, 5, temp[3], temp[4], temp[5]};</span>
+
+
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        for (int i = 0; i &lt; 9; i++) {</span>
+<span class="nc" id="L52">            SectorTemplate templateToInstall = sus.get(i);</span>
+<span class="nc" id="L53">            BoardSector newSector = new BoardSector();</span>
+<span class="nc" id="L54">            newSector.setMatch(match);</span>
+<span class="nc" id="L55">            newSector.setBoardIndex(boardIndexes[i]);</span>
+<span class="nc" id="L56">            newSector.setTemplateName(templateToInstall.getName());</span>
+<span class="nc" id="L57">            newSector.setFlippable(templateToInstall.isFlippable());</span>
+<span class="nc" id="L58">            boardSectorRepository.save(newSector);</span>
+
+<span class="nc" id="L60">            List&lt;BoardHex&gt; hexEntities = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">            for (SectorTemplate.HexDef hexDef : templateToInstall.getHexes()) {</span>
+<span class="nc" id="L62">                BoardHex hexEntity = new BoardHex();</span>
+<span class="nc" id="L63">                hexEntity.setSector(newSector);</span>
+<span class="nc" id="L64">                hexEntity.setHexDefX(hexDef.getX());</span>
+<span class="nc" id="L65">                hexEntity.setHexDefY(hexDef.getY());</span>
+<span class="nc" id="L66">                hexEntity.setLevel(hexDef.getLevel());</span>
+<span class="nc" id="L67">                hexEntity.setShips(0);</span>
+<span class="nc" id="L68">                hexEntity.setOwner(null);</span>
+<span class="nc" id="L69">                hexEntities.add(hexEntity);</span>
+<span class="nc" id="L70">            }</span>
+<span class="nc" id="L71">            boardHexRepository.saveAll(hexEntities);</span>
+
+<span class="nc" id="L73">            newSector.setHexes(hexEntities);</span>
+<span class="nc" id="L74">            createdSectors.add(newSector);</span>
+        }
+
+<span class="nc" id="L77">        match.setSectors(createdSectors);</span>
+<span class="nc" id="L78">        return createdSectors;</span>
+    }
+    @Transactional
+    public SectorDto getMatchSectorOrdering(int matchId, SectorDto sectorDto) {
+<span class="nc" id="L82">        List&lt;BoardSector&gt; boardSectors = boardSectorRepository.findByMatchIdOrderByBoardIndexAsc(matchId);</span>
+
+<span class="nc" id="L84">        Map&lt;String, SectorTemplate&gt; templateMap = templateService.getAllTemplates().stream()</span>
+<span class="nc" id="L85">            .collect(Collectors.toMap(SectorTemplate::getName, Function.identity()));</span>
+
+<span class="nc" id="L87">        List&lt;SectorTemplate&gt; orderedTemplates = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        for (BoardSector boardSector : boardSectors) {</span>
+<span class="nc" id="L89">            String templateName = boardSector.getTemplateName();</span>
+<span class="nc" id="L90">            SectorTemplate matchingTemplate = templateMap.get(templateName);</span>
+<span class="nc" id="L91">            orderedTemplates.add(matchingTemplate);</span>
+<span class="nc" id="L92">        }</span>
+
+<span class="nc" id="L94">        sectorDto.setBoardSectors(boardSectors);</span>
+<span class="nc" id="L95">        sectorDto.setSectorTemplates(orderedTemplates);</span>
+<span class="nc" id="L96">        return sectorDto;</span>
+    }
+    @Transactional
+    public void placeInitalShips(Match match, PlacingDto placingDto, User user) {
+<span class="nc" id="L100">        BoardHex hex = boardHexRepository.getById(placingDto.hexes().get(0).getId());</span>
+<span class="nc bnc" id="L101" title="All 6 branches missed.">        if (hex.checkOwnerOrEmptyHex(match.getGameplayer(user)) &amp;&amp; hex.checkOwnerSector(user, true) &amp;&amp; (hex.getLevel() == 1)) {</span>
+<span class="nc" id="L102">            hex.placeShips(match.getGameplayer(user), 2);</span>
+<span class="nc" id="L103">            boardHexRepository.save(hex);</span>
+        } else {
+<span class="nc" id="L105">            throw new AccessDeniedException(&quot;Not a valid hex selection&quot;);</span>
+        }
+<span class="nc" id="L107">    }</span>
+
+    @Transactional
+    public void placeExpandShips(PlacingDto placingDto, GamePlayer player){
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        for (BoardHex hex : placingDto.hexes()) {</span>
+<span class="nc" id="L112">            BoardHex hexx = boardHexRepository.getById(hex.getId());</span>
+<span class="nc bnc" id="L113" title="All 4 branches missed.">            if (hexx.checkOwnerHex(player) &amp;&amp; hexx.isSystemHex()) {</span>
+<span class="nc" id="L114">                hexx.placeShips(player, 1);</span>
+            } else {
+<span class="nc" id="L116">                throw new AccessDeniedException(&quot;You may not add ships to this hex&quot;);</span>
+            }
+<span class="nc" id="L118">        }</span>
+<span class="nc" id="L119">    }</span>
+
+    @Transactional
+    public void placeExploreShips(ExploreDto movement, GamePlayer player) {
+<span class="nc" id="L123">        List&lt;BoardHex&gt; boardHexes = orderHexesPath(boardHexRepository.findByIdIn(movement.path()), movement.path());</span>
+<span class="nc" id="L124">        BoardHex lastHex = boardHexes.get(boardHexes.size() - 1);</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">        if (!lastHex.getId().equals(movement.finalHexId())) {</span>
+<span class="nc" id="L126">            throw new IllegalArgumentException(&quot;The route must end at the specified finalHexId&quot;);</span>
+        }
+
+<span class="nc bnc" id="L129" title="All 2 branches missed.">        if (isValidPath(boardHexes)) {</span>
+<span class="nc" id="L130">            Map&lt;Integer, Integer&gt; states = movement.pathStates();</span>
+<span class="nc" id="L131">            int fleetSize = validatePathShipChanges(boardHexes, states, movement.finalHexId());</span>
+<span class="nc bnc" id="L132" title="All 4 branches missed.">            if (fleetSize != movement.finalFleetShips() || fleetSize &lt; 0) {</span>
+<span class="nc" id="L133">                throw new IllegalStateException(&quot;Invalid Fleet movements&quot;);</span>
+            }
+<span class="nc bnc" id="L135" title="All 2 branches missed.">            for (int i = 0; i &lt; boardHexes.size(); i++) {</span>
+<span class="nc" id="L136">                BoardHex curHex = boardHexes.get(i);</span>
+<span class="nc" id="L137">                int shipsRemainingOnHex = states.getOrDefault(curHex.getId(), 0);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">                if (i == 0) {</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">                    if (!curHex.checkOwnerHex(player)) {</span>
+<span class="nc" id="L140">                        throw new AccessDeniedException(&quot;You are not the Owner of the starting hex&quot;);</span>
+                    }
+                }
+<span class="nc bnc" id="L143" title="All 4 branches missed.">                if (i &gt;= 1 &amp;&amp; !curHex.checkOwnerOrEmptyHex(player)) {</span>
+<span class="nc" id="L144">                    throw new AccessDeniedException(&quot;You may not enter a hex occupied by another player&quot;);</span>
+                }
+
+<span class="nc bnc" id="L147" title="All 2 branches missed.">                if (curHex.getId().equals(movement.finalHexId())) {</span>
+<span class="nc" id="L148">                    shipsRemainingOnHex += movement.finalFleetShips();</span>
+<span class="nc" id="L149">                    int newExhaustedCount = curHex.getAlreadyMovedShips() + movement.finalFleetShips();</span>
+<span class="nc" id="L150">                    curHex.setAlreadyMovedShips(Math.min(newExhaustedCount, shipsRemainingOnHex));</span>
+<span class="nc" id="L151">                } else {</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">                    if (shipsRemainingOnHex &gt; curHex.getShips()) {</span>
+<span class="nc" id="L153">                        int droppedShips = shipsRemainingOnHex - curHex.getShips();</span>
+<span class="nc" id="L154">                        curHex.setAlreadyMovedShips(curHex.getAlreadyMovedShips() + droppedShips);</span>
+                    }
+<span class="nc bnc" id="L156" title="All 2 branches missed.">                    if (curHex.getAlreadyMovedShips() &gt; shipsRemainingOnHex) {</span>
+<span class="nc" id="L157">                        curHex.setAlreadyMovedShips(shipsRemainingOnHex);</span>
+                    }
+                }
+<span class="nc" id="L160">                curHex.setShips(shipsRemainingOnHex);</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">                if (shipsRemainingOnHex &gt; 0) {</span>
+<span class="nc" id="L162">                    curHex.setOwner(player);</span>
+                } else {
+<span class="nc bnc" id="L164" title="All 2 branches missed.">                    if (curHex.getOwner() == null) {</span>
+<span class="nc" id="L165">                        curHex.setOwner(null);</span>
+                    }
+                }
+            }
+<span class="nc" id="L169">        } else {</span>
+<span class="nc" id="L170">            throw new IllegalArgumentException(&quot;Hexes in path are not adjacent&quot;);</span>
+        }
+<span class="nc" id="L172">    }</span>
+
+    private int validatePathShipChanges (List&lt;BoardHex&gt; boardHexes, Map&lt;Integer, Integer&gt; states, int finalHexId){
+<span class="nc" id="L175">        int fleetSize = 0;</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        for (int i = 0; i &lt; boardHexes.size(); i++) {</span>
+<span class="nc" id="L177">            BoardHex current = boardHexes.get(i);</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">            if (!states.containsKey(current.getId())) {</span>
+<span class="nc" id="L179">                throw new IllegalArgumentException(&quot;Missing hex state for hex on path&quot;);</span>
+            }
+<span class="nc" id="L181">            int shipsRemainingOnHex = states.get(current.getId());</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">            if (shipsRemainingOnHex &lt; 0) {</span>
+<span class="nc" id="L183">                throw new IllegalStateException(&quot;Cannot leave negative ships on start hex&quot;);</span>
+            }
+
+<span class="nc" id="L186">            int shipsLeaving = current.getShips() - shipsRemainingOnHex;</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">            if (shipsLeaving &gt; 0) {</span>
+<span class="nc" id="L188">                int availableShips = current.getShips() - current.getAlreadyMovedShips();</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">                if (shipsLeaving &gt; availableShips) {</span>
+<span class="nc" id="L190">                    throw new AccessDeniedException(&quot;Cannot move exhausted ships&quot;);</span>
+                }
+            }
+
+<span class="nc bnc" id="L194" title="All 2 branches missed.">            if (i == 0) {</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">                if (current.getShips() &lt; shipsRemainingOnHex) {</span>
+<span class="nc" id="L196">                    throw new IllegalStateException(&quot;cannot add more ships to starting hex&quot;);</span>
+                }
+<span class="nc" id="L198">                fleetSize = current.getShips() - shipsRemainingOnHex;</span>
+            } else {
+<span class="nc" id="L200">                fleetSize += (current.getShips() - shipsRemainingOnHex);</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">                if (current.getId() == finalHexId){</span>
+<span class="nc" id="L202">                    return fleetSize;</span>
+                }
+            }
+        }
+<span class="nc" id="L206">        return fleetSize;</span>
+    }
+    private List&lt;BoardHex&gt; orderHexesPath(List&lt;BoardHex&gt; boardHexes, List&lt;Integer&gt; route) {
+<span class="nc" id="L209">        Map&lt;Integer, BoardHex&gt; hexMap = boardHexes.stream()</span>
+<span class="nc" id="L210">            .collect(Collectors.toMap(BoardHex::getId, Function.identity()));</span>
+<span class="nc" id="L211">        List&lt;BoardHex&gt; path = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L212" title="All 2 branches missed.">        for (Integer id : route) {</span>
+<span class="nc" id="L213">            BoardHex hex = hexMap.get(id);</span>
+<span class="nc bnc" id="L214" title="All 2 branches missed.">            if (hex == null) {</span>
+<span class="nc" id="L215">                throw new IllegalArgumentException(&quot;Invalid hex id &quot; + id);</span>
+            }
+<span class="nc" id="L217">            path.add(hex);</span>
+<span class="nc" id="L218">        }</span>
+<span class="nc" id="L219">        return path;</span>
+    }
+    public boolean isValidPath(List&lt;BoardHex&gt; path) {
+<span class="nc bnc" id="L222" title="All 2 branches missed.">        for (int i = 1; i &lt; path.size(); i++) {</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">            if (!path.get(i - 1).isAdjacent(path.get(i))){</span>
+<span class="nc" id="L224">                return false;</span>
+            }
+        }
+<span class="nc" id="L227">        return true;</span>
+    }
+
+    @Transactional
+    public void resolveExterminateInvasions(Match match, GamePlayer attacker, ExterminateDto exterminateDto) {
+<span class="nc bnc" id="L232" title="All 6 branches missed.">        if (exterminateDto == null || exterminateDto.invasions() == null || exterminateDto.invasions().isEmpty()) {</span>
+<span class="nc" id="L233">            throw new IllegalArgumentException(&quot;No invasions provided&quot;);</span>
+        }
+<span class="nc bnc" id="L235" title="All 2 branches missed.">        for (InvasionDto invasion : exterminateDto.invasions()) {</span>
+<span class="nc" id="L236">            resolveSingleInvasion(match, attacker, invasion);</span>
+<span class="nc" id="L237">        }</span>
+<span class="nc" id="L238">    }</span>
+
+    private void resolveSingleInvasion(Match match, GamePlayer attacker, InvasionDto invasion) {
+
+<span class="nc" id="L242">        BoardHex target = boardHexRepository.getById(invasion.targetHexId());</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">        if (target == null) {</span>
+<span class="nc" id="L244">            throw new IllegalArgumentException(&quot;Target hex not found&quot;);</span>
+        }
+<span class="nc bnc" id="L246" title="All 4 branches missed.">        if (target.getSector() == null || target.getSector().getMatch() == null</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">            || !target.getSector().getMatch().getId().equals(match.getId())) {</span>
+<span class="nc" id="L248">            throw new AccessDeniedException(&quot;Target hex does not belong to this match&quot;);</span>
+        }
+<span class="nc bnc" id="L250" title="All 2 branches missed.">        if (target.getLevel() &lt;= 0) {</span>
+<span class="nc" id="L251">            throw new IllegalArgumentException(&quot;Target hex is not a system&quot;);</span>
+        }
+<span class="nc bnc" id="L253" title="All 4 branches missed.">        if (target.getOwner() != null &amp;&amp; target.getOwner().equals(attacker)) {</span>
+<span class="nc" id="L254">            throw new AccessDeniedException(&quot;You cannot invade a system you already control&quot;);</span>
+        }
+
+<span class="nc" id="L257">        Map&lt;Integer, Integer&gt; attackersByHex = invasion.attackingShipsPerSourceHex();</span>
+<span class="nc bnc" id="L258" title="All 4 branches missed.">        if (attackersByHex == null || attackersByHex.isEmpty()) {</span>
+<span class="nc" id="L259">            throw new IllegalArgumentException(&quot;No attacking ships provided&quot;);</span>
+        }
+
+<span class="nc" id="L262">        int totalAttack = 0;</span>
+<span class="nc" id="L263">        List&lt;BoardHex&gt; sourceHexes = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L265" title="All 2 branches missed.">        for (Map.Entry&lt;Integer, Integer&gt; entry : attackersByHex.entrySet()) {</span>
+<span class="nc" id="L266">            Integer sourceHexId = entry.getKey();</span>
+<span class="nc" id="L267">            int shipsToSend = entry.getValue();</span>
+<span class="nc bnc" id="L268" title="All 2 branches missed.">            if (shipsToSend &lt;= 0) {</span>
+<span class="nc" id="L269">                continue;</span>
+            }
+
+<span class="nc" id="L272">            BoardHex source = boardHexRepository.getById(sourceHexId);</span>
+<span class="nc bnc" id="L273" title="All 2 branches missed.">            if (source == null) {</span>
+<span class="nc" id="L274">                throw new IllegalArgumentException(&quot;Source hex not found&quot;);</span>
+            }
+<span class="nc bnc" id="L276" title="All 4 branches missed.">            if (source.getSector() == null || source.getSector().getMatch() == null</span>
+<span class="nc bnc" id="L277" title="All 2 branches missed.">                || !source.getSector().getMatch().getId().equals(match.getId())) {</span>
+<span class="nc" id="L278">                throw new AccessDeniedException(&quot;Source hex does not belong to this match&quot;);</span>
+            }
+<span class="nc bnc" id="L280" title="All 4 branches missed.">            if (source.getOwner() == null || !source.getOwner().equals(attacker)) {</span>
+<span class="nc" id="L281">                throw new AccessDeniedException(&quot;You do not control one of the attacking hexes&quot;);</span>
+            }
+<span class="nc bnc" id="L283" title="All 2 branches missed.">            if (source.getShips() &lt; shipsToSend) {</span>
+<span class="nc" id="L284">                throw new IllegalArgumentException(&quot;Not enough ships in one of the attacking hexes&quot;);</span>
+            }
+
+<span class="nc" id="L287">            source.setShips(source.getShips() - shipsToSend);</span>
+<span class="nc" id="L288">            sourceHexes.add(source);</span>
+<span class="nc" id="L289">            totalAttack += shipsToSend;</span>
+<span class="nc" id="L290">        }</span>
+
+<span class="nc bnc" id="L292" title="All 2 branches missed.">        if (totalAttack == 0) {</span>
+<span class="nc" id="L293">            return;</span>
+        }
+
+<span class="nc" id="L296">        GamePlayer defenderOwner = target.getOwner();</span>
+<span class="nc" id="L297">        int defenderShips = target.getShips();</span>
+
+<span class="nc bnc" id="L299" title="All 4 branches missed.">        if (defenderOwner == null || defenderShips == 0) {</span>
+<span class="nc" id="L300">            target.setOwner(attacker);</span>
+<span class="nc" id="L301">            target.setShips(totalAttack);</span>
+        } else {
+<span class="nc" id="L303">            int casualties = Math.min(totalAttack, defenderShips);</span>
+<span class="nc" id="L304">            totalAttack -= casualties;</span>
+<span class="nc" id="L305">            defenderShips -= casualties;</span>
+
+<span class="nc bnc" id="L307" title="All 4 branches missed.">            if (totalAttack == 0 &amp;&amp; defenderShips == 0) {</span>
+<span class="nc" id="L308">                target.setOwner(null);</span>
+<span class="nc" id="L309">                target.setShips(0);</span>
+<span class="nc bnc" id="L310" title="All 2 branches missed.">            } else if (totalAttack &gt; 0) {</span>
+<span class="nc" id="L311">                target.setOwner(attacker);</span>
+<span class="nc" id="L312">                target.setShips(totalAttack);</span>
+            } else {
+<span class="nc" id="L314">                target.setOwner(defenderOwner);</span>
+<span class="nc" id="L315">                target.setShips(defenderShips);</span>
+            }
+        }
+
+<span class="nc" id="L319">    }</span>
+
+
+}
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Match.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2025-2026-LI-1</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.lx_yy_25_26.my_game.entities</a> &gt; <span class="el_source">Match.java</span></div><h1>Match.java</h1><pre class="source lang-java linenums">package es.us.dp1.lx_yy_25_26.my_game.entities;
+
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
+import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Getter
+@Setter
+@Entity
+<span class="fc" id="L22">public class Match extends NamedEntity {</span>
+    public static final int COMMAND_COUNT = 3;
+    public static final int MAX_PLAYERS = 3;
+    public static final int MAX_PERFORM_INDEX = 2;
+    public static final int MAX_ROUND = 9;
+    public static final int MAX_INITIAL_ROUNDS = 2;
+    public static final int MAX_FLEET_MOVEMENTS = 3;
+
+    LocalDateTime start;
+    LocalDateTime finish;
+    String password;
+    @ManyToOne
+    @JoinColumn(name = &quot;creator_id&quot;)
+    User creator;
+
+<span class="fc" id="L37">    @OneToMany(mappedBy = &quot;match&quot;, cascade = CascadeType.ALL, orphanRemoval = true)</span>
+    List&lt;GamePlayer&gt; players = new ArrayList&lt;&gt;();
+
+    @Enumerated(EnumType.STRING)
+    private GamePhase phase;
+    private int round;
+    private int placementRound;
+    private int startPlayerIndex;
+    private int currentPerformIndex;
+<span class="fc" id="L46">    private int cardIndex = 0;</span>
+
+<span class="fc" id="L48">    @OneToMany(mappedBy = &quot;match&quot;, cascade = CascadeType.ALL)</span>
+    @OrderBy(&quot;boardIndex ASC&quot;)
+    private List&lt;BoardSector&gt; sectors = new ArrayList&lt;&gt;();
+
+    public boolean equals (Match m1){
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (m1 == null) return false;</span>
+<span class="nc" id="L54">        return (m1.getId().equals(this.getId()));</span>
+    }
+
+    public void addPlayer(User user) {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (this.phase != GamePhase.LOBBY) {</span>
+<span class="fc" id="L59">            throw new IllegalStateException(&quot;Match is not in LOBBY phase.&quot;);</span>
+        }
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (this.players.size() &gt;= 3) {</span>
+<span class="fc" id="L62">            throw new MatchFullException(&quot;Game already full&quot;);</span>
+        }
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (this.players.stream().anyMatch(gp -&gt; gp.getUser().equals(user))) {</span>
+<span class="fc" id="L65">            throw new IllegalStateException(&quot;Player already added&quot;);</span>
+        }
+<span class="fc" id="L67">        GamePlayer gamePlayer = new GamePlayer();</span>
+<span class="fc" id="L68">        gamePlayer.setUser(user);</span>
+<span class="fc" id="L69">        gamePlayer.setName(user.getUsername());</span>
+<span class="fc" id="L70">        gamePlayer.setPerformIndex(players.size());</span>
+<span class="fc" id="L71">        gamePlayer.setMatch(this);</span>
+<span class="fc" id="L72">        gamePlayer.setScore(0);</span>
+<span class="fc" id="L73">        gamePlayer.setColour(Colour.values()[players.size()]);</span>
+<span class="fc" id="L74">        this.players.add(gamePlayer);</span>
+<span class="fc" id="L75">    }</span>
+
+    public void removePlayer(User user) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (this.phase != GamePhase.LOBBY) {</span>
+<span class="fc" id="L79">            throw new IllegalStateException(&quot;Match is not in LOBBY phase.&quot;);</span>
+        }
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (this.players.stream().noneMatch(gp -&gt; gp.getUser().equals(user))) {</span>
+<span class="fc" id="L82">            throw new IllegalStateException(&quot;Player not in match&quot;);</span>
+        }
+<span class="fc" id="L84">        this.players.removeIf(gp -&gt; gp.getUser().equals(user));</span>
+<span class="fc" id="L85">    }</span>
+    public GamePlayer getGameplayer(User user){
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (GamePlayer gp : this.players) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (gp.getUser().equals(user)) {</span>
+<span class="fc" id="L89">                return gp;</span>
+            }
+<span class="fc" id="L91">        }</span>
+<span class="fc" id="L92">        return null;</span>
+    }
+    public boolean isInPerformPhase(){
+<span class="fc bfc" id="L95" title="All 6 branches covered.">        return (phase.equals(GamePhase.PERFORM_EXPAND) || phase.equals(GamePhase.PERFORM_EXPLORE) || phase.equals(GamePhase.PERFORM_EXTERMINATE));</span>
+    }
+
+    private GamePlayer calculateNextPlayer(List&lt;GamePlayer&gt; players, int cardIndex) {
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (cardIndex &gt;= 3) throw new IllegalStateException(&quot;Invalid card index&quot;);</span>
+<span class="fc" id="L100">        Optional&lt;GamePlayer&gt; gamePlayer = players.stream().filter(p -&gt; p.getPlan().get(cardIndex).equals(CommandType.EXPAND)).findFirst();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (gamePlayer.isPresent()) {</span>
+<span class="fc" id="L102">            return gamePlayer.get();</span>
+        }
+<span class="fc" id="L104">        gamePlayer = players.stream().filter(p -&gt; p.getPlan().get(cardIndex).equals(CommandType.EXPLORE)).findFirst();</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (gamePlayer.isPresent()) {</span>
+<span class="fc" id="L106">            return gamePlayer.get();</span>
+        }
+<span class="fc" id="L108">        gamePlayer = players.stream().filter(p -&gt; p.getPlan().get(cardIndex).equals(CommandType.EXTERMINATE)).findFirst();</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">        if (gamePlayer.isPresent()) {</span>
+<span class="fc" id="L110">            return gamePlayer.get();</span>
+        }
+<span class="nc" id="L112">        throw new IllegalStateException(&quot;Card Selection not alright&quot;);</span>
+    }
+    private int getPlayerIndex(GamePlayer gamePlayer) {
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">        for (int i = 0; i &lt; players.size(); i++) {</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (gamePlayer.getId().equals(players.get(i).getId())) {</span>
+<span class="fc" id="L117">                return i;</span>
+            }
+        }
+<span class="nc" id="L120">        return -1;</span>
+    }
+
+    public void updatePlayerOrder(){
+<span class="fc" id="L124">        GamePlayer first = calculateNextPlayer(new ArrayList&lt;&gt;(players), cardIndex);</span>
+<span class="fc" id="L125">        GamePlayer second = calculateNextPlayer(</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            new ArrayList&lt;&gt;(players).stream().filter(p -&gt; !p.getId().equals(first.getId())).toList(),</span>
+            cardIndex
+        );
+<span class="fc" id="L129">        GamePlayer third = calculateNextPlayer(</span>
+<span class="fc bfc" id="L130" title="All 4 branches covered.">            new ArrayList&lt;&gt;(players).stream().filter(p -&gt; !p.getId().equals(first.getId()) &amp;&amp; !p.getId().equals(second.getId())).toList(),</span>
+            cardIndex
+        );
+<span class="fc" id="L133">        players.get(getPlayerIndex(first)).setPerformIndex(0);</span>
+<span class="fc" id="L134">        players.get(getPlayerIndex(second)).setPerformIndex(1);</span>
+<span class="fc" id="L135">        players.get(getPlayerIndex(third)).setPerformIndex(2);</span>
+<span class="fc" id="L136">    }</span>
+
+    public void updatePhase(){
+<span class="fc" id="L139">        GamePlayer currentPlayer = getCurrentPlayer();</span>
+<span class="pc bpc" id="L140" title="1 of 4 branches missed.">        switch (currentPlayer.getPlan().get(cardIndex)){</span>
+<span class="fc" id="L141">            case EXPAND -&gt; setPhase(GamePhase.PERFORM_EXPAND);</span>
+<span class="fc" id="L142">            case EXPLORE -&gt; setPhase(GamePhase.PERFORM_EXPLORE);</span>
+<span class="fc" id="L143">            case EXTERMINATE -&gt;  setPhase(GamePhase.PERFORM_EXTERMINATE);</span>
+<span class="nc" id="L144">            default -&gt; throw new IllegalStateException(&quot;Invalid phase&quot;);</span>
+        }
+<span class="fc" id="L146">    }</span>
+    public GamePlayer getCurrentPlayer(){
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        return players.stream().filter(p -&gt; p.getPerformIndex() == currentPerformIndex).findFirst().orElseThrow(IllegalStateException::new);</span>
+    }
+
+    public void updatePerformIndex() {
+<span class="fc bfc" id="L152" title="All 4 branches covered.">        if (round &gt; MAX_ROUND || currentPerformIndex &gt; MAX_PERFORM_INDEX) {</span>
+<span class="fc" id="L153">            throw new IllegalStateException(&quot;Illegal round or perform index&quot;);</span>
+        }
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (currentPerformIndex == MAX_PERFORM_INDEX){</span>
+<span class="fc" id="L156">            round++;</span>
+<span class="fc" id="L157">            currentPerformIndex = 0;</span>
+<span class="fc" id="L158">            updatePlayerOrder();</span>
+        } else {
+<span class="fc" id="L160">            currentPerformIndex++;</span>
+        }
+<span class="fc" id="L162">        updatePhase();</span>
+<span class="fc" id="L163">    }</span>
+    public Match incrementInitialPerformIndex() {
+<span class="fc bfc" id="L165" title="All 6 branches covered.">        if (this.placementRound &gt;= MAX_INITIAL_ROUNDS || this.currentPerformIndex &gt; MAX_PERFORM_INDEX || this.phase != GamePhase.INITIAL_PLACING) {</span>
+<span class="fc" id="L166">            throw new IllegalStateException(&quot;An error occured&quot;);</span>
+        }
+<span class="fc bfc" id="L168" title="All 4 branches covered.">        if ((this.placementRound == 1 &amp;&amp; this.currentPerformIndex == 0)){ // means placement is complete</span>
+<span class="fc" id="L169">            this.phase = GamePhase.PLAN;</span>
+<span class="pc bpc" id="L170" title="1 of 4 branches missed.">        } else if (this.placementRound == 0 &amp;&amp; this.currentPerformIndex == MAX_PERFORM_INDEX) {</span>
+<span class="nc" id="L171">            this.placementRound = 1;</span>
+        } else {
+<span class="fc bfc" id="L173" title="All 2 branches covered.">            if (this.placementRound == 1) {</span>
+<span class="fc" id="L174">                this.currentPerformIndex -= 1;</span>
+            } else {
+<span class="fc" id="L176">                this.currentPerformIndex += 1;</span>
+            }
+        }
+<span class="fc" id="L179">        return this;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

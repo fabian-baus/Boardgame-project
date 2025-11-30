@@ -180,6 +180,7 @@ public class Match extends NamedEntity {
 
     public List<Integer> getScoredSectorIds() {
         return this.scoredSectorIds;
+    }
     public Match incrementInitialPerformIndex() {
         if (this.placementRound >= MAX_INITIAL_ROUNDS || this.currentPerformIndex > MAX_PERFORM_INDEX || this.phase != GamePhase.INITIAL_PLACING) {
             throw new IllegalStateException("An error occured");
