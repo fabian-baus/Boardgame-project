@@ -64,10 +64,6 @@ https://gii-is-dp1.github.io/group-project-seed/deliverables/D3/status/#behavior
 The test coverage report can be accessed [here](
 https://gii-is-dp1.github.io/group-project-seed/deliverables/D3/coverage/).
 
-*Important note for students:*  
-Before submitting the project, you must modify the URLs so that they are linked to your specific project repository.  
-Currently, they point to the _gii-is-DP1/group-project-seed_ repository.
-
 | User Story | Test Class | Description | Status | Type |
 |:---|:---|:---|:---|:---|
 | [HU-01: Edit Profile](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/62) | `UserControllerTests` | Verifies `shouldUpdateUser`. Tests that user details can be modified and saved via the API. | Implemented | Integration (Controller) |
