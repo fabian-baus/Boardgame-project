@@ -130,7 +130,7 @@ public class BoardService {
             Map<Integer, Integer> states = movement.pathStates();
             int fleetSize = validatePathShipChanges(boardHexes, states, movement.finalHexId());
             if (fleetSize != movement.finalFleetShips() || fleetSize < 0) {
-                throw new IllegalStateException("Invalid Fleet movements");
+                throw new IllegalStateException("Invalid Fleet movements " + fleetSize + " vs " + movement.finalFleetShips());
             }
             for (int i = 0; i < boardHexes.size(); i++) {
                 BoardHex curHex = boardHexes.get(i);
