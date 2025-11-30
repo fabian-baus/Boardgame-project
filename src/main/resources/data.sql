@@ -143,13 +143,3 @@ INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_pla
                                                                                                                  (283, 28, 4, 7, 2, 0, NULL, 0),
                                                                                                                  (284, 28, 4, 8, 1, 0, NULL, 0),
                                                                                                                  (285, 28, 5, 8, 1, 0, NULL, 0);
-
-INSERT INTO friend_requests (id, sender_id, receiver_id, status) VALUES (1, 5, 4, 'PENDING'); -- MFG6187 -> player1
-INSERT INTO friend_requests (id, sender_id, receiver_id, status) VALUES (2, 6, 4, 'PENDING'); -- FJK5023 -> player1
-
-INSERT INTO friendships (user_id, friend_id) VALUES (4,5); -- player1 & MFG6187 are friends
-INSERT INTO friendships (user_id, friend_id) VALUES (5,4); -- MFG6187 & player1 are friends
-INSERT INTO friendships (user_id, friend_id) VALUES (4,6); -- player1 & FJK5023 are friends
-INSERT INTO friendships (user_id, friend_id) VALUES (6,4); -- FJK5023 & player1 are friends
-INSERT INTO friendships (user_id, friend_id) VALUES (5,6); -- MFG6187 & FJK5023 are friends
-INSERT INTO friendships (user_id, friend_id) VALUES (6,5); -- FJK5023 & MFG6187 are friends

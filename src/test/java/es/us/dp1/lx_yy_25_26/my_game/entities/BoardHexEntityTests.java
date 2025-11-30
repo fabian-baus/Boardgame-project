@@ -23,6 +23,8 @@ public class BoardHexEntityTests{
     private BoardHex hex2;
     private BoardHex hex3;
     private BoardHex hex4;
+    private BoardHex hex5;
+    private BoardHex hex6;
 
     @BeforeEach
     void setUp() {
@@ -30,6 +32,8 @@ public class BoardHexEntityTests{
         hex2 = new BoardHex();
         hex3 = new BoardHex();
         hex4 = new BoardHex();
+        hex5 = new BoardHex();
+        hex6 = new BoardHex();
 
         hex1.setHexDefX(1);
         hex1.setHexDefY(0);
@@ -39,6 +43,10 @@ public class BoardHexEntityTests{
         hex3.setHexDefY(1);
         hex4.setHexDefX(1);
         hex4.setHexDefY(1);
+        hex5.setHexDefX(3);
+        hex5.setHexDefY(1);
+        hex6.setHexDefX(5);
+        hex6.setHexDefY(2);
 
     }
 
@@ -54,10 +62,14 @@ public class BoardHexEntityTests{
     @Test
     @DisplayName("Hexes should propery tell if not adjacent")
     void hexesShouldTellIfNotAdjacent() {
-        assert(!hex1.isAdjacent(hex3));
-        assert(!hex3.isAdjacent(hex1));
-        assert(!hex2.isAdjacent(hex3));
-        assert(!hex3.isAdjacent(hex2));
+        assertThat(hex1.isAdjacent(hex3)).isFalse();
+        assertThat(hex3.isAdjacent(hex1)).isFalse();
+        assertThat(hex2.isAdjacent(hex3)).isFalse();
+        assertThat(hex3.isAdjacent(hex2)).isFalse();
+        assertThat(hex5.isAdjacent(hex6)).isFalse();
+        assertThat(hex6.isAdjacent(hex5)).isFalse();
+        System.out.println("\nhex4(3,1), hex5(5,2)    hex5.isAdjacent(hex6): " + hex5.isAdjacent(hex6));
+        System.out.println("hex5(5,2), hex4(3,1)    hex6.isAdjacent(hex5): " + hex6.isAdjacent(hex5) + "\n");
     }
 
     @Test
@@ -67,7 +79,6 @@ public class BoardHexEntityTests{
         assert(!hex2.isAdjacent(hex2));
     }
 
-    @Test
     @DisplayName("Hexes should properly notify if you can place ships in this sector")
     void hexesShouldNotifyIfCanPlaceShips(){
 

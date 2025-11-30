@@ -157,7 +157,7 @@ class BoardServiceTests {
     }
 
     @Test
-    void testPlaceExplorShips() {
+    void testPlaceExploreShips() {
         Match match = new Match();
         match.setId(2);
         GamePlayer player = new GamePlayer();
