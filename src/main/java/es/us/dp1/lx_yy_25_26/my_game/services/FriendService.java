@@ -89,5 +89,12 @@ public class FriendService {
         friendshipRepository.deleteByUserAndFriend(user, friend);
         friendshipRepository.deleteByUserAndFriend(friend, user);
     };
+
+    @Transactional
+    public boolean areFriends(String username1, String username2) {
+        User user1 = userRepository.findByUsername(username1).orElseThrow();
+        User user2 = userRepository.findByUsername(username2).orElseThrow();
+        return friendshipRepository.existsByUserAndFriend(user1, user2);
+    }
 }
 
