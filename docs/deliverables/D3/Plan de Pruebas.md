@@ -1,15 +1,18 @@
 # Test Plan
-
-**Course:** Design and Testing (Bachelor’s Degree in Software Engineering, University of Seville)  
-**Academic Year:** <!-- e.g., 2025/2026 -->  
-**Group/Team:** <!-- e.g., L4-03 Team 33 -->  
-**Project Name:** <!-- e.g., Petris -->  
-**Repository:** <!-- repo URL -->  
-**Members (max. 6):** <!-- Full Name (US-Id / @us.es email) -->
-
+**Course:** Diseño y Pruebas (Grado en Ingeniería del Software, Universidad de Sevilla)  
+**Academic year:** 2025/2026
+**Group:** LI-01
+**Project Name:** Pocket Imperium  
+**Repository:** https://github.com/gii-is-DP1/dp1-2025-2026-li-1/
+**Members (máx. 6):**
+Kim Sacher (kimsac@alum.us.es
+Luc Henry Hirte (luchir@alum.es.us)
+Fabian Baus (fabbau@alum.es.us)
+Anca Stanoev (ancsta@alum.us.es)
+Tyler Kelsey (not existing)
 ## 1. Introduction
 
-This document describes the test plan for the **[Project Name]** project developed within the course **Design and Testing 1** by group **LX-XY**.  
+This document describes the test plan for the Game **Pocket Imperium** developed within the course **Design and Testing 1** by group **LI-01**.  
 The objective of this test plan is to ensure that the developed software meets the requirements specified in the user stories and that the necessary tests have been carried out to validate its functionality.
 
 ## 2. Scope
@@ -18,17 +21,15 @@ The scope of this test plan includes:
 
 - Unit tests.
     - Backend unit tests, including service and repository tests.
-    - Frontend unit tests: testing the JavaScript functions created in the frontend.
-    - User interface unit tests: testing the UI of our frontend components.
-- Integration tests. In our case, mainly controller tests that will also be executed using JUnit.
-
+    - Controller tests executed using JUnit and MockMvc.
+  
 ## 3. Testing Strategy
 
 ### 3.1 Types of Tests
 
 #### 3.1.1 Unit Tests
 Unit tests will be performed to verify the correct operation of individual software components.  
-Automated testing tools such as **JUnit** for backend and **Jest** for frontend will be used.
+Automated testing tools such as JUnit and Mockito are used to isolate dependencies.
 
 #### 3.1.2 Integration Tests
 Integration tests will focus on evaluating the interaction between the different system modules or components.  
@@ -41,11 +42,12 @@ We will perform them at the API level, testing our Spring controllers.
 - **JUnit**: Framework for unit testing.
 - **Jacoco**: Generates code coverage reports. When running the `maven install` command, the coverage report is copied to the subfolder `/docs/deliverables/D3/coverage` in the repository (it can be viewed by opening the `index.html` file in that directory).
 - **Allure**: Generates reports showing the status of the latest test executions. It allows grouping tests by module/epic and feature. When running the `maven install` command, the status report is copied to the subfolder `/docs/deliverables/D3/status` (viewable via `index.html` in that directory).
-- **Jest**: Framework for unit testing in JavaScript.
-- **React-test**: Library for creating unit tests for React components.
+- **Mockito**: For mocking dependencies in unit tests.
+- **AssertJ**: For fluent assertions.
+
 
 ### 4.2 Testing Environment
-Tests will be executed in the development environment and, eventually, in the test environment of the continuous integration server.
+Tests will be executed in the development environment and, eventually, in the test environment of the continuous integration server. This is currently planned to be done via an automated pipeline using GitHub Actions.
 
 ## 5. Test Planning
 
@@ -61,20 +63,40 @@ https://gii-is-dp1.github.io/group-project-seed/deliverables/D3/coverage/).
 Before submitting the project, you must modify the URLs so that they are linked to your specific project repository.  
 Currently, they point to the _gii-is-DP1/group-project-seed_ repository.
 
-| User Story | Test | Description | Status | Type |
-|-------------|------|-------------|--------|------|
-| [HU-02: User Login](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/63) | UT-01: LoginControllerTest | Verifies that a player can log in successfully with valid credentials and sees an error for invalid ones. | Planned | Backend unit test (controller) |
-| [HU-04: Create Game Session](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/65) | UT-02: GameSessionServiceTest | Ensures that creating a new game session generates a unique code and initializes the lobby correctly. | Planned | Backend integration test (service + repository) |
-| [HU-05: Join Game Session](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/66) | UT-03: JoinSessionControllerTest | Checks that a player can join an existing session and that all participants see the updated lobby. | Planned | Backend unit test (controller) |
-| [HU-07: Manage Turn Actions](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/68) | UT-04: GameActionServiceTest | Validates that player actions are processed in the correct order and the game state updates properly. | Planned | Backend unit test (game logic) |
-| [HU-18: Game End Detection](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/79) | UT-05: GameEndLogicTest | Tests that the system detects when the game has ended and triggers scoring and result display. | Planned | Backend unit test (rules logic) |
-## 6. Acceptance Criteria
+| User Story | Test Class | Description | Status | Type |
+|:---|:---|:---|:---|:---|
+| [HU-01: Edit Profile](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/62) | `UserControllerTests` | Verifies `shouldUpdateUser`. Tests that user details can be modified and saved via the API. | Implemented | Integration (Controller) |
+| [HU-02: User Login](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/63) | `AuthControllerTests` | Verifies `shouldAuthenticateUser` and `shouldValidateToken`. Ensures JWT generation and credential validation. | Implemented | Integration (Controller) |
+| [HU-03: User Logout](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/64) | `AuthControllerTests` | No tests for logout functionality. | Planned | Integration (Controller) |
+| [HU-04: Create Game Session](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/65) | `MatchServiceTests` | Verifies `shouldSaveMatch` and `startMatchCorrect`. Tests the creation and persistence of a match entity. | Implemented | Unit (Service) |
+| [HU-05: Join Game Session](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/66) | `MatchServiceTests` | Verifies `successfullyJoinMatchAfterValidation` and `joinMatchWithWrongPassword`. Checks lobby logic and password protection. | Implemented | Unit (Service) |
+| [HU-06: Choose Card Order](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/67) | `MatchServiceTests` | Verifies `submitPlanWithValidCommands` and `submitPlanWithInvalidCommands`. Ensures players can submit plans and inputs are validated. | Implemented | Unit (Service) |
+| [HU-07: Manage Turn Actions](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/68) | `BoardServiceTests` & `MatchServiceExterminateIT` | Validates `placeExpandShips`, `placeExploreShips` (Move), and `performStepExterminate` (Battle). Covers the core "Plan-Perform" loop. | Implemented | Integration (Service) |
+| [HU-08: View Game State](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/69) | `MatchServiceTests` | Verifies `GetMatchTests`. Ensures the system returns the correct match object and board state to the requesting player. | Implemented | Unit (Service) |
+| [HU-09: Spectator Mode](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/70) | `MatchServiceTests` | No tests for spectator mode. | Planned | Unit (Service) |
+| [HU-10: Friend Management](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/71) | `FriendServiceTests` | Verifies `shouldSendFriendRequest`, `shouldAcceptFriendRequest`, and `shouldReturnFriendsList`. Covers the entire friendship lifecycle. | Implemented | Unit (Service) |
+| [HU-11: Game Invitations](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/72) | `FriendServiceTests` | No tests for game invitations. | Planned | Unit (Service) |
+| [HU-12: View Statistics](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/73) | `UserServiceTests` | No tests for statistics calculation. | Planned | Unit (Service) |
+| [HU-13: View Global Rankings](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/74) | `UserServiceTests` | No tests for global rankings. | Planned | Unit (Service) |
+| [HU-14: Achievements Display](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/75) | `UserServiceTests` | No tests for achievement display logic. | Planned | Unit (Service) |
+| [HU-15: Admin: User Management](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/76) | `UserControllerTests` | Verifies `shouldDeleteOtherUser` and `shouldFindAll`. Ensures Admins can view and remove users. | Implemented | Integration (Controller) |
+| [HU-16: Admin: Achievement Criteria Management](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/77) | `UserControllerTests` | No tests for achievement criteria management. | Planned | Integration (Controller) |
+| [HU-17: Parallel Games Support](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/78) | `MatchServiceTests` | No tests for parallel game concurrency. | Planned | Unit (Service) |
+| [HU-18: Game End Detection](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/79) | `MatchServiceExploitIT` | Verifies `exploitFlow_shouldEndGameEarlyIfShipsAreEliminated`. Tests the detection of elimination conditions and transitioning to `FINISHED` phase. | Implemented | Integration (Service) |
+| [HU-19: Notifications](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/80) | `ChatServiceTests` | No tests for system notifications. | Planned | Unit (Service) |
+| [HU-20: Game History](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/81) | `MatchServiceTests` | No tests for game history archiving. | Planned | Unit (Service) |
+| [HU-21: User Registration](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/120) | `AuthControllerTests` | Verifies `shouldRegisterUser`. Tests that a new user can successfully create an account with valid data. | Implemented | Integration (Controller) |
+| [HU-22: In-Game and Global Chat](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/121) | `ChatControllerTests` | Verifies `testSendGlobalMessage` and `testSendPrivateMessage`. Ensures players can exchange messages in real-time. | Implemented | Integration (Controller) |
+| [HU-23: Initial Ship Placement](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/122) | `BoardServiceTests` | Verifies `testPlaceInitialShips`. Ensures valid starting positions and unit counts before the main game loop begins. | Implemented | Integration (Service) |
+| [HU-24: Lobby Management](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/123) | `MatchServiceTests` | Verifies `exitMatchRemovesPlayer` and `removePlayerRemovesPlayer`. Validates logic for players leaving and hosts kicking users. | Implemented | Unit (Service) |
+| [HU-25: Exploit Phase](https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/124) | `MatchServiceExploitIT` | Verifies `exploitFlow_shouldProcessSustainSelectScore...`. Tests the specific logic for ship sustenance limits and scoring calculations. | Implemented | Integration (Service) |
 
+## 6. Acceptance Criteria
 - All unit tests must pass successfully before the final delivery of the project.
+- A pipeline must be established to automatically run tests upon pull requests, to ensure only working code is pushed to the repository.
 - Code coverage must be at least 70%.
 - There must be no critical failures in integration tests or core functionality.
 
 ## 7. Conclusion
 
-This test plan establishes the structure and criteria necessary to ensure the quality of the developed software.  
-It is the responsibility of the development and testing team to follow this plan to guarantee the delivery of a functional and error-free product.
+This test plan establishes the structure and criteria necessary to ensure the quality of Pocket Imperium. The tests implemented cover the critical business rules of the game (Actions, Phases, and Scoring) as well as the User management system. While some auxiliary features (Achievements, Rankings) have partial test coverage via their parent entities, the core gameplay loop is heavily tested via both Unit and Integration strategies.

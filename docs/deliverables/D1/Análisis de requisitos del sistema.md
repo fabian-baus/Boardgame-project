@@ -341,7 +341,80 @@ Below are all the user stories to be implemented:
 |The system lists previous games, results, points, and moves of all players in a readable format for review and analysis.|
 
 
+---
 
+### HU-21: User Registration (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/120)
+|Description|
+|-----------|
+|As a Guest, I want to register a new account so that I can become a Player and participate in games.|
+
+|Mockups|
+|--------|
+|-|
+
+|Interactions|
+|------------|
+|Guest navigates to the “Sign Up” page, enters valid details (username, password, name, etc.), and clicks "Register". The system validates the input, creates the account with "PLAYER" authority, and redirects the user to the login page or logs them in automatically.|
+
+---
+
+### HU-22: In-Game and Global Chat (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/121)
+|Description|
+|-----------|
+|As a Player, I want to chat with other players globally or privately so that I can communicate strategies or socialize while playing.|
+
+|Mockups|
+|--------|
+|-|
+
+|Interactions|
+|------------|
+|Player types a message in the chat interface. If "Global" is selected, the message is broadcast to all users. If a specific player or game lobby is selected, the message is sent privately to the target. The system stores the message with a timestamp and displays it in the chat window.|
+
+---
+
+### HU-23: Initial Ship Placement (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/122)
+|Description|
+|-----------|
+|As a Player, I want to place my initial fleet on the board at the start of the game so that I can establish my starting territory according to the rules.|
+
+|Mockups|
+|--------|
+|-|
+
+|Interactions|
+|------------|
+|Upon game start, the system highlights valid starting sectors (Level 1 systems). The player selects a system to deploy their initial ships. The system validates the placement (must be 2 ships, must be an unoccupied sector) and updates the board. The game advances to the Planning phase once all players have placed their fleets.|
+
+---
+
+### HU-24: Lobby Management (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/123)
+|Description|
+|-----------|
+|As a Player, I want to leave a lobby I joined, and as a Game Master, I want to kick players from my lobby so that the game session can be managed effectively.|
+
+|Mockups|
+|--------|
+|-|
+
+|Interactions|
+|------------|
+|**Leave:** Player clicks "Exit Lobby". The system removes them from the participant list and updates the view for others. **Kick:** Game Master clicks the "Kick" button next to a player's name. The system removes that player from the session and notifies the lobby.|
+
+---
+
+### HU-25: Exploit Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/124)
+|Description|
+|-----------|
+|As a Player, I want to sustain my fleets and select sectors to score during the Exploit Phase so that I can earn points and maintain a valid board state.|
+
+|Mockups|
+|--------|
+|-|
+
+|Interactions|
+|------------|
+|The system calculates ship limits based on system levels (Sustain) and automatically removes excess ships. The system then highlights occupied sectors. The player selects which sectors to score. The system calculates points based on controlled systems and updates the global score.|
 
 
 ## Conceptual Systems Diagram
