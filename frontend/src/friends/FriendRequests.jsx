@@ -58,9 +58,9 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
             fetchPendingRequests();
             window.location.reload();
         } catch (error) {
-            const backendMessage = error.response?.data || "Unexpected error.";
+            const backendMessage = error.response.data || "Unexpected error.";
             console.error("Error accepting friend request:", backendMessage);
-            setMessage("Error accepting friend request:", backendMessage);
+            setMessage("Error accepting friend request:" + backendMessage);
             setVisible(true);
         }
     };

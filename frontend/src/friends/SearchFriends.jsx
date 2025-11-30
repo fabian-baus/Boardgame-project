@@ -28,8 +28,8 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
             });
             setResults(response.data.slice(0, 5)); // limit to first 5 results
         } catch (error) {
-            console.error("Error searching friends:", error);
-            setMessage("Error searching friends.");
+            console.error("Error searching friends: ", error.response.data);
+            setMessage("Error searching friends: " + error.response.data);
             setVisible(true);
         } finally {
             setLoading(false);
@@ -51,8 +51,8 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
             setVisible(true);
             window.location.reload();
         } catch (error) {
-            console.error("Error sending friend request:", error);
-            setMessage("Error sending friend request.");
+            console.error("Error sending friend request: ", error.response.data);
+            setMessage("Error sending friend request: " + error.response.data);
             setVisible(true);
         }
     };
