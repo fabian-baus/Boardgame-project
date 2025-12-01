@@ -83,7 +83,7 @@
 | **Total (≈)** | **27.5 h** | **28.0 h** | **29.0 h** | **33.0 h** | **26.0 h** |
 
 ---
-# Sprint 2 – Time Tracking Log
+# Sprint 3 – Time Tracking Log
 
 **Project:** DP1 2025/2026  
 **Sprint Duration:** 2 November 2025 - 30 November 2025
