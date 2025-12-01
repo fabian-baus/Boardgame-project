@@ -377,8 +377,18 @@ This design allows tracking player state, command choices, and final results ind
 
 ## Applied Refactorings
 
-## 6. Applied Refactorings  
+During the development process, we identified areas where code complexity was increasing and applied specific refactorings to improve maintainability, testability, and frontend performance.
 
-At this stage of development, no significant refactorings have been required.  
-The system’s structure and codebase have remained stable thanks to a well-defined layered architecture and early adherence to design principles such as separation of concerns and dependency injection.  
-Minor adjustments have been made continuously during implementation, but no major structural refactoring was necessary so far.
+### 6.1. Extraction of Board Generation Logic (Builder Pattern)
+**Motivation:** Initially, the logic to generate the board, instantiate sectors, and link hexes was tightly coupled within the `MatchService` and `Match` entity, resulting in a monolithic method that was difficult to test.
+**Refactoring:** We extracted this logic into a dedicated **Builder** structure within the `BoardService`.
+**Result:** The board creation is now encapsulated. We can construct complex board states step-by-step (loading templates, linking neighbors, assigning owners) ensuring the board is always in a valid state before the game starts.
+
+### 6.2. Adoption of Strategy Pattern for Command Execution (Planned)
+**Motivation:** The `performTurn` logic was originally implemented as a large conditional block (`switch` statement) handling "Expand", "Explore", and "Exterminate" actions in a single place. This violated the Single Responsibility Principle and made the code hard to read.
+**Refactoring:** Planned to refactor this into a distinct strategy handler for each command type.
+
+### 6.3. Frontend: Centralization of State via Context and Hooks
+**Motivation:** In the initial frontend implementation, game state (user ID, match ID, current phase) was passed down through multiple layers of components ("prop drilling"), making the UI components verbose and tightly coupled to the component hierarchy.
+**Refactoring:** We introduced React Context (`GameContext`) to hold global game state and created **Custom Hooks** (e.g., `useMatch`, `useGameLogic`) to encapsulate business logic.
+**Result:** UI components are now more presentational. They consume data directly from the context where needed, and complex logic is more separated from the view layer, cleaning up the codebase.
