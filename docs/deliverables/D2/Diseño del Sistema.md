@@ -316,6 +316,60 @@ Alternative 4.b: Introduce a PlayerInGame join entity linking User and Game, sto
 Advantages: Supports per-game customization and clear relationships.
 Disadvantages: Slightly more complex schema.
 
+## Decision 5: Use of Builder Pattern for Board Generation
+
+### Problem Description
+
+The game board in Pocket Imperium is complex. It consists of multiple Sector entities, each containing 4-6 Hex entities (some are Systems, some Empty), which in turn have coordinates, levels, and adjacency relationships. Creating a valid Match with a fully populated board involves a complex sequence of instantiation and linking that varies based on player count or map size.
+
+### Evaluated solution alternatives:
+
+### Alternative 5.a: Telescoping Constructors or Large Initialization Methods.
+
+Advantages: No extra classes needed.
+
+Disadvantages: Code becomes unreadable and error-prone. Passing many parameters (e.g., sector lists, player counts, template configs) to a constructor is messy. Hard to ensure the board is in a valid state after construction.
+
+### Alternative 5.b: Builder Pattern (BoardBuilder).
+
+Advantages: Encapsulates the construction logic. Allows step-by-step creation (e.g., .addSector(template), .setPlayerCount(3), .build()). Separates the representation of the board from the logic of creating it.
+
+Disadvantages: Introduces an extra class.
+
+### Justification of the adopted solution:
+
+We adopted Alternative 5.b. A BoardBuilder (or logic within BoardService) constructs the board step-by-step.
+
+It loads SectorTemplates.
+
+It instantiates BoardSector and BoardHex entities.
+
+It sets coordinates and establishes adjacency links between hexes.
+
+It assigns initial ownership where applicable. This ensures that when a Match is saved, the board is guaranteed to be structurally complete and valid, keeping the Match entity code clean.
+
+## Decision 6: Strategy Pattern for Command Resolution (In Progress)
+
+### Problem Description
+
+During the Perform phase, players execute commands: Expand, Explore, or Exterminate. Each command has unique logic, validation rules, and effects on the board state. Hardcoding all this logic into a single resolving method would violate the Single Responsibility Principle.
+
+### Evaluated solution alternatives:
+
+Alternative 6.a: Single resolveCommand() method.
+
+Advantages: All logic in one place.
+
+Disadvantages: Violates Open/Closed principle. The method becomes huge and complex.
+
+Alternative 7.b: Strategy Pattern (CommandStrategy).
+
+Advantages: Defines a common interface CommandStrategy with a method execute(Match match, Player player, ActionDto action). Concrete implementations (ExpandStrategy, ExploreStrategy) handle specific logic.
+
+Disadvantages: Requires interface definition and dependency injection of strategies.
+
+We adopted Alternative 7.b. We have distinct logic paths (Strategies) for each command type. When the game engine processes the turn order, it identifies the command type and delegates execution to the specific logic handler (e.g., processExpand, processExplore). This makes testing specific actions (like combat in Exterminate) much easier and allows us to tweak the rules of one command without breaking the others.
+
 #### Justification of the adopted solution:
 
 We implemented Alternative 4.b, defining a PlayerInGame entity with references to both User and Game.
