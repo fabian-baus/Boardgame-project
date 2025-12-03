@@ -165,7 +165,7 @@ public class Match extends NamedEntity {
             throw new IllegalStateException("Illegal round or perform index");
         }
         if (currentPerformIndex == MAX_PERFORM_INDEX){
-            round++;
+            cardIndex++;
             currentPerformIndex = 0;
             updatePlayerOrder();
         } else {
@@ -178,9 +178,10 @@ public class Match extends NamedEntity {
         return players.stream().filter(p -> p.getPerformIndex() == startPlayerIndex).findFirst().orElseThrow(IllegalStateException::new);
     }
 
-    public List<Integer> getScoredSectorIds() {
-        return this.scoredSectorIds;
+    public int getCommandSize(CommandType commandType){
+        return (4 - ((int) this.getPlayers().stream().map(x -> x.getPlan().get(this.cardIndex)).filter(x -> x.equals(commandType)).count()));
     }
+
     public Match incrementInitialPerformIndex() {
         if (this.placementRound >= MAX_INITIAL_ROUNDS || this.currentPerformIndex > MAX_PERFORM_INDEX || this.phase != GamePhase.INITIAL_PLACING) {
             throw new IllegalStateException("An error occured");
