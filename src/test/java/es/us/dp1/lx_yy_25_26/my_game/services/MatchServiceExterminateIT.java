@@ -128,10 +128,11 @@ class MatchServiceExterminateIT {
         );
 
 
-        MatchDto result = matchService.performStepExterminate(
+        MatchDto result = matchService.executeStrategy(
             matchId,
             dto,
-            p1.getUsername()
+            p1.getUsername(),
+            CommandType.EXTERMINATE
         );
 
 

@@ -9,8 +9,7 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
-import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
-import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
+import es.us.dp1.lx_yy_25_26.my_game.services.*;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import org.junit.jupiter.api.Nested;
@@ -50,7 +49,6 @@ public class MatchServiceTests {
     @Mock
     private BoardService boardService;
 
-    @InjectMocks
     private MatchService matchService;
     private Match match;
     private User user1;
@@ -80,6 +78,20 @@ public class MatchServiceTests {
         user3 = new User();
         user3.setId(3);
         user3.setUsername(username3);
+        ExpandStrategy realExpand = new ExpandStrategy(boardService);
+        ExploreStrategy realExplore = new ExploreStrategy(boardService);
+        ExterminateStrategy realExterminate = new ExterminateStrategy(boardService);
+
+        List<CommandExecution> realStrategies = List.of(realExpand, realExplore, realExterminate);
+
+        // 4. Create MatchService with the real strategies
+        matchService = new MatchService(
+            matchRepository,
+            boardService,
+            gamePlayerRepository,
+            userService,
+            realStrategies
+        );
     }
 
     @Nested

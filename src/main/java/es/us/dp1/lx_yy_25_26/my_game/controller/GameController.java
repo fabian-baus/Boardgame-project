@@ -6,6 +6,7 @@ import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlanRequest;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorSelectionDto;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,19 +47,19 @@ public class GameController {
 
     @PostMapping("/{matchId}/perform/expand")
     public MatchDto performExpand(@PathVariable int matchId, @RequestBody PlacingDto placing, Principal requester) {
-        return matchService.performStepExpand(matchId, placing, requester.getName());
+        return matchService.executeStrategy(matchId, placing, requester.getName(), CommandType.EXPAND);
     }
 
     @PostMapping("/{matchId}/perform/explore")
     public MatchDto performExplore(@PathVariable int matchId, @RequestBody ExploreDto exploreDto, Principal requester) {
-        return matchService.performStepExplore(matchId, exploreDto, requester.getName());
+        return matchService.executeStrategy(matchId, exploreDto, requester.getName(), CommandType.EXPLORE);
     }
 
     @PostMapping("/{matchId}/perform/exterminate")
     public MatchDto performExterminate(@PathVariable int matchId,
                                        @RequestBody ExterminateDto exterminateDto,
                                        Principal requester) {
-        return matchService.performStepExterminate(matchId, exterminateDto, requester.getName());
+        return matchService.executeStrategy(matchId, exterminateDto, requester.getName(), CommandType.EXTERMINATE);
     }
 
     @PostMapping("/{matchId}/perform/skip")

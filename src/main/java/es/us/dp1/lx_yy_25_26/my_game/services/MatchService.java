@@ -33,16 +33,18 @@ public class MatchService {
     private final BoardService boardService;
     private final GamePlayerRepository gamePlayerRepository;
     private final UserService userService;
-
+    private final Map<CommandType, CommandExecution> commandStrategies;
     private static final int TRI_PRIME_LEVEL = 3;
 
     @Autowired
     public MatchService(MatchRepository matchRepository, BoardService boardService,
-                        GamePlayerRepository gamePlayerRepository, UserService userService) {
+                        GamePlayerRepository gamePlayerRepository, UserService userService, List<CommandExecution> commandStrategies) {
         this.matchRepository = matchRepository;
         this.boardService = boardService;
         this.gamePlayerRepository = gamePlayerRepository;
         this.userService = userService;
+        this.commandStrategies = commandStrategies.stream()
+            .collect(Collectors.toMap(CommandExecution::getCommandType, commandStrategie -> commandStrategie));
     }
 
     @Transactional(readOnly = true)
@@ -218,105 +220,33 @@ public class MatchService {
 
 
     @Transactional
-    public MatchDto performStepExpand(int matchId, PlacingDto placing, String player) {
-        Match match = getMatchById(matchId, player);
-        User user = userService.findUser(player);
-        assertIsInPhase(match, GamePhase.PERFORM_EXPAND);
-        performExpand(match, placing, user);
-        match.updatePerformIndex();
-
-        if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
-            processSustain(matchId);
+    @SuppressWarnings("unchecked")
+    public  <T> MatchDto executeStrategy(int matchId, T payload, String username, CommandType commandType) {
+        Match match = getMatchById(matchId, username);
+        User user = userService.findUser(username);
+        GamePhase expectedPhase = getPhaseForCommand(commandType);
+        assertIsInPhase(match, expectedPhase);
+        CommandExecution<T> strategy = commandStrategies.get(commandType);
+        if (strategy == null) {
+            throw new UnsupportedOperationException("No strategy implemented for " + commandType);
         }
-
-        match = matchRepository.save(match);
+        boolean endOfTurn = strategy.execute(match, user, payload);
+        if (endOfTurn) {
+            match.updatePerformIndex();
+        }
+        if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
+            return processSustain(matchId);
+        }
+        matchRepository.save(match);
         return toDto(match);
     }
 
-    private void performExpand (Match match, PlacingDto placing, User user){
-        GamePlayer player = match.getGameplayer(user);
-        if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
-            int expandSize = getCommandSize(match, CommandType.EXPAND);
-            System.out.println(expandSize);
-            System.out.println(placing.hexes().size());
-            if (placing.hexes().size() != expandSize) throw new IllegalStateException("Invalid amount of selected Hexes size");
-            boardService.placeExpandShips(placing, player);
-        } else {
-            throw new AccessDeniedException("Game is not in EXPAND phase");
-        }
-    }
-
-    @Transactional
-    public MatchDto performStepExplore(int matchId, ExploreDto exploreDto, String player){
-        Match match = getMatchById(matchId, player);
-        User user = userService.findUser(player);
-        assertIsInPhase(match, GamePhase.PERFORM_EXPLORE);
-        performExplore(match, exploreDto, user);
-        match = matchRepository.save(match);
-
-        if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
-            processSustain(matchId);
-        }
-
-        return toDto(match);
-    }
-    private void performExplore(Match match, ExploreDto exploreDto, User user){
-        GamePlayer player = match.getGameplayer(user);
-        if (player.equals(match.getCurrentPlayer()) && (CommandType.EXPLORE).equals(player.getPlan().get(match.getCardIndex()))){
-            int exploreCount = getCommandSize(match, CommandType.EXPLORE);
-            if (player.getExploreMovesCommited() >= exploreCount){ throw new IllegalStateException("Invalid amount fleet movements"); }
-            if (exploreDto.path().size() > MAX_FLEET_MOVEMENTS || exploreDto.pathStates().size() > MAX_FLEET_MOVEMENTS || exploreDto.pathStates().isEmpty() || exploreDto.path().isEmpty()) {throw new IllegalArgumentException("Fleet movement is invalid");}
-            boardService.placeExploreShips(exploreDto, player);
-            if (player.getExploreMovesCommited() >= (exploreCount - 1)){
-                match.updatePerformIndex();
-            }
-            player.incrementExploreMovesCommited();
-        } else {
-            throw new AccessDeniedException("Game is not in EXPLORE Phase");
-        }
-    }
-
-    @Transactional
-    public MatchDto performStepExterminate(int matchId, ExterminateDto exterminateDto, String player) {
-        Match match = getMatchById(matchId, player);
-
-        User user = userService.findUser(player);
-
-        assertIsInPhase(match, GamePhase.PERFORM_EXTERMINATE);
-        performExterminate(match, exterminateDto, user);
-        match.updatePerformIndex();
-
-        if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
-            processSustain(matchId);
-        }
-
-        match = matchRepository.save(match);
-        return toDto(match);
-    }
-
-    private void performExterminate(Match match, ExterminateDto exterminateDto, User user) {
-        GamePlayer player = match.getGameplayer(user);
-        if (player == null) {
-            throw new IllegalStateException("Player not in match");
-        }
-
-        boolean isCurrentPlayer = player.equals(match.getCurrentPlayer());
-        boolean hasExterminateCard =
-            CommandType.EXTERMINATE.equals(player.getPlan().get(match.getCardIndex()));
-
-        if (!isCurrentPlayer || !hasExterminateCard) {
-            throw new AccessDeniedException("Game is not in EXTERMINATE phase for this player");
-        }
-
-        int exterminateCount = getCommandSize(match, CommandType.EXTERMINATE);
-        if (exterminateDto == null || exterminateDto.invasions() == null || exterminateDto.invasions().isEmpty()) {
-            throw new IllegalArgumentException("No invasions provided");
-        }
-        if (exterminateDto.invasions().size() > exterminateCount) {
-            throw new IllegalStateException("Too many invasions for this command");
-        }
-
-        boardService.resolveExterminateInvasions(match, player, exterminateDto);
+    private GamePhase getPhaseForCommand(CommandType type) {
+        return switch (type) {
+            case EXPAND -> GamePhase.PERFORM_EXPAND;
+            case EXPLORE -> GamePhase.PERFORM_EXPLORE;
+            case EXTERMINATE -> GamePhase.PERFORM_EXTERMINATE;
+        };
     }
 
     @Transactional
@@ -556,10 +486,5 @@ public class MatchService {
     }
     private boolean checkIfPlayerInMatch(Match match, String requester){
         return match.getPlayers().stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
-    }
-    private int getCommandSize(Match match, CommandType commandType){
-        int r = (4 - ((int) match.getPlayers().stream().map(x -> x.getPlan().get(match.getCardIndex())).filter(x -> x.equals(commandType)).count()));
-        System.out.println("koko" + r);
-        return r;
     }
 }

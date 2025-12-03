@@ -1,0 +1,44 @@
+package es.us.dp1.lx_yy_25_26.my_game.services;
+
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
+import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
+import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ExpandStrategy implements CommandExecution<PlacingDto> {
+
+        private final BoardService boardService;
+
+        public ExpandStrategy(BoardService boardService) {
+            this.boardService = boardService;
+        }
+
+        @Override
+        public CommandType getCommandType() { return CommandType.EXPAND; }
+
+        private void validate(Match match, GamePlayer player, PlacingDto placing) {
+            if (!player.equals(match.getCurrentPlayer())){
+                throw new AccessDeniedException("You are not the current player");
+            }
+            if (!(CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
+                throw new IllegalArgumentException("You do not have EXPAND selected");
+            }
+            int expandSize = match.getCommandSize(CommandType.EXPAND);
+            if (placing.hexes().size() != expandSize) {
+                throw new IllegalStateException("Invalid amount of selected Hexes size");
+            }
+        }
+
+        @Override
+        public boolean execute(Match match, User user, PlacingDto placing) {
+            GamePlayer player = match.getGameplayer(user);
+            validate(match, player, placing);
+            boardService.placeExpandShips(placing, player);
+            return true;
+        }
+    }
+
