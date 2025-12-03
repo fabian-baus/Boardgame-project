@@ -43,6 +43,6 @@ public class ExterminateStrategy implements CommandExecution<ExterminateDto> {
         GamePlayer player = match.getGameplayer(user);
         validate(match, exterminateDto, player);
         boardService.resolveExterminateInvasions(match, player, exterminateDto);
-        return true;
+        return true; //Not correct since i would need to count aswell
     }
 }

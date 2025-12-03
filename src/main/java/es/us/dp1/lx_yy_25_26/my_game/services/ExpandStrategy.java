@@ -1,6 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
+import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
@@ -37,8 +38,19 @@ public class ExpandStrategy implements CommandExecution<PlacingDto> {
         public boolean execute(Match match, User user, PlacingDto placing) {
             GamePlayer player = match.getGameplayer(user);
             validate(match, player, placing);
-            boardService.placeExpandShips(placing, player);
+            placeExpandShips(placing, player);
             return true;
         }
+
+    private void placeExpandShips(PlacingDto placingDto, GamePlayer player){
+        for (BoardHex hex : placingDto.hexes()) {
+            BoardHex hexx = boardService.getHexById(hex.getId());
+            if (hexx.checkOwnerHex(player) && hexx.isSystemHex()) {
+                hexx.placeShips(player, 1);
+            } else {
+                throw new AccessDeniedException("You may not add ships to this hex");
+            }
+        }
+    }
     }
 

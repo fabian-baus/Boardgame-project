@@ -77,6 +77,10 @@ public class BoardService {
         match.setSectors(createdSectors);
         return createdSectors;
     }
+    @Transactional(readOnly = true)
+    public BoardHex getHexById (int id){
+        return boardHexRepository.getById(id);
+    }
     @Transactional
     public SectorDto getMatchSectorOrdering(int matchId, SectorDto sectorDto) {
         List<BoardSector> boardSectors = boardSectorRepository.findByMatchIdOrderByBoardIndexAsc(matchId);
@@ -106,7 +110,7 @@ public class BoardService {
         }
     }
 
-    @Transactional
+    @Transactional //TODO to be deleted when i find out how to move the tests
     public void placeExpandShips(PlacingDto placingDto, GamePlayer player){
         for (BoardHex hex : placingDto.hexes()) {
             BoardHex hexx = boardHexRepository.getById(hex.getId());
