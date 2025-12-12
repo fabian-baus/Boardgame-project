@@ -1,9 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
-import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
-import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorSelectionDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
@@ -230,7 +228,7 @@ public class MatchService {
         if (strategy == null) {
             throw new UnsupportedOperationException("No strategy implemented for " + commandType);
         }
-        boolean endOfTurn = strategy.execute(match, user, payload);
+        boolean endOfTurn = strategy.executeCommand(match, user, payload);
         if (endOfTurn) {
             match.updatePerformIndex();
         }

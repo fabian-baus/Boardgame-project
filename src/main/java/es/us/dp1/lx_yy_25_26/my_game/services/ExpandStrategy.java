@@ -35,7 +35,7 @@ public class ExpandStrategy implements CommandExecution<PlacingDto> {
         }
 
         @Override
-        public boolean execute(Match match, User user, PlacingDto placing) {
+        public boolean executeCommand(Match match, User user, PlacingDto placing) {
             GamePlayer player = match.getGameplayer(user);
             validate(match, player, placing);
             placeExpandShips(placing, player);
