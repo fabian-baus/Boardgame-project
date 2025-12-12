@@ -13,6 +13,7 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
 import es.us.dp1.lx_yy_25_26.my_game.services.strategies.CommandExecution;
+import es.us.dp1.lx_yy_25_26.my_game.states.MatchState;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 
@@ -66,30 +67,26 @@ public class MatchService {
     public void joinMatch(String username, int matchId, String password) {
         Match match = matchRepository.findById(matchId).orElseThrow(() -> new ResourceNotFoundException("match not found"));
         User user = userService.findUser(username);
-        if (!match.isPasswordCorrect(password)) {
-            throw new AccessDeniedException("Wrong Password");
-        }
-        match.addPlayer(user);
-        matchRepository.save(match);
+
+        MatchState state = getState(match);
+        state.join(match, user, password);
     }
 
     @Transactional
     public void exitGame(int id, String username) {
         Match m = getMatchById(id, username);
         User u = userService.findUser(username);
-        m.removePlayer(u);
-        matchRepository.save(m);
+        MatchState state = getState(m);
+        state.leave(m, u);
     }
 
     @Transactional
     public void removePlayer(String requestor, int matchId, User player) {
         Match m = getMatchById(matchId, requestor);
         User host = userService.findUser(requestor);
-        if (m.isHost(host)) {
-            exitGame(matchId, player.getUsername());
-        } else {
-            throw new AccessDeniedException("You are not the host of this match");
-        }
+
+        MatchState state = getState(m);
+        state.removePlayer(m, player, host);
     }
 
     @Transactional(readOnly = true)
@@ -146,17 +143,9 @@ public class MatchService {
     public Match startMatch(int matchId, String username) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new RuntimeException("Match not found"));
-        match.isInPhase(GamePhase.LOBBY);
-        if (match.getPlayers().size() != MAX_PLAYERS) {
-            throw new IllegalStateException("Need exactly 3 players to start");
-        }
-        if (!match.getCreator().getUsername().equals(username)) {
-            throw new AccessDeniedException("You are not the host of this match");
-        }
-        boardService.populateStandardLayout(match);
-        match.setPhase(GamePhase.INITIAL_PLACING);
-        match.setRound(1);
-        match.setStart(LocalDateTime.now());
+
+        MatchState state = getState(match);
+        state.startMatch(match, username, boardService);
         return matchRepository.save(match);
     }
 
@@ -171,21 +160,21 @@ public class MatchService {
     public MatchDto submitPlan(int matchId, int playerId, List<CommandType> commands) {
         User u =  userService.findUser(playerId);
         Match match = getMatchById(matchId, u.getUsername());
-        match.submitPlans(playerId, commands);
+
+        MatchState state = getState(match);
+        state.submitPlan(match, playerId, commands);
         return toDto(match);
     }
 
     @Transactional
-    public MatchDto submitInitialPlacement(int matchId, PlacingDto m, String username) {
+    public MatchDto submitInitialPlacement(int matchId, PlacingDto placingDto, String username) {
         Match match = getMatchById(matchId, username);
         User user = userService.findUser(username);
-        match.isInPhase(GamePhase.INITIAL_PLACING);
-        User player = match.getCurrentPlayer().getUser();
-        if (player.getUsername().equals(user.getUsername())) {
-            boardService.placeInitalShips(match, m, user);
-            return toDto(match.incrementInitialPerformIndex());
-        }
-        else throw new AccessDeniedException("It is not your turn");
+
+        MatchState state = getState(match);
+        Match m = state.submitInitialPlacement(match, placingDto, user, boardService);
+
+        return toDto(m);
     }
 
 
@@ -194,20 +183,9 @@ public class MatchService {
     public  <T> MatchDto executeStrategy(int matchId, T payload, String username, CommandType commandType) {
         Match match = getMatchById(matchId, username);
         User user = userService.findUser(username);
-        GamePhase expectedPhase = commandType.getPhase();
-        match.isInPhase(expectedPhase);
-        CommandExecution<T> strategy = commandStrategies.get(commandType);
-        if (strategy == null) {
-            throw new UnsupportedOperationException("No strategy implemented for " + commandType);
-        }
-        boolean endOfTurn = strategy.executeCommand(match, user, payload);
-        if (endOfTurn) {
-            match.updatePerformIndex();
-        }
-        if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
-            return processSustain(matchId);
-        }
-        matchRepository.save(match);
+
+        MatchState state = getState(match);
+        state.executeCommand(match, user, payload, commandType, commandStrategies, boardService);
         return toDto(match);
     }
 
@@ -217,14 +195,9 @@ public class MatchService {
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
         User user = userService.findUser(username);
 
-        if (!match.isInPerformPhase()) {
-            throw new IllegalStateException("Game is not in PERFORM phase");
-        }
-        if (!match.getCurrentPlayer().getUser().equals(user)) {
-            throw new AccessDeniedException("It is not your turn to skip.");
-        }
 
-        match.updatePerformIndex();
+        MatchState state = getState(match);
+        state.skipTurn(match, user);
 
         if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
             processSustain(matchId);
@@ -435,5 +408,8 @@ public class MatchService {
     }
     private boolean checkIfPlayerInMatch(Match match, String requester){
         return match.getPlayers().stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
+    }
+    private MatchState getState(Match match) {
+        return MatchStateFactory.getState(match.getPhase());
     }
 }

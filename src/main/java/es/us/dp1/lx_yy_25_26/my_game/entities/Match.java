@@ -254,4 +254,5 @@ public class Match extends NamedEntity {
             throw new IllegalStateException("Game not in " + gamePhase.toString() + " phase");
         }
     }
+
 }
