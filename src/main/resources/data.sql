@@ -27,13 +27,13 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, explore_moves_commited) VALUES
 (1, 1, 2, 50, 'RED', 0,0),
-(2, 1, 3, 30, 'YELLOW', 1,0),
+(2, 1, 3, 30, 'BLUE', 1,0),
 (3, 1, 4, 10, 'PURPLE', 2,0),
 (4, 2, 2, 0, 'RED', 0,0),
-(5, 2, 3, 0, 'YELLOW', 1,0),
+(5, 2, 3, 0, 'BLUE', 1,0),
 (6, 2, 4, 0, 'PURPLE', 2,0),
 (7, 3, 2, 0, 'RED', 0,0),
-(8, 3, 3, 0, 'YELLOW', 1,0),
+(8, 3, 3, 0, 'BLUE', 1,0),
 (9, 3, 4, 0, 'PURPLE', 2,0),
 (10, 4, 2, 0, 'RED', 0,0);
 
