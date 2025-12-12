@@ -34,7 +34,7 @@ public class ExploreStrategy implements CommandExecution<ExploreDto> {
         if (!player.equals(match.getCurrentPlayer())){
             throw new AccessDeniedException("You are not the current player");
         }
-        if (!(CommandType.EXPLORE).equals(player.getPlan().get(match.getCardIndex()))){
+        if (!match.isCurrentCommand(CommandType.EXPLORE)){
             throw new IllegalArgumentException("You do not have EXPAND selected");
         }
         int exploreCount = match.getCommandSize(CommandType.EXPLORE);
