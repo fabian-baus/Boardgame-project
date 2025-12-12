@@ -14,6 +14,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Getter
@@ -26,6 +27,7 @@ public class Match extends NamedEntity {
     public static final int MAX_ROUND = 9;
     public static final int MAX_INITIAL_ROUNDS = 2;
     public static final int MAX_FLEET_MOVEMENTS = 3;
+    private static final int TRI_PRIME_LEVEL = 3;
 
     LocalDateTime start;
     LocalDateTime finish;
@@ -254,5 +256,20 @@ public class Match extends NamedEntity {
             throw new IllegalStateException("Game not in " + gamePhase.toString() + " phase");
         }
     }
+    public boolean isTriPrimeSector(BoardSector sector) {
+        return sector.getHexes().stream().anyMatch(hex -> hex.getLevel() == TRI_PRIME_LEVEL);
+    }
 
+    public GamePlayer getTriPrimeController() {
+        return this.getSectors().stream()
+            .flatMap(sector -> sector.getHexes().stream())
+            .filter(hex -> hex.getLevel() == TRI_PRIME_LEVEL)
+            .map(h -> {
+                if (h.getOwner() == null || h.getShips() == 0) return null;
+                return h.getOwner();
+            })
+            .filter(Objects::nonNull)
+            .findFirst()
+            .orElse(null);
+    }
 }
