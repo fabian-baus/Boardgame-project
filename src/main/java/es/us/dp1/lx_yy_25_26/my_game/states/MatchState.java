@@ -29,7 +29,7 @@ public abstract class MatchState {
     public void submitPlan(Match match, int playerId, List<CommandType> commands) { throwInvalidAction(); }
     public <T> void executeCommand(Match match, User user, T payload, CommandType type, Map<CommandType, CommandExecution> strategies, BoardService boardService) { throwInvalidAction(); }
     public void skipTurn(Match match, User user) { throwInvalidAction(); }
-    public void processSustain(Match match, BoardService boardService) { throwInvalidAction(); }
+    public boolean processSustain(Match match, BoardService boardService) { throwInvalidAction();return false; }
     public void submitSectorSelection(Match match, SectorSelectionDto selectionDto, User user) { throwInvalidAction(); }
-    public void processScoreAndNextRound(Match match, User user, BoardService boardService) { throwInvalidAction(); }
+    public boolean processScoreAndNextRound(Match match, User user, BoardService boardService) { throwInvalidAction(); return false;}
 }

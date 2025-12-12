@@ -12,6 +12,9 @@ public class MatchStateFactory {
             case PERFORM_EXPAND -> new PerformState(GamePhase.PERFORM_EXPAND);
             case PERFORM_EXPLORE -> new PerformState(GamePhase.PERFORM_EXPLORE);
             case PERFORM_EXTERMINATE -> new PerformState(GamePhase.PERFORM_EXTERMINATE);
+            case EXPLOIT_SUSTAIN -> new ExploitSustainState();
+            case EXPLOIT_SELECT -> new ExploitSelectState();
+            case EXPLOIT_SCORE -> new ExploitScoreState();
             // to be done the other states
             default -> throw new IllegalArgumentException("Unknown phase: " + phase);
         };

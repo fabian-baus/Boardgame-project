@@ -34,7 +34,7 @@ public class MatchService {
     private final GamePlayerRepository gamePlayerRepository;
     private final UserService userService;
     private final Map<CommandType, CommandExecution> commandStrategies;
-    private static final int TRI_PRIME_LEVEL = 3;
+
 
     @Autowired
     public MatchService(MatchRepository matchRepository, BoardService boardService,
@@ -186,6 +186,9 @@ public class MatchService {
 
         MatchState state = getState(match);
         state.executeCommand(match, user, payload, commandType, commandStrategies, boardService);
+        if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
+            processSustain(matchId);
+        }
         return toDto(match);
     }
 
@@ -202,8 +205,6 @@ public class MatchService {
         if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
             processSustain(matchId);
         }
-
-        matchRepository.save(match);
         return toDto(match);
     }
 
@@ -213,19 +214,9 @@ public class MatchService {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
 
-        if (match.getPhase() != GamePhase.EXPLOIT_SUSTAIN) {
-            throw new IllegalStateException("Game is not in EXPLOIT_SUSTAIN phase");
-        }
-
-        boolean gameEndsEarly = boardService.sustainShips(match);
-
-        if (gameEndsEarly || match.getRound() >= Match.MAX_ROUND) {
-            processFinalScoring(match);
-        } else {
-            match.setPhase(GamePhase.EXPLOIT_SELECT);
-            match.setCurrentPerformIndex(match.getStartPlayerIndex());
-            matchRepository.save(match);
-        }
+        MatchState state = getState(match);
+        boolean gameEndsEarly = state.processSustain(match, boardService);
+        if (gameEndsEarly) processFinalScoring(match);
         return toDto(match);
     }
 
@@ -234,67 +225,9 @@ public class MatchService {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
         User user = userService.findUser(username);
-        GamePlayer player = match.getGameplayer(user);
 
-        if (match.getPhase() != GamePhase.EXPLOIT_SELECT) {
-            throw new IllegalStateException("Game is not in EXPLOIT_SELECT phase");
-        }
-
-        if (!player.equals(match.getCurrentPlayer())) {
-            throw new AccessDeniedException("It is not your turn to select a sector.");
-        }
-
-        GamePlayer triPrimeController = getTriPrimeController(match);
-        boolean controlsTriPrime = player.equals(triPrimeController);
-
-        int requiredSelections = 1;
-        if (controlsTriPrime) {
-            requiredSelections = 2;
-        }
-
-        if (selectionDto.chosenSectorIds().size() != requiredSelections) {
-            throw new IllegalArgumentException("Invalid number of sectors selected. Required: " + requiredSelections);
-        }
-
-        List<Integer> existingScoredIds = match.getScoredSectorIds();
-        Set<Integer> submittedIds = new HashSet<>();
-
-        for (Integer sectorId : selectionDto.chosenSectorIds()) {
-            BoardSector sector = match.getSectors().stream()
-                .filter(s -> s.getId().equals(sectorId))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Sector ID not found."));
-
-            if (isTriPrimeSector(sector)) {
-                throw new IllegalArgumentException("The central Tri-Prime sector cannot be selected for scoring during the Exploit phase.");
-            }
-
-            boolean isOccupied = sector.getHexes().stream()
-                .anyMatch(h -> h.getOwner() != null);
-            if (!isOccupied) {
-                throw new IllegalArgumentException("Cannot select an unoccupied sector.");
-            }
-
-            if (existingScoredIds.contains(sectorId) || submittedIds.contains(sectorId)) {
-                throw new IllegalArgumentException("Sector has already been scored this round.");
-            }
-
-            submittedIds.add(sectorId);
-        }
-
-        match.getScoredSectorIds().addAll(submittedIds);
-
-        int playersCount = match.getPlayers().size();
-        match.setCurrentPerformIndex((match.getCurrentPerformIndex() + 1) % playersCount);
-
-        int expectedMaxSelections = playersCount + (triPrimeController != null ? 1 : 0);
-
-        if (match.getScoredSectorIds().size() >= expectedMaxSelections) {
-            match.setPhase(GamePhase.EXPLOIT_SCORE);
-            match.setCurrentPerformIndex(match.getStartPlayerIndex());
-        }
-
-        matchRepository.save(match);
+        MatchState state = getState(match);
+        state.submitSectorSelection(match, selectionDto, user);
         return toDto(match);
     }
 
@@ -304,36 +237,11 @@ public class MatchService {
             .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
         User user = userService.findUser(username);
 
-        if (match.getPhase() != GamePhase.EXPLOIT_SCORE) {
-            throw new IllegalStateException("Game is not in EXPLOIT_SCORE phase");
-        }
-
-        if (!user.equals(match.getStartPlayer().getUser())) {
-            throw new AccessDeniedException("Only the Start Player can initiate scoring.");
-        }
-
-        for (Integer sectorId : match.getScoredSectorIds()) {
-            BoardSector sector = match.getSectors().stream()
-                .filter(s -> s.getId().equals(sectorId))
-                .findFirst()
-                .orElse(null);
-
-            if (sector != null) {
-                for (GamePlayer player : match.getPlayers()) {
-                    int vp = boardService.scoreSector(sector, player, false);
-                    player.setScore(player.getScore() + vp);
-                    gamePlayerRepository.save(player);
-                }
-            }
-        }
-
-        if (match.getRound() >= Match.MAX_ROUND) {
+        MatchState state = getState(match);
+        boolean isGameOver = state.processScoreAndNextRound(match, user, boardService);
+        if (isGameOver){
             processFinalScoring(match);
-        } else {
-            match.startNewRound();
         }
-
-        matchRepository.save(match);
         return toDto(match);
     }
 
@@ -353,25 +261,8 @@ public class MatchService {
         matchRepository.save(match);
     }
 
-    private GamePlayer getTriPrimeController(Match match) {
-        return match.getSectors().stream()
-            .flatMap(sector -> sector.getHexes().stream())
-            .filter(hex -> hex.getLevel() == TRI_PRIME_LEVEL)
-            .map(h -> {
-                if (h.getOwner() == null || h.getShips() == 0) return null;
-                return h.getOwner();
-            })
-            .filter(Objects::nonNull)
-            .findFirst()
-            .orElse(null);
-    }
-
-    private boolean isTriPrimeSector(BoardSector sector) {
-        return sector.getHexes().stream().anyMatch(hex -> hex.getLevel() == TRI_PRIME_LEVEL);
-    }
-
     private boolean playerControlsTriPrime(Match match, GamePlayer player) {
-        GamePlayer controller = getTriPrimeController(match);
+        GamePlayer controller = match.getTriPrimeController();
         return controller != null && controller.equals(player);
     }
 
