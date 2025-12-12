@@ -65,7 +65,7 @@ public class MatchService {
     public void joinMatch(String username, int matchId, String password) {
         Match match = matchRepository.findById(matchId).orElseThrow(() -> new ResourceNotFoundException("match not found"));
         User user = userService.findUser(username);
-        if (match.getPassword() != null && !Objects.equals(match.getPassword(), password)) {
+        if (!match.isPasswordCorrect(password)) {
             throw new AccessDeniedException("Wrong Password");
         }
         match.addPlayer(user);
@@ -84,7 +84,7 @@ public class MatchService {
     public void removePlayer(String requestor, int matchId, User player) {
         Match m = getMatchById(matchId, requestor);
         User host = userService.findUser(requestor);
-        if (m.getCreator().getUsername().equals(host.getUsername())) {
+        if (m.isHost(host)) {
             exitGame(matchId, player.getUsername());
         } else {
             throw new AccessDeniedException("You are not the host of this match");
@@ -145,7 +145,7 @@ public class MatchService {
     public Match startMatch(int matchId, String username) {
         Match match = matchRepository.findById(matchId)
             .orElseThrow(() -> new RuntimeException("Match not found"));
-        assertIsInPhase(match,  GamePhase.LOBBY);
+        match.isInPhase(GamePhase.LOBBY);
         if (match.getPlayers().size() != MAX_PLAYERS) {
             throw new IllegalStateException("Need exactly 3 players to start");
         }
@@ -168,46 +168,17 @@ public class MatchService {
 
     @Transactional
     public MatchDto submitPlan(int matchId, int playerId, List<CommandType> commands) {
-        System.out.println("[PLAN] matchId=" + matchId + " playerId=" + playerId + " commands=" + commands);
         User u =  userService.findUser(playerId);
         Match match = getMatchById(matchId, u.getUsername());
-        GamePlayer gamePlayer = match.getPlayers().stream().filter(p -> p.getUser().getId() == playerId).findAny()
-            .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
-        if (gamePlayer.getPlan().size() == COMMAND_COUNT) {
-            throw new IllegalStateException("Already submitted plans for this round");
-        }
-        assertIsInPhase(match, GamePhase.PLAN);
-        if (commands.size() != COMMAND_COUNT || commands.stream().distinct().count() != COMMAND_COUNT) {
-            throw new IllegalArgumentException("Each command can only be chosen once");
-        }
-        gamePlayer.setPlan(commands);
-        gamePlayerRepository.save(gamePlayer);
-        if (allPlansSubmitted(match)) {
-            match.updatePlayerOrder();
-            match.updatePhase();
-        }
+        match.submitPlans(playerId, commands);
         return toDto(match);
-    }
-
-    private boolean allPlansSubmitted (Match match){
-        List<GamePlayer> gamePlayers = match.getPlayers();
-        for (GamePlayer gamePlayer : gamePlayers) {
-            if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}
-        }
-        return true;
-    }
-
-    private void assertIsInPhase(Match match, GamePhase gamePhase) {
-        if (match.getPhase() != gamePhase) {
-            throw new IllegalStateException("Game not in " + gamePhase.toString() + " phase");
-        }
     }
 
     @Transactional
     public MatchDto submitInitialPlacement(int matchId, PlacingDto m, String username) {
         Match match = getMatchById(matchId, username);
         User user = userService.findUser(username);
-        assertIsInPhase(match, GamePhase.INITIAL_PLACING);
+        match.isInPhase(GamePhase.INITIAL_PLACING);
         User player = match.getCurrentPlayer().getUser();
         if (player.getUsername().equals(user.getUsername())) {
             boardService.placeInitalShips(match, m, user);
@@ -222,8 +193,8 @@ public class MatchService {
     public  <T> MatchDto executeStrategy(int matchId, T payload, String username, CommandType commandType) {
         Match match = getMatchById(matchId, username);
         User user = userService.findUser(username);
-        GamePhase expectedPhase = getPhaseForCommand(commandType);
-        assertIsInPhase(match, expectedPhase);
+        GamePhase expectedPhase = commandType.getPhase();
+        match.isInPhase(expectedPhase);
         CommandExecution<T> strategy = commandStrategies.get(commandType);
         if (strategy == null) {
             throw new UnsupportedOperationException("No strategy implemented for " + commandType);
@@ -237,14 +208,6 @@ public class MatchService {
         }
         matchRepository.save(match);
         return toDto(match);
-    }
-
-    private GamePhase getPhaseForCommand(CommandType type) {
-        return switch (type) {
-            case EXPAND -> GamePhase.PERFORM_EXPAND;
-            case EXPLORE -> GamePhase.PERFORM_EXPLORE;
-            case EXTERMINATE -> GamePhase.PERFORM_EXTERMINATE;
-        };
     }
 
     @Transactional
@@ -393,20 +356,7 @@ public class MatchService {
         if (match.getRound() >= Match.MAX_ROUND) {
             processFinalScoring(match);
         } else {
-            match.setRound(match.getRound() + 1);
-            match.setCardIndex(0);
-
-            int nextStartPlayerIndex = (match.getStartPlayerIndex() + 1) % match.getPlayers().size();
-            match.setStartPlayerIndex(nextStartPlayerIndex);
-
-            match.getScoredSectorIds().clear();
-            match.getPlayers().forEach(p -> {
-                p.setPlan(Collections.emptyList());
-                p.setExploreMovesCommited(0);
-            });
-
-            match.setPhase(GamePhase.PLAN);
-            match.setCurrentPerformIndex(match.getStartPlayerIndex());
+            match.startNewRound();
         }
 
         matchRepository.save(match);

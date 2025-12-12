@@ -1,6 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
+import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
@@ -88,6 +89,13 @@ public class Match extends NamedEntity {
         }
         this.players.removeIf(gp -> gp.getUser().equals(user));
     }
+    public boolean isHost(User user){
+        return creator.getUsername().equals(user.getUsername());
+    }
+    public boolean isPasswordCorrect(String passwordToCheck) {
+        if (this.password == null) return true;
+        return this.password.equals(passwordToCheck);
+    }
     public GamePlayer getGameplayer(User user){
         for (GamePlayer gp : this.players) {
             if (gp.getUser().equals(user)) {
@@ -101,21 +109,17 @@ public class Match extends NamedEntity {
     }
 
     private GamePlayer calculateNextPlayer(List<GamePlayer> players, int cardIndex) {
-        if (cardIndex >= 3) throw new IllegalStateException("Invalid card index");
-        Optional<GamePlayer> gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPAND)).findFirst();
-        if (gamePlayer.isPresent()) {
-            return gamePlayer.get();
+        List<CommandType> priority = List.of(CommandType.EXPAND, CommandType.EXPLORE, CommandType.EXTERMINATE);
+
+        for (CommandType command : priority) {
+            Optional<GamePlayer> found = players.stream()
+                .filter(p -> p.getPlan().get(cardIndex).equals(command))
+                .findFirst();
+            if (found.isPresent()) return found.get();
         }
-        gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXPLORE)).findFirst();
-        if (gamePlayer.isPresent()) {
-            return gamePlayer.get();
-        }
-        gamePlayer = players.stream().filter(p -> p.getPlan().get(cardIndex).equals(CommandType.EXTERMINATE)).findFirst();
-        if (gamePlayer.isPresent()) {
-            return gamePlayer.get();
-        }
-        throw new IllegalStateException("Card Selection not alright");
+        throw new IllegalStateException("Card Selection not valid");
     }
+
     private int getPlayerIndex(GamePlayer gamePlayer) {
         for (int i = 0; i < players.size(); i++) {
             if (gamePlayer.getId().equals(players.get(i).getId())) {
@@ -198,5 +202,56 @@ public class Match extends NamedEntity {
             }
         }
         return this;
+    }
+
+    public void startNewRound(){
+        if (round >= MAX_ROUND){
+            throw new IllegalStateException("Illegal round index");
+        }
+        this.round++;
+        cardIndex = 0;
+
+        this.startPlayerIndex = (this.startPlayerIndex + 1) % this.players.size();
+
+        this.scoredSectorIds.clear();
+        this.phase = GamePhase.PLAN;
+        this.currentPerformIndex = this.startPlayerIndex;
+
+        for (GamePlayer p : this.players) {
+            p.setPlan(new ArrayList<>());
+            p.setExploreMovesCommited(0);
+        }
+    }
+    public boolean isCurrentCommand(CommandType command){
+        return (command).equals(getCurrentPlayer().getPlan().get(this.cardIndex));
+    }
+
+    private boolean allPlansSubmitted (){
+        List<GamePlayer> gamePlayers = this.getPlayers();
+        for (GamePlayer gamePlayer : gamePlayers) {
+            if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}
+        }
+        return true;
+    }
+    public void submitPlans(int playerId, List<CommandType> commands){
+        GamePlayer gamePlayer = this.players.stream().filter(p -> p.getUser().getId() == playerId).findAny()
+            .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
+        if (gamePlayer.getPlan().size() == COMMAND_COUNT) {
+            throw new IllegalStateException("Already submitted plans for this round");
+        }
+        isInPhase(GamePhase.PLAN);
+        if (commands.size() != COMMAND_COUNT || commands.stream().distinct().count() != COMMAND_COUNT) {
+            throw new IllegalArgumentException("Each command can only be chosen once");
+        }
+        gamePlayer.setPlan(commands);
+        if (allPlansSubmitted()) {
+            this.updatePlayerOrder();
+            this.updatePhase();
+        }
+    }
+    public void isInPhase(GamePhase gamePhase) {
+        if (this.phase != gamePhase) {
+            throw new IllegalStateException("Game not in " + gamePhase.toString() + " phase");
+        }
     }
 }

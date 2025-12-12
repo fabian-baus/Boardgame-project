@@ -30,7 +30,7 @@ public class ExterminateStrategy implements CommandExecution<ExterminateDto> {
         }
         boolean isCurrentPlayer = player.equals(match.getCurrentPlayer());
         boolean hasExterminateCard =
-            CommandType.EXTERMINATE.equals(player.getPlan().get(match.getCardIndex()));
+            match.isCurrentCommand(CommandType.EXTERMINATE);
 
         if (!isCurrentPlayer || !hasExterminateCard) {
             throw new AccessDeniedException("Game is not in EXTERMINATE phase for this player");

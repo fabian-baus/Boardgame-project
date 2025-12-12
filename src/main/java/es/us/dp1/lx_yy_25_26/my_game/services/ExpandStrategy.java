@@ -25,7 +25,7 @@ public class ExpandStrategy implements CommandExecution<PlacingDto> {
             if (!player.equals(match.getCurrentPlayer())){
                 throw new AccessDeniedException("You are not the current player");
             }
-            if (!(CommandType.EXPAND).equals(player.getPlan().get(match.getCardIndex()))){
+            if (!match.isCurrentCommand(CommandType.EXPAND)){
                 throw new IllegalArgumentException("You do not have EXPAND selected");
             }
             int expandSize = match.getCommandSize(CommandType.EXPAND);
@@ -42,15 +42,15 @@ public class ExpandStrategy implements CommandExecution<PlacingDto> {
             return true;
         }
 
-    private void placeExpandShips(PlacingDto placingDto, GamePlayer player){
-        for (BoardHex hex : placingDto.hexes()) {
-            BoardHex hexx = boardService.getHexById(hex.getId());
-            if (hexx.checkOwnerHex(player) && hexx.isSystemHex()) {
-                hexx.placeShips(player, 1);
-            } else {
-                throw new AccessDeniedException("You may not add ships to this hex");
+        private void placeExpandShips(PlacingDto placingDto, GamePlayer player){
+            for (BoardHex hex : placingDto.hexes()) {
+                BoardHex hexx = boardService.getHexById(hex.getId());
+                if (hexx.checkOwnerHex(player) && hexx.isSystemHex()) {
+                    hexx.placeShips(player, 1);
+                } else {
+                    throw new AccessDeniedException("You may not add ships to this hex");
+                }
             }
         }
-    }
     }
 
