@@ -1,4 +1,4 @@
-package es.us.dp1.lx_yy_25_26.my_game.services;
+package es.us.dp1.lx_yy_25_26.my_game.services.strategies;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
@@ -6,6 +6,7 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import org.springframework.stereotype.Component;
 

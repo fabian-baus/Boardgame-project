@@ -1,4 +1,4 @@
-package es.us.dp1.lx_yy_25_26.my_game.services;
+package es.us.dp1.lx_yy_25_26.my_game.services.strategies;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.InvasionDto;
@@ -7,6 +7,7 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import org.springframework.stereotype.Component;
 
@@ -49,7 +50,12 @@ public class ExterminateStrategy implements CommandExecution<ExterminateDto> {
         GamePlayer player = match.getGameplayer(user);
         validate(match, exterminateDto, player);
         resolveExterminateInvasions(match, player, exterminateDto);
-        return true; //Not correct since i would need to count exterminations aswell
+        int exploreCount = match.getCommandSize(CommandType.EXTERMINATE);
+        if (player.getMovesCommited() >= (exploreCount - 1)){
+            return true;
+        }
+        player.incrementMovesCommited();
+        return false;
     }
 
     private void resolveExterminateInvasions(Match match, GamePlayer attacker, ExterminateDto exterminateDto) {

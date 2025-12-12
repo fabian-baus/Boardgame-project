@@ -6,7 +6,6 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -37,13 +36,16 @@ public class GamePlayer extends NamedEntity {
     @Enumerated(EnumType.STRING)
     private List<CommandType> plan = new ArrayList<>();
     private int performIndex;
-    private int exploreMovesCommited = 0;
+    private int movesCommited = 0;
 
     public boolean equals(GamePlayer g1) {
         return (g1.getId().equals(this.getId()) && g1.getMatch().equals(this.getMatch()));
     }
 
-    public void incrementExploreMovesCommited() {
-        this.exploreMovesCommited++;
+    public void incrementMovesCommited() {
+        this.movesCommited++;
+    }
+    public void resetMovesCommited(){
+        this.movesCommited = 0;
     }
 }

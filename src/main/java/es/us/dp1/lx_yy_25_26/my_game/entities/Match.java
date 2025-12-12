@@ -8,7 +8,6 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -173,6 +172,7 @@ public class Match extends NamedEntity {
             currentPerformIndex = 0;
             updatePlayerOrder();
         } else {
+            getCurrentPlayer().resetMovesCommited();
             currentPerformIndex++;
         }
         updatePhase();
@@ -219,7 +219,7 @@ public class Match extends NamedEntity {
 
         for (GamePlayer p : this.players) {
             p.setPlan(new ArrayList<>());
-            p.setExploreMovesCommited(0);
+            p.setMovesCommited(0);
         }
     }
     public boolean isCurrentCommand(CommandType command){

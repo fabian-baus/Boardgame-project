@@ -334,6 +334,7 @@ export function useHexActions(game, user, isPlacing) {
 
     const clearSelection = () => {
         setSelectedHexes([]);
+        setSelectedHexesForExpand([]);
         setMovingFleet({
             hexId: null,
             hexOwner: null,
