@@ -82,6 +82,7 @@ export default function GameView() {
         addShipsToFleet,
         removeShipsFromFleet,
         movingFleet,
+        selectedHexesForExpand,
         selectedHexes,
         onHexClick,
         isSelectable,
@@ -220,6 +221,7 @@ export default function GameView() {
         isSelectable,
         isPlacing,
         movingFleet,
+        selectedHexesForExpand,
         startPlayer: game.players.find(p => p.performIndex === game.startPlayerIndex),
         user: user,
     };

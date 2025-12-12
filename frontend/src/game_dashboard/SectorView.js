@@ -16,20 +16,18 @@ const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2; // 24
  */
 
 const Hexagon = ({ left, top, children, hex, hexLevel}) => {
-    const { globalHexStates, movingFleet, onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
+    const { globalHexStates, selectedHexesForExpand, movingFleet, onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
 
-    const isSelected = selectedHexes?.some(h => h.id === hex.id)
-    const numSelected = selectedHexes?.filter(h => h.id === hex.id).length;
+    const isSelected = selectedHexes?.some(h => h.id === hex.id);
+    const addingCount = selectedHexesForExpand?.filter(h => h.id === hex.id).length;
 
     let shipCount = hex.ships;
     if (isSelected && movingFleet.hexStates[hex.id] !== undefined) {
         shipCount = movingFleet.hexStates[hex.id];
     }
-
-    if (isSelected) {
-      shipCount += numSelected;
-    }
+    shipCount += addingCount;
     
+
     const hasShips = shipCount > 0;
 
     const ownerId = hex.owner?.id;

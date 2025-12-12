@@ -2,6 +2,7 @@ import { useState } from "react";
 
 export function useHexActions(game, user, isPlacing) {
     const [selectedHexes, setSelectedHexes] = useState([]);
+    const [selectedHexesForExpand, setSelectedHexesForExpand] = useState([]);
     const [movingFleet, setMovingFleet] = useState({
         hexId: null,
         hexOwner: null,
@@ -44,6 +45,12 @@ export function useHexActions(game, user, isPlacing) {
                     }
                     return [...prev, hex];
                 });
+                setSelectedHexesForExpand((prev) => {
+                    if (prev.length >= expandCount) {
+                        return [...prev.slice(1), hex];
+                    }
+                    return [...prev, hex];
+                });
             }
             return;
         }
@@ -67,20 +74,24 @@ export function useHexActions(game, user, isPlacing) {
                 const lastHex = selectedHexes[selectedHexes.length - 1];
 
                 if (movingFleet.ships <= 0) {
+                    clearSelection();
                     console.warn("Cannot move: No ships loaded.");
                     return;
                 }
                 if (movingFleet.movesLeft <= 0) {
+                    clearSelection();
                     console.warn("Cannot move: No moves left.");
                     return;
                 }
                 if (!isOwned && !isEmpty) {
+                    clearSelection();
                     console.warn(
                         "Cannot move: Target hex is owned by another player."
                     );
                     return;
                 }
                 if (!isAdjacent(lastHex, hex)) {
+                    clearSelection();
                     console.warn("Cannot move: Hexes are not adjacent.");
                     return;
                 }
@@ -103,7 +114,13 @@ export function useHexActions(game, user, isPlacing) {
                 return;
             }
 
-            if (selectedHexes.length > 2 && isOwned) {
+            if (selectedHexes.length > 2) {
+                if (movingFleet.ships <= 0) {
+                        clearSelection();
+                        console.warn("Cannot move: No ships loaded.");
+                        return;
+                }
+                if (true) {
                 const currentShips = getCurrentShips(hex);
                 setMovingFleet({
                     hexId: hex.id,
@@ -113,7 +130,13 @@ export function useHexActions(game, user, isPlacing) {
                     movesLeft: 2,
                 });
                 setSelectedHexes([hex]);
+                } else {
+                    clearSelection();
+                    console.warn("Cannot move: Not owned.");
+                    return;
+                }
             }
+
             return;
         }
 
@@ -355,6 +378,7 @@ export function useHexActions(game, user, isPlacing) {
         addShipsToFleet,
         removeShipsFromFleet,
         selectedHexes,
+        selectedHexesForExpand,
         onHexClick,
         isSelectable,
         clearSelection,
