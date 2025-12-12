@@ -1,4 +1,4 @@
-package es.us.dp1.lx_yy_25_26.my_game.services;
+package es.us.dp1.lx_yy_25_26.my_game.services.strategies;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
@@ -6,9 +6,9 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
+import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +38,7 @@ public class ExploreStrategy implements CommandExecution<ExploreDto> {
             throw new IllegalArgumentException("You do not have EXPAND selected");
         }
         int exploreCount = match.getCommandSize(CommandType.EXPLORE);
-        if (player.getExploreMovesCommited() >= exploreCount){ throw new IllegalStateException("Invalid amount fleet movements"); }
+        if (player.getMovesCommited() >= exploreCount){ throw new IllegalStateException("Invalid amount fleet movements"); }
         if (exploreDto.path().size() > MAX_FLEET_MOVEMENTS || exploreDto.pathStates().size() > MAX_FLEET_MOVEMENTS || exploreDto.pathStates().isEmpty() || exploreDto.path().isEmpty()) {throw new IllegalArgumentException("Fleet movement is invalid");}
     }
 
@@ -48,10 +48,10 @@ public class ExploreStrategy implements CommandExecution<ExploreDto> {
         validate(match, player, exploreDto);
         placeExploreShips(exploreDto, player);
         int exploreCount = match.getCommandSize(CommandType.EXPLORE);
-        if (player.getExploreMovesCommited() >= (exploreCount - 1)){
+        if (player.getMovesCommited() >= (exploreCount - 1)){
             return true;
         }
-        player.incrementExploreMovesCommited();
+        player.incrementMovesCommited();
         return false;
         }
 
