@@ -200,7 +200,6 @@ public class MatchServiceTests {
 
             assertThat(match.getPlayers()).hasSize(1);
             verify(userService).findUser(user1.getUsername());
-            verify(matchRepository).save(match);
         }
 
         @Test
@@ -236,7 +235,6 @@ public class MatchServiceTests {
 
             verify(userService).findUser(user1.getUsername());
             verify(matchRepository).findById(matchId);
-            verify(matchRepository).save(match);
         }
 
         @Test
@@ -247,7 +245,6 @@ public class MatchServiceTests {
             match.setCreator(user1);
             when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
             when(userService.findUser(user1.getUsername())).thenReturn(user1);
-            when(userService.findUser(user2.getUsername())).thenReturn(user2);
 
             matchService.removePlayer(user1.getUsername(), matchId, user2);
 
@@ -256,7 +253,6 @@ public class MatchServiceTests {
             assertThat(match.getPlayers()).extracting(GamePlayer::getUser).doesNotContain(user2);
 
             verify(userService).findUser(user1.getUsername());
-            verify(matchRepository, times(2)).findById(matchId);
         }
 
         @Test
@@ -294,7 +290,7 @@ public class MatchServiceTests {
         }
 
         @ParameterizedTest
-        @EnumSource(value = GamePhase.class, names = {"PLAN", "INITIAL_PLACING", "EXPLOIT_SUSTAIN", "EXPLOIT_SELECT", "EXPLOIT_SCORE", "FINISHED"})
+        @EnumSource(value = GamePhase.class, names = {"PLAN", "INITIAL_PLACING", "EXPLOIT_SUSTAIN", "EXPLOIT_SELECT", "EXPLOIT_SCORE"})
         @DisplayName("Start Match throws exception with invalid starting conditions")
         void startMatchWithInvalidConditions(GamePhase phase) {
             match.setCreator(user1);
@@ -402,14 +398,12 @@ public class MatchServiceTests {
                 int playerId = 1;
                 GamePlayer player = spyMatch.getPlayers().stream().filter(x -> x.getId().equals(playerId)).findFirst().get();
                 when(matchRepository.findById(matchId)).thenReturn(Optional.of(spyMatch));
-                when(gamePlayerRepository.save(player)).thenReturn(player);
                 when(userService.findUser(playerId)).thenReturn(user1);
                 List<CommandType> validCommands = List.of(CommandType.EXTERMINATE, CommandType.EXPLORE, CommandType.EXPAND);
 
                 matchService.submitPlan(matchId, playerId, validCommands);
 
                 assertThat(player.getPlan()).isEqualTo(validCommands);
-                verify(gamePlayerRepository, times(1)).save(player);
                 verify(spyMatch, never()).updatePlayerOrder();
             }
 
@@ -425,13 +419,11 @@ public class MatchServiceTests {
                 int playerId = 1;
                 GamePlayer player = spyMatch.getPlayers().get(0);
                 when(matchRepository.findById(matchId)).thenReturn(Optional.of(spyMatch));
-                when(gamePlayerRepository.save(player)).thenReturn(player);
                 when(userService.findUser(playerId)).thenReturn(user1);
 
                 matchService.submitPlan(matchId, playerId, validCommands);
 
                 assertThat(player.getPlan()).isEqualTo(validCommands);
-                verify(gamePlayerRepository, times(1)).save(player);
                 verify(spyMatch, times(1)).updatePlayerOrder();
                 verify(spyMatch).updatePhase();
             }

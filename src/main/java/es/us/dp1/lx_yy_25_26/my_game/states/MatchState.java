@@ -18,17 +18,25 @@ public abstract class MatchState {
         throw new IllegalStateException("Action not allowed in phase: " + getPhase());
     }
 
-    public GamePhase getPhase (){
-        return null;
-    }
+    abstract GamePhase getPhase ();
+
+    //LOBBY Functionality
     public void join(Match match, User user, String password) { throwInvalidAction(); }
     public void leave(Match match, User user) { throwInvalidAction(); }
     public void removePlayer(Match match, User toBeRemoved, User removingUser){ throwInvalidAction(); }
     public Match startMatch(Match match, String username, BoardService boardService) { throwInvalidAction(); return null;}
+
+    //INITIAL PLACEMENT FUNCTIONALITY
     public Match submitInitialPlacement(Match match, PlacingDto placing, User user, BoardService boardService) { throwInvalidAction(); return null;}
+
+    //PLAN FUNCTIONALITY
     public void submitPlan(Match match, int playerId, List<CommandType> commands) { throwInvalidAction(); }
+
+    //PERFORM FUNCTIONALITY
     public <T> void executeCommand(Match match, User user, T payload, CommandType type, Map<CommandType, CommandExecution> strategies, BoardService boardService) { throwInvalidAction(); }
     public void skipTurn(Match match, User user) { throwInvalidAction(); }
+
+    //EXPLOIT FUNCTIONALITY
     public boolean processSustain(Match match, BoardService boardService) { throwInvalidAction();return false; }
     public void submitSectorSelection(Match match, SectorSelectionDto selectionDto, User user) { throwInvalidAction(); }
     public boolean processScoreAndNextRound(Match match, User user, BoardService boardService) { throwInvalidAction(); return false;}
