@@ -228,34 +228,14 @@ public class Match extends NamedEntity {
         return (command).equals(getCurrentPlayer().getPlan().get(this.cardIndex));
     }
 
-    private boolean allPlansSubmitted (){
+    public boolean allPlansSubmitted (){
         List<GamePlayer> gamePlayers = this.getPlayers();
         for (GamePlayer gamePlayer : gamePlayers) {
             if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}
         }
         return true;
     }
-    public void submitPlans(int playerId, List<CommandType> commands){
-        GamePlayer gamePlayer = this.players.stream().filter(p -> p.getUser().getId() == playerId).findAny()
-            .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
-        if (gamePlayer.getPlan().size() == COMMAND_COUNT) {
-            throw new IllegalStateException("Already submitted plans for this round");
-        }
-        isInPhase(GamePhase.PLAN);
-        if (commands.size() != COMMAND_COUNT || commands.stream().distinct().count() != COMMAND_COUNT) {
-            throw new IllegalArgumentException("Each command can only be chosen once");
-        }
-        gamePlayer.setPlan(commands);
-        if (allPlansSubmitted()) {
-            this.updatePlayerOrder();
-            this.updatePhase();
-        }
-    }
-    public void isInPhase(GamePhase gamePhase) {
-        if (this.phase != gamePhase) {
-            throw new IllegalStateException("Game not in " + gamePhase.toString() + " phase");
-        }
-    }
+
     public boolean isTriPrimeSector(BoardSector sector) {
         return sector.getHexes().stream().anyMatch(hex -> hex.getLevel() == TRI_PRIME_LEVEL);
     }
