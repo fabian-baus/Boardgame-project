@@ -186,24 +186,25 @@ $\color{blue}{\textsf{[ PlayerCard ] –  Displays a card for each player that p
 
 
 ## Design and Architectural Patterns Applied
-### **Pattern: Layered Architecture**  
-**Type:** Architectural  
 
-**Application Context**  
-Applied throughout the backend to organize the system into **Controller**, **Service**, and **Repository** layers. Each layer has a clearly defined responsibility, ensuring separation of concerns and maintainable code.  
-
-**Classes or packages created**  
-`controllers`, `services`, and `repositories` packages (e.g., `AuthController`, `MatchService`, `UserRepository`).  
-
-**Advantages achieved by applying the pattern**  
-Improves maintainability and scalability by isolating logic in distinct layers, facilitating testing and allowing changes in one layer without affecting others.  
-
----
-### **Pattern: Model-View-Controller (MVC)** 
-
+### **Pattern: Layered Architecture**
 **Type:** Architectural
 
-**Application Context** 
+**Application Context**
+Applied throughout the backend to organize the system into **Controller**, **Service**, and **Repository** layers. Each layer has a clearly defined responsibility, ensuring separation of concerns and maintainable code.
+
+**Classes or packages created**
+`controllers`, `services`, and `repositories` packages (e.g., `AuthController`, `MatchService`, `UserRepository`).
+
+**Advantages achieved by applying the pattern**
+Improves maintainability and scalability by isolating logic in distinct layers, facilitating testing and allowing changes in one layer without affecting others.
+
+---
+
+### **Pattern: Model-View-Controller (MVC)**
+**Type:** Architectural
+
+**Application Context**
 Applied in applications with user interfaces to enforce a separation of concerns. It divides the application into three interconnected components: the Model (manages data and business logic), the View (the UI that displays the data), and the Controller (handles user input and updates the Model or View).
 
 **Classes or packages created**
@@ -214,31 +215,90 @@ Improves maintainability and testing by clearly separating logic. It allows mult
 
 ---
 
-### **Pattern: Dependency Injection**  
-**Type:** Design  
+### **Pattern: Dependency Injection**
+**Type:** Design
 
-**Application Context**  
-Implemented using **Spring Boot’s dependency injection mechanism** (`@Service`, `@Repository`, `@Autowired`). It automatically provides components where needed, reducing manual instantiation.  
+**Application Context**
+Implemented using **Spring Boot’s dependency injection mechanism** (`@Service`, `@Repository`, `@Autowired`). It automatically provides components where needed, reducing manual instantiation.
 
-**Classes or packages created**  
-All service and repository classes, such as `FriendService`, `MatchService`, `UserRepository`, and `AchievementRepository`.  
+**Classes or packages created**
+All service and repository classes, such as `FriendService`, `MatchService`, `UserRepository`, and `AchievementRepository`.
 
-**Advantages achieved by applying the pattern**  
-Promotes loose coupling, simplifies testing, and enhances modularity by allowing components to be easily replaced or mocked.  
+**Advantages achieved by applying the pattern**
+Promotes loose coupling, simplifies testing, and enhances modularity by allowing components to be easily replaced or mocked.
 
 ---
 
-### **Pattern: Data Transfer Object (DTO)**  
-**Type:** Design  
+### **Pattern: Data Transfer Object (DTO)**
+**Type:** Design
 
-**Application Context**  
-Used to transfer data between backend and frontend while hiding internal entity structures. DTOs ensure a clean interface between layers and prevent exposing sensitive information.  
+**Application Context**
+Used to transfer data between backend and frontend while hiding internal entity structures. DTOs ensure a clean interface between layers and prevent exposing sensitive information.
 
-**Classes or packages created**  
-`GameDto`, `MatchDto`, `JwtResponse`, `SignupRequest`, and `LoginRequest` inside the `dto` or `request` package.  
+**Classes or packages created**
+`GameDto`, `MatchDto`, `JwtResponse`, `SignupRequest`, and `LoginRequest` inside the `dto` or `request` package.
 
-**Advantages achieved by applying the pattern**  
-Improves security and flexibility by decoupling internal domain entities from external data representations, allowing tailored API responses.  
+**Advantages achieved by applying the pattern**
+Improves security and flexibility by decoupling internal domain entities from external data representations, allowing tailored API responses.
+
+---
+
+### **Pattern: Builder Pattern**
+**Type:** Design (Creational)
+
+**Application Context**
+Used to encapsulate the complex construction logic of the game board. The board requires loading templates, shuffling sectors, creating hexes, and setting up adjacency, which is too complex for a simple constructor.
+
+**Classes or packages created**
+`BoardBuilder`
+
+**Advantages achieved by applying the pattern**
+Separates the construction of the complex `Match` board from its representation. It allows the game creation logic to be readable and ensures the board is always in a valid state before the match starts.
+
+---
+
+### **Pattern: Strategy Pattern**
+**Type:** Design (Behavioral)
+
+**Application Context**
+Used to handle the different logic for game commands (`EXPAND`, `EXPLORE`, `EXTERMINATE`). Instead of a massive conditional block, each command has its own class encapsulating its rules.
+
+**Classes or packages created**
+`CommandExecution` interface, `ExpandStrategy`, `ExploreStrategy`, `ExterminateStrategy`.
+
+**Advantages achieved by applying the pattern**
+Enables the Open/Closed Principle. We can add new command types or modify the rules of combat without risking bugs in the movement logic.
+
+---
+
+### **Pattern: State Pattern**
+**Type:** Design (Behavioral)
+
+**Application Context**
+Used to manage the game's lifecycle (`LOBBY` → `PLAN` → `PERFORM` → `EXPLOIT`). It enforces rules about what actions are allowed in each phase.
+
+**Classes or packages created**
+`MatchState` interface, `LobbyState`, `PlanState`, `PerformState`, `ExploitSustainState`, etc.
+
+**Advantages achieved by applying the pattern**
+Eliminates complex `if-else` chains in the Service layer. Makes the system "safe by default" because actions not implemented in the current state automatically throw exceptions.
+
+---
+
+### **Pattern: Simple Factory**
+**Type:** Design (Creational)
+
+**Application Context**
+Used to encapsulate the logic of instantiating the correct `MatchState` implementation based on the `GamePhase` enum.
+
+**Classes or packages created**
+`MatchStateFactory`
+
+**Advantages achieved by applying the pattern**
+Decouples the `MatchService` from the concrete state classes. Centralizes the state creation logic in one place.
+
+---
+
 ## Design Decisions
 _In this section we will describe the design decisions that have been made throughout the application development that go beyond the mere application of design or architectural patterns._  
 
@@ -316,6 +376,11 @@ Alternative 4.b: Introduce a PlayerInGame join entity linking User and Game, sto
 Advantages: Supports per-game customization and clear relationships.
 Disadvantages: Slightly more complex schema.
 
+#### Justification of the adopted solution:
+
+We implemented Alternative 4.b, defining a PlayerInGame entity with references to both User and Game.
+This design allows tracking player state, command choices, and final results individually, simplifying synchronization and scoring logic during turn resolution.
+
 ## Decision 5: Use of Builder Pattern for Board Generation
 
 ### Problem Description
@@ -332,13 +397,13 @@ Disadvantages: Code becomes unreadable and error-prone. Passing many parameters 
 
 ### Alternative 5.b: Builder Pattern (BoardBuilder).
 
-Advantages: Encapsulates the construction logic. Allows step-by-step creation (e.g., .addSector(template), .setPlayerCount(3), .build()). Separates the representation of the board from the logic of creating it.
+Advantages: Encapsulates the construction logic. Allows step-by-step creation of the board. Separates the representation of the board from the logic of creating it.
 
 Disadvantages: Introduces an extra class.
 
 ### Justification of the adopted solution:
 
-We adopted Alternative 5.b. A BoardBuilder (or logic within BoardService) constructs the board step-by-step.
+We adopted Alternative 5.b. A BoardBuilder constructs the board step-by-step.
 
 It loads SectorTemplates.
 
@@ -348,7 +413,7 @@ It sets coordinates and establishes adjacency links between hexes.
 
 It assigns initial ownership where applicable. This ensures that when a Match is saved, the board is guaranteed to be structurally complete and valid, keeping the Match entity code clean.
 
-## Decision 6: Strategy Pattern for Command Resolution (In Progress)
+## Decision 6: Strategy Pattern for Command Resolution
 
 ### Problem Description
 
@@ -362,33 +427,68 @@ Advantages: All logic in one place.
 
 Disadvantages: Violates Open/Closed principle. The method becomes huge and complex.
 
-Alternative 7.b: Strategy Pattern (CommandStrategy).
+Alternative 6.b: Strategy Pattern (CommandStrategy).
 
 Advantages: Defines a common interface CommandStrategy with a method execute(Match match, Player player, ActionDto action). Concrete implementations (ExpandStrategy, ExploreStrategy) handle specific logic.
 
 Disadvantages: Requires interface definition and dependency injection of strategies.
 
-We adopted Alternative 7.b. We have distinct logic paths (Strategies) for each command type. When the game engine processes the turn order, it identifies the command type and delegates execution to the specific logic handler (e.g., processExpand, processExplore). This makes testing specific actions (like combat in Exterminate) much easier and allows us to tweak the rules of one command without breaking the others.
+Alternative 6.c: Calling different methods with each controller.
+
+Advantages: Split the command logic into multiple methods
+
+Disadvantages: Logic very decentralized split, very equal to a big if else statement.
+
+We adopted Alternative 6.b. We have distinct logic paths (Strategies) for each command type. When the game engine processes the turn order, it identifies the command type and delegates execution to the specific Implementation of the CommandStrategy. This makes testing specific actions much easier and allows us to tweak the rules of one command without breaking the others. 
+
+### Decision 7: State Pattern for Game Flow Management
+#### Problem Description
+The game has a complex lifecycle with distinct phases: `LOBBY` → `INITIAL_PLACING` → `PLAN` → `PERFORM` → `EXPLOIT` (with sub-phases `SUSTAIN`, `SELECT`, `SCORE`). Handling the rules for valid actions in each phase resulted in repeated phase checks inside the Service layer.
+
+#### Evaluated solution alternatives:
+**Alternative 7.a:** Conditional Logic in and many validations in Service(Guard Clauses).
+    Advantages: Keeps logic centralized in one file.
+    Disadvantages: Results in a "God Class" Service. High risk of bugs where an action is allowed in the wrong phase. Hard to read and maintain.
+ **Alternative 7.b:** State Pattern.
+   Advantages: Encapsulates phase-specific behavior in separate classes (`LobbyState`, `PerformState`, etc.). Eliminates conditional complexity. Makes the system "safe by default" (actions throw exceptions unless explicitly allowed by the current state and implemented by the specific subclass).
+   *Disadvantages:* Increases class count.
+
+### Decision 8: Adoption of Rich Domain Model
+#### Problem Description
+Initially, the `MatchService` contained all the game logic, while the `Match` entity was anemic (only getters/setters). This led to "Feature Envy," where the Service managed the Entity's internal state.
+
+#### Evaluated solution alternatives:
+* **Alternative 8.a:** Anemic Domain Model (Logic in Service).
+* **Alternative 8.b:** Rich Domain Model (Logic in Entity).
 
 #### Justification of the adopted solution:
+We adopted **Alternative 8.b** for core mechanics concerning the match state. We moved methods like `updatePlayerOrder` and `getTriPrimeController` into the `Match` entity. The entity is now responsible for the consistency of its own internal state.
+ 
 
-We implemented Alternative 4.b, defining a PlayerInGame entity with references to both User and Game.
-This design allows tracking player state, command choices, and final results individually, simplifying synchronization and scoring logic during turn resolution.
+#### Justification of the adopted solution:
+We adopted **Alternative 7.b**. We implemented a `MatchState` interface and a `MatchStateFactory`. The `MatchService` delegates actions to the current state object. The `MatchState` throws exceptions for all methods by default if they are not overriden in a subclass. This drastically reduced the complexity of `MatchService` and ensured strict adherence to game rules regarding phase transitions.
 
 ## Applied Refactorings
 
 During the development process, we identified areas where code complexity was increasing and applied specific refactorings to improve maintainability, testability, and frontend performance.
 
 ### 6.1. Extraction of Board Generation Logic (Builder Pattern)
-**Motivation:** Initially, the logic to generate the board, instantiate sectors, and link hexes was tightly coupled within the `MatchService` and `Match` entity, resulting in a monolithic method that was difficult to test.
-**Refactoring:** We extracted this logic into a dedicated **Builder** structure within the `BoardService`.
-**Result:** The board creation is now encapsulated. We can construct complex board states step-by-step (loading templates, linking neighbors, assigning owners) ensuring the board is always in a valid state before the game starts.
+**Motivation:** Initially, the logic to generate the board, instantiate sectors, and link hexes was mixed within the `BoardService`. It involved complex loops and list manipulation that obscured the service's purpose.
+**Refactoring:** We extracted this logic into a dedicated **Builder** class (`BoardBuilder`).
+**Result:** The board creation is now encapsulated. `BoardService` simply calls `.build()`.
 
-### 6.2. Adoption of Strategy Pattern for Command Execution (Planned)
-**Motivation:** The `performTurn` logic was originally implemented as a large conditional block (`switch` statement) handling "Expand", "Explore", and "Exterminate" actions in a single place. This violated the Single Responsibility Principle and made the code hard to read.
-**Refactoring:** Planned to refactor this into a distinct strategy handler for each command type.
+### 6.2. Adoption of Strategy Pattern for Command Execution
+**Motivation:** The `performTurn` logic was originally implemented as a large block handling "Expand", "Explore", and "Exterminate" actions.
+**Refactoring:** We extracted the logic into `ExpandStrategy`, `ExploreStrategy`, and `ExterminateStrategy` classes implementing a common `CommandExecution` interface.
+**Result:** High cohesion and low coupeling. Adding a new command type or modifying combat rules now only affects a single class, not the entire service.
 
-### 6.3. Frontend: Centralization of State via Context and Hooks
+### 6.3. Decomposition of MatchService via State Pattern
+**Motivation:** `MatchService` was responsible for persistence, validation, game flow logic, scoring, and state transitions. It contained repetitive `switch` statements checking the `GamePhase` for every user action. Also for every action of the game the phase needed to be validated, since only specific actions are allowed during specific phases.
+**Refactoring:** We applied **"Replace Conditional with Polymorphism"** by implementing the **State Pattern**. Logic for all phases (e.g., `processSustain`, `submitPlan`, `joinMatch`) was moved into specific State classes (`ExploitSustainState`, `PlanState`, `LobbyState`).
+**Result:** `MatchService` size was reduced significantly. It now acts as an orchestrator, delegating logic to the State objects. Also the game is now safe by default since all actions are denied, except if they are implemented in a state class.
+
+### 6.4. Frontend: Centralization of State via Context and Hooks
 **Motivation:** In the initial frontend implementation, game state (user ID, match ID, current phase) was passed down through multiple layers of components ("prop drilling"), making the UI components verbose and tightly coupled to the component hierarchy.
 **Refactoring:** We introduced React Context (`GameContext`) to hold global game state and created **Custom Hooks** (e.g., `useMatch`, `useGameLogic`) to encapsulate business logic.
 **Result:** UI components are now more presentational. They consume data directly from the context where needed, and complex logic is more separated from the view layer, cleaning up the codebase.
+
