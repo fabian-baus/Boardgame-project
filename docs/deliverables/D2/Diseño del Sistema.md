@@ -453,6 +453,10 @@ The game has a complex lifecycle with distinct phases: `LOBBY` → `INITIAL_PLAC
    Advantages: Encapsulates phase-specific behavior in separate classes (`LobbyState`, `PerformState`, etc.). Eliminates conditional complexity. Makes the system "safe by default" (actions throw exceptions unless explicitly allowed by the current state and implemented by the specific subclass).
    *Disadvantages:* Increases class count.
 
+#### Justification of the adopted solution:
+We adopted **Alternative 7.b**. We implemented a `MatchState` interface and a `MatchStateFactory`. The `MatchService` delegates actions to the current state object. The `MatchState` throws exceptions for all methods by default if they are not overriden in a subclass. This drastically reduced the complexity of `MatchService` and ensured strict adherence to game rules regarding phase transitions.
+
+
 ### Decision 8: Adoption of Rich Domain Model
 #### Problem Description
 Initially, the `MatchService` contained all the game logic, while the `Match` entity was anemic (only getters/setters). This led to "Feature Envy," where the Service managed the Entity's internal state.
@@ -464,10 +468,6 @@ Initially, the `MatchService` contained all the game logic, while the `Match` en
 #### Justification of the adopted solution:
 We adopted **Alternative 8.b** for core mechanics concerning the match state. We moved methods like `updatePlayerOrder` and `getTriPrimeController` into the `Match` entity. The entity is now responsible for the consistency of its own internal state.
  
-
-#### Justification of the adopted solution:
-We adopted **Alternative 7.b**. We implemented a `MatchState` interface and a `MatchStateFactory`. The `MatchService` delegates actions to the current state object. The `MatchState` throws exceptions for all methods by default if they are not overriden in a subclass. This drastically reduced the complexity of `MatchService` and ensured strict adherence to game rules regarding phase transitions.
-
 ## Applied Refactorings
 
 During the development process, we identified areas where code complexity was increasing and applied specific refactorings to improve maintainability, testability, and frontend performance.
