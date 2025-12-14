@@ -1,17 +1,25 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.ArrayList;
-import java.util.List;
 
 
 @Getter

@@ -99,5 +99,8 @@ public class UserService {
 		this.userRepository.delete(toDelete);
 	}
 
-
+	@Transactional(readOnly = true)
+	public Iterable<User> findAllBots() {
+		return userRepository.findAllBots();
+	}
 }

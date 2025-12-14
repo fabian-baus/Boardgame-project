@@ -79,6 +79,13 @@ public class MatchController {
         matchService.joinMatch(principal.getName(), id, password.getPassword());
         return ResponseEntity.ok().build();
     }
+    //service should only allow to add friends and bots.
+    @PostMapping(value = "/add/{matchId}/{playerId}")
+    public ResponseEntity<Void> addBotOrFriend(@PathVariable("matchId") Integer matchId, @PathVariable("playerId") Integer playerId, java.security.Principal principal){
+        matchService.addBotOrFriend(principal.getName(), matchId, playerId);
+        return ResponseEntity.ok().build();
+    }
+
     @PostMapping(value = "/remove/{id}")
     public ResponseEntity<Void> removePlayer(@PathVariable("id") Integer MatchId, java.security.Principal principal, @RequestBody User player){
         matchService.removePlayer(principal.getName(), MatchId, player);

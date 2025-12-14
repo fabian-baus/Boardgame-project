@@ -1,5 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.user;
 
+import java.time.LocalDate;
+
 import es.us.dp1.lx_yy_25_26.my_game.model.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,8 +12,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -27,6 +27,9 @@ public class User extends BaseEntity {
     LocalDate joinDate;
 	String password;
     String nationality;
+
+	@Column(name = "is_bot")
+	Boolean isBot;
 
 	@NotNull
 	@ManyToOne(optional = false)

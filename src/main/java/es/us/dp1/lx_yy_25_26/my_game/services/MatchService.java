@@ -1,15 +1,31 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
-import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
-import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorSelectionDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.COMMAND_COUNT;
+import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.MAX_PLAYERS;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
-import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
@@ -17,15 +33,9 @@ import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
 
-import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.*;
+
 
 @Service
 public class MatchService {
@@ -33,19 +43,24 @@ public class MatchService {
     private final BoardService boardService;
     private final GamePlayerRepository gamePlayerRepository;
     private final UserService userService;
+    private final FriendService friendService;
     private final Map<CommandType, CommandExecution> commandStrategies;
     private static final int TRI_PRIME_LEVEL = 3;
 
     @Autowired
     public MatchService(MatchRepository matchRepository, BoardService boardService,
-                        GamePlayerRepository gamePlayerRepository, UserService userService, List<CommandExecution> commandStrategies) {
+                        GamePlayerRepository gamePlayerRepository, UserService userService, List<CommandExecution> commandStrategies, FriendService friendService) {
         this.matchRepository = matchRepository;
         this.boardService = boardService;
         this.gamePlayerRepository = gamePlayerRepository;
         this.userService = userService;
+        this.friendService = friendService;
         this.commandStrategies = commandStrategies.stream()
             .collect(Collectors.toMap(CommandExecution::getCommandType, commandStrategie -> commandStrategie));
     }
+
+    @Autowired
+    private BotService botService;
 
     @Transactional(readOnly = true)
     public List<Match> getAllMatches() {
@@ -72,6 +87,23 @@ public class MatchService {
         }
         match.addPlayer(user);
         matchRepository.save(match);
+    }
+
+    @Transactional
+    public void addBotOrFriend(String username, int matchId, int playerId) {
+        Match match = matchRepository.findById(matchId).orElseThrow(() -> new ResourceNotFoundException("match not found"));
+        User userToAdd = userService.findUser(playerId);
+        // we only want to allow to add either bots or friends.
+        if (!match.getCreator().getUsername().equals(username)) {
+            throw new AccessDeniedException("Only the match creator can add players");
+        } else if (match.getPlayers().size() >= MAX_PLAYERS) {
+            throw new IllegalStateException("Match is full");
+        } else if (!userToAdd.getIsBot() && !friendService.areFriends(username, userToAdd.getUsername())) {
+            throw new IllegalArgumentException("You can only add bots or friends to the match");
+        } else {
+            match.addPlayer(userToAdd);
+            matchRepository.save(match);
+        }
     }
 
     @Transactional
@@ -194,7 +226,11 @@ public class MatchService {
     private boolean allPlansSubmitted (Match match){
         List<GamePlayer> gamePlayers = match.getPlayers();
         for (GamePlayer gamePlayer : gamePlayers) {
-            if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {return false;}
+            if (gamePlayer.getPlan() == null || gamePlayer.getPlan().isEmpty()) {
+                if (gamePlayer.getUser().getIsBot()) {
+                    botService.handleBotTurn(match, gamePlayer);
+                    return allPlansSubmitted(match);}
+                return false;}
         }
         return true;
     }

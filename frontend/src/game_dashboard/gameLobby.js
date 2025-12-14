@@ -45,6 +45,16 @@ export default function GameLobby() {
         setVisible,
         dId
     )
+    const [bots] = useFetchState(
+        [],
+        "/api/v1/users/listBots",
+        jwt,
+        setMessage,
+        setVisible,
+        dId
+    );
+
+    
     //return early while loading to avoid mapping problems
     if (!match) return (
         <div className="min-h-screen flex flex-col items-center justify-center p-4" style={{ backgroundColor: COLORS.appBackground }}>
@@ -60,6 +70,7 @@ export default function GameLobby() {
             </div>
         </div>
     );
+    const isHost = user.username === match.creator.username;
 
     function handleStartGame(){
         fetch("/api/v1/matches/start/" + id, {
@@ -136,11 +147,28 @@ export default function GameLobby() {
             }
         })
     }
+    function handleAddBot(botId) {
+        fetch(`/api/v1/matches/add/${id}/${botId}`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${jwt}`
+            }
+        }).then(res => {
+            if (res.ok) {
+                setMessage("Bot added to game");
+                setVisible(true);
+                setdId(Date.now().toString()); // refresh match + bots
+            } else {
+                setMessage("Failed to add bot");
+                setVisible(true);
+            }
+        });
+    }
     const playerText = match.players.length === 2 ? "Player" : "Players"
     const matchText = match.players.length === 3 ? "Game Full" : `Waiting for ${3-match.players.length} ${playerText}`
     return (
         <Container fluid
-                   className="d-flex flex-column align-items-center"
+                   className="d-flex justify-content-center"
                    style={{
                        minHeight: '100vh',
                        backgroundColor: COLORS.appBackground,
@@ -148,6 +176,64 @@ export default function GameLobby() {
                        fontFamily: 'system-ui, -apple-system, sans-serif'
                    }}
         >
+        <Row className="w-100" style={{ maxWidth: '1400px' }}>
+    {/* ===== Bot Sidebar (Host only) ===== */}
+    {isHost && (
+        <Col md="3" className="mb-4">
+            <Card
+                style={{
+                    backgroundColor: COLORS.cardBackground,
+                    borderRadius: '1rem',
+                    boxShadow: customStyles.cardShadow,
+                    border: '2px solid red'
+                }}
+            >
+                <CardBody>
+                    <CardTitle tag="h5" className="text-white mb-3">
+                        🤖 Available Bots
+                    </CardTitle>
+
+                    {bots.length === 0 && (
+                        <p style={{ color: COLORS.lightGrayText }}>
+                            No bots available
+                        </p>
+                    )}
+
+                    {bots.map(bot => {
+                        const alreadyInGame = match.players
+                            .some(p => p.user.id === bot.id);
+
+                        return (
+                            <div
+                                key={bot.id}
+                                className="d-flex justify-content-between align-items-center mb-2"
+                            >
+                                <span style={{ color: COLORS.lightGrayText }}>
+                                    {bot.username}
+                                </span>
+
+                                <Button
+                                    size="sm"
+                                    // disabled={match.players.length >= 3 || alreadyInGame}
+
+                                    onClick={() => handleAddBot(bot.id)}
+                                    style={{
+                                        backgroundColor: COLORS.indigo,
+                                        border: 'none'
+                                    }}
+                                >
+                                    {alreadyInGame ? "Added" : "Add"}
+                                </Button>
+                            </div>
+                        );
+                    })}
+                </CardBody>
+            </Card>
+        </Col>
+    )}    
+    {/* ===== EXISTING CONTENT COLUMN ===== */}
+    <Col md={isHost ? "9" : "12"}>
+
             <header className="text-center mb-5 w-100" style={{ maxWidth: '1000px' }}>
                 <h1 className="fw-bolder text-white mb-2" style={{ fontSize: '3rem', fontWeight: '900' }}>
                     Game: <span style={{ color: COLORS.emerald }}>{match.name}</span>
@@ -156,6 +242,17 @@ export default function GameLobby() {
                     {matchText}
                 </p>
             </header>
+            {/* <p style={{ color: 'yellow' }}>
+    Logged in as: {user?.username} <br />
+    Host is: {match.creator?.username} <br />
+    isHost: {String(isHost)}
+</p> */}
+
+                <p style={{ color: COLORS.lightGrayText, textAlign: 'center', marginBottom: '2rem' }}>
+                    {/* check who is the crator of match getmatch/id */}
+                    Host: <span style={{ color: COLORS.emerald }}>{match.creator.username}</span>
+                </p>
+
 
             {/* Spieler-Karten-Sektion */}
             <Row className="justify-content-center w-100 mb-5" style={{ maxWidth: '1200px', gap: '2rem' }}>
@@ -222,6 +319,8 @@ export default function GameLobby() {
                     </Col>
                 </Row>
             </div>
+        </Col>
+    </Row>
         </Container>
     );
 }
