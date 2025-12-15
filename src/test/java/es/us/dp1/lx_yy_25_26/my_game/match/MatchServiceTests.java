@@ -41,6 +41,9 @@ public class MatchServiceTests {
     private MatchRepository matchRepository;
 
     @Mock
+    private FriendService friendService;
+
+    @Mock
     private GamePlayerRepository gamePlayerRepository;
 
     @Mock
@@ -90,7 +93,8 @@ public class MatchServiceTests {
             boardService,
             gamePlayerRepository,
             userService,
-            realStrategies
+            realStrategies,
+            friendService
         );
     }
 

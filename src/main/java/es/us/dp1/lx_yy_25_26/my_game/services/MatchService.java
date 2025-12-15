@@ -1,5 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
+spring.main.allow-circular-references=true
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;

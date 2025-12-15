@@ -3,6 +3,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.hibernate.validator.internal.util.stereotypes.Lazy;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
@@ -32,6 +34,8 @@ public class BotService {
     private final ExpandStrategy expandCommand;
     private final ExterminateStrategy exterminateCommand;
     
+    @Autowired
+    @Lazy
     private final MatchService matchService;
     private final BoardService boardService;
 
