@@ -190,6 +190,7 @@ public class MatchService {
         match.setPhase(GamePhase.INITIAL_PLACING);
         match.setRound(1);
         match.setStart(LocalDateTime.now());
+        handleBotIfNeeded(match);
         return matchRepository.save(match);
     }
 
@@ -219,6 +220,7 @@ public class MatchService {
         if (allPlansSubmitted(match)) {
             match.updatePlayerOrder();
             match.updatePhase();
+            handleBotIfNeeded(match);
         }
         return toDto(match);
     }
@@ -269,6 +271,7 @@ public class MatchService {
         boolean endOfTurn = strategy.execute(match, user, payload);
         if (endOfTurn) {
             match.updatePerformIndex();
+            handleBotIfNeeded(match);
         }
         if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
             return processSustain(matchId);
@@ -299,6 +302,7 @@ public class MatchService {
         }
 
         match.updatePerformIndex();
+        handleBotIfNeeded(match);
 
         if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
             processSustain(matchId);
@@ -325,6 +329,7 @@ public class MatchService {
         } else {
             match.setPhase(GamePhase.EXPLOIT_SELECT);
             match.setCurrentPerformIndex(match.getStartPlayerIndex());
+            handleBotIfNeeded(match);
             matchRepository.save(match);
         }
         return toDto(match);
@@ -387,12 +392,14 @@ public class MatchService {
 
         int playersCount = match.getPlayers().size();
         match.setCurrentPerformIndex((match.getCurrentPerformIndex() + 1) % playersCount);
+        handleBotIfNeeded(match);
 
         int expectedMaxSelections = playersCount + (triPrimeController != null ? 1 : 0);
 
         if (match.getScoredSectorIds().size() >= expectedMaxSelections) {
             match.setPhase(GamePhase.EXPLOIT_SCORE);
             match.setCurrentPerformIndex(match.getStartPlayerIndex());
+            handleBotIfNeeded(match);
         }
 
         matchRepository.save(match);
@@ -445,6 +452,7 @@ public class MatchService {
 
             match.setPhase(GamePhase.PLAN);
             match.setCurrentPerformIndex(match.getStartPlayerIndex());
+            handleBotIfNeeded(match);
         }
 
         matchRepository.save(match);
@@ -523,4 +531,62 @@ public class MatchService {
     private boolean checkIfPlayerInMatch(Match match, String requester){
         return match.getPlayers().stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
     }
+
+    @Transactional(readOnly = true)
+    public List<SectorSelectionDto> getLegalExploitSelections(Match match, GamePlayer player) {
+
+        if (match.getPhase() != GamePhase.EXPLOIT_SELECT) {
+            return List.of();
+        }
+
+        if (!player.equals(match.getCurrentPlayer())) {
+            return List.of();
+        }
+
+        boolean controlsTriPrime = playerControlsTriPrime(match, player);
+        int requiredSelections = controlsTriPrime ? 2 : 1;
+
+        Set<Integer> alreadyScored = new HashSet<>(match.getScoredSectorIds());
+
+        // Step 1: collect all selectable sectors
+        List<Integer> selectableSectorIds = match.getSectors().stream()
+            .filter(sector -> !isTriPrimeSector(sector))
+            .filter(sector ->
+                sector.getHexes().stream().anyMatch(h -> h.getOwner() != null)
+            )
+            .map(BoardSector::getId)
+            .filter(id -> !alreadyScored.contains(id))
+            .toList();
+
+        // Step 2: generate combinations
+        List<SectorSelectionDto> results = new ArrayList<>();
+
+        if (requiredSelections == 1) {
+            for (Integer id : selectableSectorIds) {
+                results.add(new SectorSelectionDto(List.of(id)));
+            }
+        } else {
+            // combinations of size 2
+            for (int i = 0; i < selectableSectorIds.size(); i++) {
+                for (int j = i + 1; j < selectableSectorIds.size(); j++) {
+                    results.add(
+                        new SectorSelectionDto(
+                            List.of(selectableSectorIds.get(i), selectableSectorIds.get(j))
+                        )
+                    );
+                }
+            }
+        }
+
+        return results;
+    }
+
+    private void handleBotIfNeeded(Match match) {
+        GamePlayer current = match.getCurrentPlayer();
+
+        if (current != null && current.getUser().getIsBot()) {
+            botService.handleBotTurn(match, current);
+        }
+    }
+
 }

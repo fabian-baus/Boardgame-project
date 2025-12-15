@@ -1,55 +1,103 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorSelectionDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
+import es.us.dp1.lx_yy_25_26.my_game.services.ExpandStrategy;
+import es.us.dp1.lx_yy_25_26.my_game.services.ExploreStrategy;
+import es.us.dp1.lx_yy_25_26.my_game.services.ExterminateStrategy;
+import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import lombok.RequiredArgsConstructor;
+import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
+
 @Service
+@RequiredArgsConstructor
 public class BotService {
 
-    private void generatePlanIfNeeded(Match match, GamePlayer botPlayer) {
-        // check if the botPlayer has already submitted a plan
-        if (botPlayer.getPlan() == null || botPlayer.getPlan().isEmpty()) {
-            // generate a random plan for the bot
-            List<CommandType> botCommands = generateBotPlan(match, botPlayer);
-            botPlayer.setPlan(botCommands);
-            // save the updated botPlayer with the new plan
-            // Assuming there's a GamePlayerRepository to handle database operations
-            // gamePlayerRepository.save(botPlayer);
-        }
-    }
+    private final ExploreStrategy exploreCommand;
+    private final ExpandStrategy expandCommand;
+    private final ExterminateStrategy exterminateCommand;
+    
+    private final MatchService matchService;
+    private final BoardService boardService;
 
-    private List<CommandType> generateBotPlan(Match match, GamePlayer botPlayer) {
-        // Simple random plan generation logic
-        List<CommandType> botCommands = new ArrayList<>();
-        CommandType[] allCommands = CommandType.values();
-        for (int i = 0; i < Match.COMMAND_COUNT; i++) {
-            int randomIndex = (int) (Math.random() * allCommands.length);
-            botCommands.add(allCommands[randomIndex]);
-        }
-        return botCommands;
-    }
+    /* ========= ENTRY POINT ========= */
 
- // The following function is supposed to act as an entry point to make the bots act if they are the current player.
- // Therefore we always call the bot function in case we detect that the current player is a bot.
-    public void handleBotTurn(Match match, GamePlayer botPlayer) {
-    // sfirst we need to check for the state of the game to then decide which bot function to call. depending on the phase of the game we call the functions who then actually take the actions.
-    // It is supposed to be in a switch case format checking all types of phases defined in the respective enum.
-    // each phase just calls their function. We have a function to handle all the phases, passing the bot player as a parameter.
-    // public enum GamePhase { LOBBY, INITIAL_PLACING, PLAN, PERFORM_EXPAND, PERFORM_EXPLORE, PERFORM_EXTERMINATE, EXPLOIT_SUSTAIN, EXPLOIT_SELECT, EXPLOIT_SCORE, FINISHED }
+    public void handleBotTurn(Match match, GamePlayer bot) {
+
         switch (match.getPhase()) {
-            case PLAN:
-                generatePlanIfNeeded(match, botPlayer);
-                break;
-            // Other phases can be handled here as needed
-            default:
-                // No action for other phases for now
-                break;
+
+            case INITIAL_PLACING -> {
+                List<PlacingDto> options = boardService.getLegalInitialPlacements(match, bot);
+
+                PlacingDto decision = options.get(ThreadLocalRandom.current().nextInt(options.size()));
+                // (Match match, PlacingDto placingDto, User user)
+                boardService.placeInitalShips(match, decision, bot.getUser());
+            }
+
+            case PLAN -> {
+                List<CommandType> decision = new ArrayList<>(List.of(CommandType.EXPAND, CommandType.EXPLORE, CommandType.EXTERMINATE));
+
+                Collections.shuffle(decision);
+                // (int matchId, List<CommandType> plan, String username)
+                matchService.submitPlan(match.getId(), bot.getUser().getId(), decision);
+            }
+
+            case PERFORM_EXPAND -> {
+                List<PlacingDto> options = expandCommand.getLegalActions(match, bot);
+
+                PlacingDto decision = options.get(ThreadLocalRandom.current().nextInt(options.size()));
+                //(int matchId, T payload, String username, CommandType commandType)
+                matchService.executeStrategy(match.getId(), decision, bot.getUser().getUsername(), CommandType.EXPAND);
+            }
+
+            case PERFORM_EXPLORE -> {
+                List<ExploreDto> options = exploreCommand.getLegalActions(match, bot);
+
+                ExploreDto decision = options.get(ThreadLocalRandom.current().nextInt(options.size()));
+                //(int matchId, T payload, String username, CommandType commandType)
+                matchService.executeStrategy(match.getId(), decision, bot.getUser().getUsername(), CommandType.EXPLORE);
+            }
+
+            case PERFORM_EXTERMINATE -> {
+                List<ExterminateDto> options = exterminateCommand.getLegalActions(match, bot);
+
+                ExterminateDto decision = options.get(ThreadLocalRandom.current().nextInt(options.size()));
+                //(int matchId, T payload, String username, CommandType commandType)
+                matchService.executeStrategy(match.getId(), decision, bot.getUser().getUsername(), CommandType.EXTERMINATE);
+            }
+
+            case EXPLOIT_SELECT -> {
+                List<SectorSelectionDto> options = matchService.getLegalExploitSelections(match, bot);
+
+                SectorSelectionDto decision = options.get(ThreadLocalRandom.current().nextInt(options.size()));
+                //(int matchId, T payload, String username, CommandType commandType)
+                matchService.submitSectorSelection(match.getId(), decision, bot.getUser().getUsername());
+            }
+            // case EXPLOIT_SCORE -> {
+            // }
+
+            default -> {
+                // LOBBY, EXPLOIT_SUSTAIN, FINISHED
+                throw new IllegalStateException("Bot cannot play in phase: " + match.getPhase());
+            }
         }
     }
 
+    // Add Methods to make actual decisions here
+    
 }

@@ -7,7 +7,13 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
+
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.security.crypto.codec.Hex;
 
 @Component
 public class ExpandStrategy implements CommandExecution<PlacingDto> {
@@ -40,6 +46,27 @@ public class ExpandStrategy implements CommandExecution<PlacingDto> {
             validate(match, player, placing);
             placeExpandShips(placing, player);
             return true;
+        }
+
+        @Override
+        public List<PlacingDto> getLegalActions(Match match, GamePlayer player) {
+            List<PlacingDto> actions = new ArrayList<>();
+
+            match.getSectors().forEach(sector -> {
+                sector.getHexes().forEach(hex -> {
+
+                    // Rule 1: must own hex
+                    if (!player.equals(hex.getOwner())) return;
+
+                    // Rule 2: must have less ships than lvl of hex + 1
+                    if (hex.getShips() > hex.getLevel()) return;
+
+                        actions.add(
+                            new PlacingDto(List.of(hex))
+                        );
+                    });
+                });
+            return actions;
         }
 
     private void placeExpandShips(PlacingDto placingDto, GamePlayer player){

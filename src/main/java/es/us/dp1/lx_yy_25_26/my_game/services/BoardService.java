@@ -122,6 +122,24 @@ public class BoardService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public List<PlacingDto> getLegalInitialPlacements(Match match, GamePlayer player) {
+    
+        if (!player.equals(match.getCurrentPlayer())) return List.of();
+    
+        List<BoardHex> allHexes = match.getSectors().stream()
+            .flatMap(s -> s.getHexes().stream())
+            .toList();
+    
+        return allHexes.stream()
+            .filter(h -> h.getLevel() == 1)
+            .filter(h -> h.checkOwnerOrEmptyHex(player))
+            .filter(h -> h.checkOwnerSector(player.getUser(), true))
+            .map(h -> new PlacingDto(List.of(h)))
+            .toList();
+    }
+
+
     @Transactional
     public void placeExploreShips(ExploreDto movement, GamePlayer player) {
         List<BoardHex> boardHexes = orderHexesPath(boardHexRepository.findByIdIn(movement.path()), movement.path());

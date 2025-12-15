@@ -8,6 +8,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 @Entity
 @Getter
 @Setter
@@ -57,6 +61,14 @@ public class BoardHex extends BaseEntity {
         }
         return false;
     }
+
+    public List<BoardHex> getAdjacentHexes(Match match) {
+    return match.getSectors().stream()
+        .flatMap(sector -> sector.getHexes().stream())
+        .filter(this::isAdjacent)
+        .toList();
+    }
+
     public boolean checkOwnerOrEmptyHex(GamePlayer user){
         return (checkOwnerHex(user) || this.owner == null);
     }
