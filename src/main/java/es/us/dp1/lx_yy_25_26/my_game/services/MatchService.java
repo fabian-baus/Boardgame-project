@@ -25,8 +25,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.*;
-
 @Service
 public class MatchService {
     private final MatchRepository matchRepository;

@@ -16,7 +16,7 @@ const COLORS = {
     footerText: "#6b7280",
 };
 
-export default function PerformStep({ submitExpand, submitExplore, submitExterminate, skipExterminate, game, playingUser }) {
+export default function PerformStep({ submitExpand, submitExplore, submitExterminate, skipExterminate, skipExplore, game, playingUser }) {
     const user = tokenService.getUser();
     const { isPlacing } = useGameContext();
     const players = game?.players ?? [];
@@ -67,6 +67,7 @@ export default function PerformStep({ submitExpand, submitExplore, submitExtermi
                                     submitExplore={submitExplore}
                                     submitExterminate={submitExterminate}
                                     skipExterminate={skipExterminate}
+                                    skipExplore={skipExplore}
                                     isPlacing={isPlacing}
                                     p={p}
                                     user={user}
@@ -82,7 +83,7 @@ export default function PerformStep({ submitExpand, submitExplore, submitExtermi
     );
 }
 
-function FinishButton({ submitExpand, submitExplore, submitExterminate, skipExterminate, isPlacing, p, user, playingUser }) {
+function FinishButton({ submitExpand, submitExplore, submitExterminate, skipExterminate, skipExplore, isPlacing, p, user, playingUser }) {
     const { game } = useGameContext();
 
     const onSubmitPhase = () => {
@@ -102,8 +103,15 @@ function FinishButton({ submitExpand, submitExplore, submitExterminate, skipExte
     };
 
     const onSkipExterminate = () => {
-        skipExterminate && skipExterminate();
-    };
+        switch (game.phase) {
+            case "PERFORM_EXTERMINATE":
+                skipExterminate && skipExterminate();
+                break;
+            case "PERFORM_EXPLORE":
+                skipExplore && skipExplore();
+                break;
+        }
+    }
 
     if (p.user.id === user.id && isPlacing) {
         const label =
@@ -115,7 +123,7 @@ function FinishButton({ submitExpand, submitExplore, submitExterminate, skipExte
 
         return (
             <>
-                {game.phase === "PERFORM_EXTERMINATE" && (
+                {(game.phase === "PERFORM_EXTERMINATE" || game.phase === "PERFORM_EXPLORE") && (
                     <Button
                         onClick={onSkipExterminate}
                         className="fw-bold border-0"

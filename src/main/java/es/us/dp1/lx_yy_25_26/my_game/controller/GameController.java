@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/matches")
@@ -62,8 +61,13 @@ public class GameController {
         return matchService.executeStrategy(matchId, exterminateDto, requester.getName(), CommandType.EXTERMINATE);
     }
 
-    @PostMapping("/{matchId}/perform/skip")
-    public MatchDto skipPerformStep(@PathVariable int matchId, Principal requester) {
+    @PostMapping("/{matchId}/perform/skip/exterminate")
+    public MatchDto skipExterminateStep(@PathVariable int matchId, Principal requester) {
+        return matchService.skipPerformStep(matchId, requester.getName());
+    }
+
+    @PostMapping("/{matchId}/perform/skip/explore")
+    public MatchDto skipExploreStep(@PathVariable int matchId, Principal requester) {
         return matchService.skipPerformStep(matchId, requester.getName());
     }
 
