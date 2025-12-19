@@ -160,7 +160,7 @@ export default function GameView() {
     }
 
     async function onSkipExterminate() {
-        await postData(`/api/v1/matches/${id}/perform/skip`, {}, () => {
+        await postData(`/api/v1/matches/${id}/perform/skip/exterminate`, {}, () => {
             clearSelection();
             setRefetch(Date.now().toString());
         });
@@ -186,6 +186,12 @@ export default function GameView() {
 
     async function onExploitScoreReady() {
         await postData(`/api/v1/matches/${id}/exploit/score`, {}, () => {
+            setRefetch(Date.now().toString());
+        });
+    }
+
+    async function onSkipExplore() {
+        await postData(`/api/v1/matches/${id}/perform/skip/explore`, {}, () => {
             setRefetch(Date.now().toString());
         });
     }
@@ -275,6 +281,7 @@ export default function GameView() {
                             onExploitSelectSubmit={onExploitSelectSubmit}
                             onExploitScoreReady={onExploitScoreReady}
                             skipExterminate={onSkipExterminate}
+                            skipExplore={onSkipExplore}
                             isPlacing={isPlacing}
                             playingUser={playingUser}
                         />
@@ -295,6 +302,7 @@ function ActionBoard({
                          onExploitSelectSubmit,
                          onExploitScoreReady,
                          skipExterminate,
+                                skipExplore,
                          isPlacing,
                          playingUser
                      }) {
@@ -321,6 +329,7 @@ function ActionBoard({
                 submitExplore={onExploreSubmit}
                 submitExterminate={onExterminateSubmit}
                 skipExterminate={skipExterminate}
+                skipExplore={skipExplore}
                 game={game}
                 playingUser={playingUser}
             />
