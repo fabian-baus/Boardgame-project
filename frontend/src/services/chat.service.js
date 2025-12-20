@@ -32,7 +32,7 @@ class ChatService {
 
     async getPrivate(otherUsername) {
         const res = await fetch(
-            `${API_URL}/direct/${encodeURIComponent(otherUsername)}`,
+            `${API_URL}/private/${encodeURIComponent(otherUsername)}`,
             {
                 method: "GET",
                 headers: this.getAuthHeaders(),
@@ -44,7 +44,28 @@ class ChatService {
 
     async sendPrivate(otherUsername, content) {
         const res = await fetch(
-            `${API_URL}/direct/${encodeURIComponent(otherUsername)}`,
+            `${API_URL}/private/${encodeURIComponent(otherUsername)}`,
+            {
+                method: "POST",
+                headers: this.getAuthHeaders(),
+                body: JSON.stringify({ content }),
+            }
+        );
+        if (!res.ok) throw new Error("Failed to send private message");
+        return res.json();
+    }
+    async getMatchMessages(matchId) {
+        const res = await fetch(`${API_URL}/match/${matchId}`, {
+            method: "GET",
+            headers: this.getAuthHeaders(),
+        });
+        if (!res.ok) throw new Error("Failed to load global messages");
+        return res.json();
+    }
+
+    async sendMatchMessages(matchId, content) {
+        const res = await fetch(
+            `${API_URL}/match/${matchId}`,
             {
                 method: "POST",
                 headers: this.getAuthHeaders(),

@@ -5,7 +5,7 @@ import MessageBubble from "./MessageBubble";
 import tokenService from "../services/token.service";
 import jwt_decode from "jwt-decode";
 
-export default function ChatWindow({ chat }) {
+export default function ChatWindow({ chat, matchId }) {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState("");
     const bottomRef = useRef(null);
@@ -23,6 +23,9 @@ export default function ChatWindow({ chat }) {
                     setMessages(msgs);
                 } else if (chat.type === "private") {
                     const msgs = await chatService.getPrivate(chat.otherUsername);
+                    setMessages(msgs);
+                } else if (chat.type === "match") {
+                    const msgs = await chatService.getMatchMessages(matchId);
                     setMessages(msgs);
                 }
             } catch (e) {
@@ -48,6 +51,11 @@ export default function ChatWindow({ chat }) {
             } else if (chat.type === "private") {
                 await chatService.sendPrivate(chat.otherUsername, text);
                 const msgs = await chatService.getPrivate(chat.otherUsername);
+                setMessages(msgs);
+            }
+            else if (chat.type === "match") {
+                await chatService.sendMatchMessages(matchId, text);
+                const msgs = await chatService.getMatchMessages(matchId);
                 setMessages(msgs);
             }
             setInput("");

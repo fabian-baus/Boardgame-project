@@ -1,6 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
@@ -38,7 +39,15 @@ public class GamePlayer extends NamedEntity {
     private int performIndex;
     private int movesCommited = 0;
 
+    @JsonProperty("isTriPrimeController")
+    public boolean isTriPrimeController() {
+        if (this.match == null) return false;
+        GamePlayer controller = this.match.getTriPrimeController();
+        return this.equals(controller);
+    }
+
     public boolean equals(GamePlayer g1) {
+        if (g1 == null) return false;
         return (g1.getId().equals(this.getId()) && g1.getMatch().equals(this.getMatch()));
     }
 

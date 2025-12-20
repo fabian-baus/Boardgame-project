@@ -1,7 +1,6 @@
-package es.us.dp1.lx_yy_25_26.my_game.services;
+package es.us.dp1.lx_yy_25_26.my_game.states;
 
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
-import es.us.dp1.lx_yy_25_26.my_game.states.*;
 
 public class MatchStateFactory {
     public static MatchState getState(GamePhase phase) {
