@@ -95,4 +95,22 @@ public class ChatController {
             chatService.sendPrivateMessage(principal.getName(), username, request.getContent());
         return ResponseEntity.ok(ChatMessageResponse.fromEntity(saved));
     }
+
+    @GetMapping("/match/{matchId}")
+    public List<ChatMessageResponse> getMatchMessages(@PathVariable Integer matchId, Principal principal) {
+        return chatService.getMatchMessages(matchId, principal.getName())
+            .stream()
+            .map(ChatMessageResponse::fromEntity)
+            .toList();
+    }
+
+    @PostMapping("/match/{matchId}")
+    public ResponseEntity<ChatMessageResponse> sendMatchMessage(
+        @PathVariable Integer matchId,
+        @Valid @RequestBody ChatMessageRequest request,
+        Principal principal) {
+        ChatMessage saved =
+            chatService.sendMatchMessage(matchId, principal.getName(), request.getContent());
+        return ResponseEntity.ok(ChatMessageResponse.fromEntity(saved));
+    }
 }

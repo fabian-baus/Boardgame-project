@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Container, Row, Col } from "reactstrap";
+import {Container, Row, Col, Button} from "reactstrap";
 import CommandPlanner from "./CommandPlanner";
 import BoardView from "./BoardView";
 import getIdFromUrl from "../util/getIdFromUrl";
@@ -12,6 +12,7 @@ import { GameProvider } from "../context/GameContext";
 import { usePostState } from "../hooks/usePostState";
 import { useHexActions } from "../hooks/useHexActions";
 import FleetControlPanel from "./MovingFleetPanel";
+import GameChatSidebar from "./ChatSidebar";
 
 const COLORS = {
     appBackground: "#1a1d29",
@@ -227,13 +228,44 @@ export default function GameView() {
         isSelectable,
         isPlacing,
         movingFleet,
+        clearSelection,
         selectedHexesForExpand,
         startPlayer: game.players.find(p => p.performIndex === game.startPlayerIndex),
         user: user,
     };
-
+    const [isChatOpen, setIsChatOpen] = useState(false);
     return (
         <GameProvider value={gameContext}>
+            <GameChatSidebar
+                gameId={id}
+                isOpen={isChatOpen}
+                toggle={() => setIsChatOpen(!isChatOpen)}
+            />
+
+            <Button
+                onClick={() => setIsChatOpen(!isChatOpen)}
+                style={{
+                    position: "fixed",
+                    bottom: "2rem",
+                    right: "2rem",
+                    width: "60px",
+                    height: "60px",
+                    borderRadius: "50%",
+                    backgroundColor: COLORS.emerald,
+                    color: "white",
+                    border: "none",
+                    boxShadow: "0 4px 6px rgba(0,0,0,0.3)",
+                    zIndex: 1040,
+                    cursor: "pointer",
+                    fontSize: "1.5rem",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center"
+                }}
+                title="Open Game Chat"
+            >
+                💬
+            </Button>
             <Container
                 fluid
                 className="d-flex flex-column justify-content-center py-5"

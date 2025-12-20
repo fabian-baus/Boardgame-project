@@ -17,4 +17,6 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Integ
         "ORDER BY m.timestamp ASC")
 
     List<ChatMessage> findDirectMessages(@Param("a") User a, @Param("b") User b);
+
+    List<ChatMessage> findChatMessagesByMatchId(Integer matchId);
 }

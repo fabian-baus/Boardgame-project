@@ -1,6 +1,7 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.BaseEntity;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
@@ -37,6 +38,11 @@ public class BoardHex extends BaseEntity {
     private int ships;
     private int level;
     private int alreadyMovedShips;
+
+    @JsonProperty("sectorId")
+    public Integer getSectorId() {
+        return sector.getId();
+    }
     /**
      * Checks if the provided 'other' hex is immediately adjacent to 'this' hex.
      */

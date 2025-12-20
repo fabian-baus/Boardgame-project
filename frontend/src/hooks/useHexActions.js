@@ -193,19 +193,19 @@ export function useHexActions(game, user, isPlacing) {
 
             if (hex.level === 3) return;
 
-            const sectorId = hex.sector.id;
+            const sectorId = hex.sectorId;
 
-            const sectorAlreadySelected = selectedHexes.some(h => h.sector.id === sectorId);
+            const sectorAlreadySelected = selectedHexes.some(h => h.sectorId === sectorId);
 
             const uniqueSelectedSectorIds = selectedHexes
-                .map(h => h.sector.id)
+                .map(h => h.sectorId)
                 .filter((id, index, self) => self.indexOf(id) === index);
 
             const controlsTriPrime = game.players.find(p => p.user.id === user.id)?.isTriPrimeController;
             const requiredSelections = controlsTriPrime ? 2 : 1;
 
             if (sectorAlreadySelected) {
-                setSelectedHexes(prev => prev.filter(h => h.sector.id !== sectorId));
+                setSelectedHexes(prev => prev.filter(h => h.sectorId !== sectorId));
             } else {
                 if (uniqueSelectedSectorIds.length < requiredSelections) {
                     setSelectedHexes(prev => [...prev, hex]);
@@ -271,14 +271,14 @@ export function useHexActions(game, user, isPlacing) {
                 if (!hex.owner || hex.level === 3) return false;
 
                 const uniqueSelectedSectorIds = selectedHexes
-                    .map(h => h.sector.id)
+                    .map(h => h.sectorId)
                     .filter((id, index, self) => self.indexOf(id) === index);
 
                 const controlsTriPrime = game.players.find(p => p.user.id === user.id)?.isTriPrimeController;
                 const requiredSelections = controlsTriPrime ? 2 : 1;
-                const sectorId = hex.sector.id;
+                const sectorId = hex.sectorId;
 
-                const isCurrentlySelected = selectedHexes.some(h => h.sector.id === sectorId);
+                const isCurrentlySelected = selectedHexes.some(h => h.sectorId === sectorId);
 
                 if (isCurrentlySelected) return true;
 

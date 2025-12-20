@@ -1,5 +1,6 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 import es.us.dp1.lx_yy_25_26.my_game.entities.ChatMessage;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.ChatMessageRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
@@ -17,15 +18,15 @@ public class ChatService {
 
     private final ChatMessageRepository chatMessageRepository;
     private final UserRepository userRepository;
-    private final MatchRepository matchRepository; // todo for match chats
+    private final MatchService matchService; // todo for match chats
 
     @Autowired
     public ChatService(ChatMessageRepository chatMessageRepository,
                        UserRepository userRepository,
-                       MatchRepository matchRepository) {
+                       MatchService matchService) {
         this.chatMessageRepository = chatMessageRepository;
         this.userRepository = userRepository;
-        this.matchRepository = matchRepository;
+        this.matchService = matchService;
     }
 
     // GLOBAL
@@ -77,6 +78,27 @@ public class ChatService {
         msg.setContent(content);
         msg.setTimestamp(LocalDateTime.now());
 
+        return chatMessageRepository.save(msg);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChatMessage> getMatchMessages(int matchId, String username) {
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Match match = matchService.getMatchById(matchId, username);
+        return chatMessageRepository.findChatMessagesByMatchId(matchId);
+    }
+
+    @Transactional
+    public ChatMessage sendMatchMessage(int matchId, String username, String content) {
+        User sender = userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
+        Match match = matchService.getMatchById(matchId, username);
+        ChatMessage msg = new ChatMessage();
+        msg.setSender(sender);
+        msg.setMatch(match);
+        msg.setContent(content);
+        msg.setTimestamp(LocalDateTime.now());
         return chatMessageRepository.save(msg);
     }
 }
