@@ -32,6 +32,7 @@ public class Match extends NamedEntity {
     public static final int MAX_INITIAL_ROUNDS = 2;
     public static final int MAX_FLEET_MOVEMENTS = 3;
     private static final int TRI_PRIME_LEVEL = 3;
+    public static final int MAX_CARD_INDEX = 2;
 
     LocalDateTime start;
     LocalDateTime finish;
@@ -132,6 +133,9 @@ public class Match extends NamedEntity {
     }
 
     private GamePlayer calculateNextPlayer(List<GamePlayer> players, int cardIndex) {
+        if (cardIndex > MAX_CARD_INDEX) {
+            throw new IllegalStateException("Card index out of bounds");
+        }
         List<CommandType> priority = List.of(CommandType.EXPAND, CommandType.EXPLORE, CommandType.EXTERMINATE);
 
         for (CommandType command : priority) {
