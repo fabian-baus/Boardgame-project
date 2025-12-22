@@ -15,7 +15,4 @@ import java.util.List;
 public interface BoardHexRepository extends CrudRepository<BoardHex, Long> {
     BoardHex getById(Integer id);
     List<BoardHex> findByIdIn(Collection<Integer> ids);
-    @Modifying
-    @Query("UPDATE BoardHex h SET h.alreadyMovedShips = 0 WHERE h.sector.match.id = :matchId")
-    void resetExhaustedShipsForMatch(int matchId);
 }
