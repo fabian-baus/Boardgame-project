@@ -1,6 +1,6 @@
 import React from 'react';
-import tokenService from "../services/token.service";
-import {useGameContext} from "../context/GameContext";
+import tokenService from "../../services/token.service";
+import {useGameContext} from "../../context/GameContext";
 
 // --- Constants for Hexagon Grid (Pointy-Top, "Odd-R" Layout) ---
 const HEX_WIDTH_PX = 62; 

@@ -1,6 +1,6 @@
 import { Card } from "reactstrap";
 import SectorView from './SectorView.js';
-import {useGameContext} from "../context/GameContext";
+import {useGameContext} from "../../context/GameContext";
 
 const Placeholder = ({ message, color, COLORS }) => (
     <div className="d-flex align-items-center justify-content-center text-center" style={{ height: "100%" }}>

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
-import getIdFromUrl from "../util/getIdFromUrl";
-import useFetchState from "../util/useFetchState";
-import tokenService from "../services/token.service";
-import { usePostState } from "../hooks/usePostState";
-import { useHexActions } from "../hooks/useHexActions";
+import getIdFromUrl from "../../util/getIdFromUrl";
+import useFetchState from "../../util/useFetchState";
+import tokenService from "../../services/token.service";
+import { usePostState } from "../../hooks/usePostState";
+import { useHexActions } from "../../hooks/useHexActions";
 import GamePresentation from "./GamePresentation";
-import GameActionSideboard from "./GameActionSideboard";
-import {EMPTY_GAME, COLORS} from "../static/StaticResources";
+import GameActionSideboard from "../ActionSideBoard/GameActionSideboard";
+import {EMPTY_GAME, COLORS} from "../../static/StaticResources";
 
 
 export default function GamePlayingContainer() {

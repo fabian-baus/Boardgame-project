@@ -17,14 +17,14 @@ import DeveloperList from "./developers";
 import AchievementList from "./achievements/achievementList";
 import AchievementEdit from "./achievements/achievementEdit";
 import MatchList from "./match/MatchList";
-import GameDashboard from "./game_dashboard/gameDashboard";
+import GameDashboard from "./Game/PreGame/gameDashboard";
 import Profile from "./profile/profile";
-import CreateGame from "./game_dashboard/createGame";
-import GamePlayingContainer from "./game_dashboard/GamePlayingContainer";
-import GameLobby from "./game_dashboard/gameLobby";
+import CreateGame from "./Game/PreGame/createGame";
+import GamePlayingContainer from "./Game/View/GamePlayingContainer";
+import GameLobby from "./Game/PreGame/gameLobby";
 import ChatPage from "./chat/ChatPage";
 import Friends from "./friends/Friends";
-import GameViewContainer from "./game_dashboard/GameViewContainer";
+import GameViewContainer from "./Game/View/GameViewContainer";
 
 
 function ErrorFallback({error, resetErrorBoundary}) {

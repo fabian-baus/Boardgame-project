@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import {Card, CardBody, CardTitle, Button} from "reactstrap";
-import getIdFromUrl from "../util/getIdFromUrl";
-import tokenService from "../services/token.service";
+import getIdFromUrl from "../../util/getIdFromUrl";
+import tokenService from "../../services/token.service";
 import {cardFooterRounds} from "./CommandPlanner";
-import { COLORS } from "../static/StaticResources";
+import { COLORS } from "../../static/StaticResources";
 
 
 export default function InitialPlacing({ game, onSubmit, disabled = false, colorClass = "emerald", isPlacing }) {
