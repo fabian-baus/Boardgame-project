@@ -37,7 +37,7 @@ package "Presentation Layer" as Presentation #CCE5FF {
 
   class LoginView <<View>>
   class ProfileView <<View>>
-  class GameView <<View>>
+  class GamePlayingContainer <<View>>
   class BoardView <<View>>
   class SectorView <<View>>
   class GameLobbyView <<View>>
@@ -93,7 +93,7 @@ package "Repository Layer" as Repository #FFF2CC {
 
 LoginView ..> AuthController : requests
 ProfileView ..> UserRestController : requests
-GameView ..> GameController : requests
+GamePlayingContainer ..> GameController : requests
 BoardView ..> GameController : requests
 SectorView ..> GameController : requests
 GameLobbyView ..> MatchController : requests

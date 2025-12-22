@@ -1,18 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button } from 'reactstrap';
+import {COLORS} from "../static/StaticResources";
 
-const COLORS = {
-    appBackground: '#1a1d29',
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    emeraldHover: '#34d399',
-    indigo: '#6366f1',
-    indigoHover: '#818cf8',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-    footerText: '#6b7280',
-};
 
 const customStyles = {
     cardShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)',

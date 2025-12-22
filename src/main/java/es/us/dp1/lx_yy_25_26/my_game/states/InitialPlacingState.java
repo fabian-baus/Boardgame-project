@@ -7,7 +7,7 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 
-public class InitialPlacingState extends  MatchState{
+public class InitialPlacingState extends  MatchState {
     @Override
     public GamePhase getPhase() {
         return GamePhase.INITIAL_PLACING;

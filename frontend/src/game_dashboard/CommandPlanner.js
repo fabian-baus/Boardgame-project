@@ -1,21 +1,8 @@
 import React, { useState } from "react";
 import {Card, CardBody, CardTitle, Button, Row, Col, ListGroup, ListGroupItem, CardFooter} from "reactstrap";
-import {useSearchParams} from "react-router-dom";
 import getIdFromUrl from "../util/getIdFromUrl";
 import tokenService from "../services/token.service";
-import button from "bootstrap/js/src/button";
-
-const COLORS = {
-    appBackground: "#1a1d29",
-    cardBackground: "#2d3748",
-    emerald: "#10b981",
-    emeraldHover: "#34d399",
-    indigo: "#6366f1",
-    indigoHover: "#818cf8",
-    lightGrayText: "#d1d5db",
-    iconBackground: "#4a5568",
-    footerText: "#6b7280",
-};
+import { COLORS } from "../static/StaticResources";
 
 const ALL_CARDS = ["EXPAND", "EXPLORE", "EXTERMINATE"];
 

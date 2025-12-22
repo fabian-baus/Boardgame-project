@@ -4,14 +4,7 @@ import useFetchState from "../util/useFetchState";
 import getErrorModal from "../util/getErrorModal";
 import { Button, Table, Container, Card } from "react-bootstrap";
 import { useNavigate, useSearchParams } from "react-router-dom";
-
-const COLORS = {
-    appBackground: '#1a1d29',
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-};
+import { COLORS } from "../static/StaticResources";
 
 const jwt = tokenService.getLocalAccessToken();
 const user = tokenService.getUser();
@@ -90,6 +83,32 @@ export default function MatchList() {
     const handleViewOngoingMatch = (match) => {
         navigate("/game/" + match.id);
     };
+    const handleViewerMatch = (match) => {
+        let password = null;
+        if (match.password != null) {
+            password = window.prompt("This is a private match. Please enter the password, the creator has defined.");
+            if (password === null) {
+                setMessage("Join cancelled.");
+                setVisible(true);
+                return;
+            }
+        }
+        const backend_url = "/api/v1/matches/viewMatch/" + match.id;
+        const reqBody = { "password": password };
+        fetch(backend_url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${jwt}` },
+            body: JSON.stringify(reqBody)
+        }).then(res => {
+            if (res.status === 200) {
+                return navigate("/viewMatch/" + match.id);
+            } else {
+                setMessage("Password not correct");
+                setVisible(true);
+                return "something went wrong";
+            }
+        });
+    };
     const [searchParams] = useSearchParams();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
@@ -110,7 +129,7 @@ export default function MatchList() {
                 <td className="text-center" style={{ borderColor: COLORS.emerald }}>{match.creator ? match.creator.username : ''}</td>
                 <td className="text-center" style={{ borderColor: COLORS.emerald }}>{players}</td>
                 <td className="text-center" style={{ borderColor: COLORS.emerald }}>
-                    {actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame, handleViewOngoingMatch)}
+                    {actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame, handleViewOngoingMatch, handleViewerMatch)}
                 </td>
             </tr>
         );
@@ -153,7 +172,7 @@ export default function MatchList() {
     );
 }
 
-function actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame, handleViewOngoingMatch) {
+function actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, handleDeleteGame, handleViewOngoingMatch, handleViewerMatch) {
     const userInMatch = match.players.some(p => p.user.username === user.username);
     const matchStarted = (match.start != null);
     let button = null;
@@ -165,7 +184,7 @@ function actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, 
         );
     } else if (matchStarted && !userInMatch || match.finish != null) {
         button = (
-            <Button size="sm" variant="secondary" style={{ backgroundColor: COLORS.iconBackground, borderColor: COLORS.emerald, color: COLORS.lightGrayText }}>
+            <Button size="sm" variant="secondary" style={{ backgroundColor: COLORS.iconBackground, borderColor: COLORS.emerald, color: COLORS.lightGrayText }} onClick={() => { handleViewerMatch(match) }}>
                 View
             </Button>
         );

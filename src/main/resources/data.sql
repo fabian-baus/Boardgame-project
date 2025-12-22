@@ -25,17 +25,17 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
 (3, 'Public Ongoing Match (LOBBY, 3P)', 2, NULL, 'LOBBY', 0, 0, 0, 0, NULL, NULL,0),
 (4, 'Private Lobby Match (1P)', 1, 'secret', 'LOBBY', 0, 0, 0, 0, NULL, NULL,0);
 
-INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited) VALUES
-(1, 1, 2, 50, 'RED', 0,0),
-(2, 1, 3, 30, 'BLUE', 1,0),
-(3, 1, 4, 10, 'PURPLE', 2,0),
-(4, 2, 2, 0, 'RED', 0,0),
-(5, 2, 3, 0, 'BLUE', 1,0),
-(6, 2, 4, 0, 'PURPLE', 2,0),
-(7, 3, 2, 0, 'RED', 0,0),
-(8, 3, 3, 0, 'BLUE', 1,0),
-(9, 3, 4, 0, 'PURPLE', 2,0),
-(10, 4, 2, 0, 'RED', 0,0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+(1, 1, 2, 50, 'RED', 0,0, true),
+(2, 1, 3, 30, 'BLUE', 1,0, false),
+(3, 1, 4, 10, 'PURPLE', 2,0, false),
+(4, 2, 2, 0, 'RED', 0,0, false),
+(5, 2, 3, 0, 'BLUE', 1,0, false),
+(6, 2, 4, 0, 'PURPLE', 2,0, false),
+(7, 3, 2, 0, 'RED', 0,0, false),
+(8, 3, 3, 0, 'BLUE', 1,0, false),
+(9, 3, 4, 0, 'PURPLE', 2,0, false),
+(10, 4, 2, 0, 'RED', 0,0, false);
 
 -- Game player 4 plans
 INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
@@ -168,10 +168,10 @@ INSERT INTO match (
          );
 
 -- Game players
-INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited) VALUES
-                                                                                                  (11, 5, 2, 0, 'RED',    0, 1),
-                                                                                                  (12, 5, 3, 0, 'BLUE',   1, 1),
-                                                                                                  (13, 5, 4, 0, 'PURPLE', 2, 1);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                  (11, 5, 2, 0, 'RED',    0, 1, false),
+                                                                                                  (12, 5, 3, 0, 'BLUE',   1, 1, false),
+                                                                                                  (13, 5, 4, 0, 'PURPLE', 2, 1, false);
 
 -- All plans committed: EXPAND, EXPAND, EXPAND
 INSERT INTO game_player_plans (game_player_id, plan_order, command) VALUES

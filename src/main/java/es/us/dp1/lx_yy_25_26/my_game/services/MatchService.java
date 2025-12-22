@@ -87,6 +87,34 @@ public class MatchService {
         MatchState state = getState(m);
         state.removePlayer(m, player, host);
     }
+    @Transactional()
+    public Match joinMatchAsViewer(int matchId, String username, String password) {
+        Match match = matchRepository.findById(matchId).orElseThrow(() -> new ResourceNotFoundException("match not found"));
+        User user = userService.findUser(username);
+
+        if (checkIfPlayerInMatch(match, username)){
+            throw new AccessDeniedException("You are not allowed to view a match you are playing in");
+        }
+        if (match.getPhase().equals(GamePhase.LOBBY)) throw new AccessDeniedException("Match has not started yet");
+        if (match.getPassword() == null || password.equals(match.getPassword())){
+            match.addViewer(user);
+            return match;
+        } else {
+            throw new AccessDeniedException("Incorrect password");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public Match getMatchAsViewer(int matchId, String username) {
+        Match match = matchRepository.findById(matchId).orElseThrow(() -> new ResourceNotFoundException("match not found"));
+        User user = userService.findUser(username);
+
+        if (match.checkIfUserIsViewer(user)){
+            return match;
+        } else {
+            throw new AccessDeniedException("You are not a viewer of this match");
+        }
+    }
 
     @Transactional(readOnly = true)
     public Match getMatchById(int id, String requestor) {
@@ -251,18 +279,21 @@ public class MatchService {
             for (GamePlayer player : match.getPlayers()) {
                 int vp = boardService.scoreSector(sector, player, true);
                 player.setScore(player.getScore() + vp);
-                gamePlayerRepository.save(player);
             }
         }
 
         match.setPhase(GamePhase.FINISHED);
         match.setFinish(LocalDateTime.now());
-        matchRepository.save(match);
-    }
-
-    private boolean playerControlsTriPrime(Match match, GamePlayer player) {
-        GamePlayer controller = match.getTriPrimeController();
-        return controller != null && controller.equals(player);
+        int highestScore = 0;
+        List<GamePlayer> players = match.getPlayers();
+        for (GamePlayer player : players) {
+            highestScore = Math.max(highestScore, player.getScore());
+        }
+        for (GamePlayer player : players) {
+            if (player.getScore() == highestScore) {
+                player.setWinner(true);
+            }
+        }
     }
 
     @Transactional
@@ -301,5 +332,9 @@ public class MatchService {
     }
     private MatchState getState(Match match) {
         return MatchStateFactory.getState(match.getPhase());
+    }
+    @Transactional(readOnly = true)
+    public int getCountOfPlayedMatches(int userId) {
+        return matchRepository.countMatchByUserId(userId);
     }
 }

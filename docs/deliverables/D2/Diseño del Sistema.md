@@ -120,19 +120,19 @@ $\color{darkblue}{\textsf{[ FooterRowItem ] – Displays a button with functiona
 
 App – Main component of the application
 
-GameView - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children.
+GamePlayingContainer - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children.
 
-InitialView - Receives all functionality passed down by GameView and passes it on to its children to aggregate it as a card and returns this whole card.
+InitialView - Receives all functionality passed down by GamePlayingContainer and passes it on to its children to aggregate it as a card and returns this whole card.
 
 $\color{red}{\textsf{NavBar – Navigation bar at the top}}$
 
 $\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associated textual description.}}$
 
-$\color{white}{\textsf{Header - Displays the match name and the current phase. This information is passed down from GameView.}}$
+$\color{white}{\textsf{Header - Displays the match name and the current phase. This information is passed down from GamePlayingContainer.}}$
 
-$\color{magenta}{\textsf{DistributeActionCard – Is displayed during the initial ship-distribution phase. Shows a Card that has a button to finish the turn. This button is disabled unless 2 ships were placed and does not show if it is not the logged-in users turn. The function that is executed on submit of this button is being passed down from GameView.}}$
+$\color{magenta}{\textsf{DistributeActionCard – Is displayed during the initial ship-distribution phase. Shows a Card that has a button to finish the turn. This button is disabled unless 2 ships were placed and does not show if it is not the logged-in users turn. The function that is executed on submit of this button is being passed down from GamePlayingContainer.}}$
 
-$\color{purple}{\textsf{BoardCard – Shows the current State including all hexes, placed ships and systems of the board, which is being passed down as game state from GameView. All hexes have coordinates, so the game state can be updated accordingly when players place ships. Each hex should therefore be a button that, on submit displays a ship that has been placed. The logic to propagate placements is also being passed down from GameView. }}$
+$\color{purple}{\textsf{BoardCard – Shows the current State including all hexes, placed ships and systems of the board, which is being passed down as game state from GamePlayingContainer. All hexes have coordinates, so the game state can be updated accordingly when players place ships. Each hex should therefore be a button that, on submit displays a ship that has been placed. The logic to propagate placements is also being passed down from GamePlayingContainer. }}$
 
 $\color{green}{\textsf{[ Hex ] –  Each hex of the board is clickable to add ships to it. Functionality to save ship placement is being passed down.}}$
 
@@ -140,15 +140,15 @@ $\color{green}{\textsf{[ Hex ] –  Each hex of the board is clickable to add sh
 
 App – Main component of the application
 
-GameView - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children.
+GamePlayingContainer - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children.
 
-PlanView - Receives all functionality passed down by GameView and passes it on to its children to aggregate it as a card and returns this whole card.
+PlanView - Receives all functionality passed down by GamePlayingContainer and passes it on to its children to aggregate it as a card and returns this whole card.
 
 $\color{red}{\textsf{NavBar – Navigation bar at the top}}$
 
 $\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associated textual description.}}$
 
-$\color{magenta}{\textsf{Header - Displays the current round of the game as well as the current phase of the game. This information is passed down via the game state of GameView. }}$
+$\color{magenta}{\textsf{Header - Displays the current round of the game as well as the current phase of the game. This information is passed down via the game state of GamePlayingContainer. }}$
 
 🟪 CommandBoard – Displays all available cards as well as the selected card order. Once the command order is selected the two buttons to either reset or submit the command order are enabled. The functionality to submit the plan is being passed down from game view. It manages a state to store the order of the chosen cards.
 
@@ -158,7 +158,7 @@ $\color{purple}{\textsf{[ CommandCard ] – Displays a Card with different text 
 
 🟦 ButtonRow  – Contains a button to reset and submit a selected command order. The buttons are disabled if a plan has already been submitted, the submit button is furthermore disabled if not 3 cards were chosen. The information (logged in user, previously submitted plans, functionality for submit button) to perform these checks is being passed down. After submitting a plan a player needs to wait for the rest to submit their plans.
 
-$\color{white}{\textsf{BoardCard – Shows the current State including all hexes, placed ships and systems of the board, which is being passed down as game state from GameView. All hexes have coordinates, so the game state can be updated accordingly when players place ships. Each hex should therefore be a button that, on submit displays a ship that has been placed. The logic to propagate placements is also being passed down from GameView. After all plans have been submitted, players are chosen according to the rules to move, add or remove ships from the board.}}$
+$\color{white}{\textsf{BoardCard – Shows the current State including all hexes, placed ships and systems of the board, which is being passed down as game state from GamePlayingContainer. All hexes have coordinates, so the game state can be updated accordingly when players place ships. Each hex should therefore be a button that, on submit displays a ship that has been placed. The logic to propagate placements is also being passed down from GamePlayingContainer. After all plans have been submitted, players are chosen according to the rules to move, add or remove ships from the board.}}$
 
 $\color{green}{\textsf{[ Hex ] –  Each hex of the board is clickable to add ships to it. Functionality to save ship placement is being passed down.}}$
 
@@ -166,9 +166,9 @@ $\color{green}{\textsf{[ Hex ] –  Each hex of the board is clickable to add sh
 
 App – Main component of the application
 
-GameView - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children. At the end of the game it displays the EndView.
+GamePlayingContainer - Main component of this mockup. It is the supercomponent throughout the game and displays the game board as well as different right hand components, depending on the phase of the game. It defines the functions to pass down to its subcomponent and handles fetching the sector templates and the match information from the backend. The match information is stored in a state which is also being passed down to its children. At the end of the game it displays the EndView.
 
-EndView - Receives all functionality passed down by GameView and passes it on to its children to aggregate it as a page and returns this whole card.
+EndView - Receives all functionality passed down by GamePlayingContainer and passes it on to its children to aggregate it as a page and returns this whole card.
 
 $\color{orange}{\textsf{NavBar – Navigation bar at the top}}$
 
@@ -176,7 +176,7 @@ $\color{blue}{\textsf{[ NavButton ]. Displays a navigation button with an associ
 
 $\color{white}{\textsf{Ranking - Displays 3 cards with the positioning of each player. The information is passed down via the game state.}}$
 
-$\color{magenta}{\textsf{ButtonRow – Displays two rows with a button each. One button to play again, which would add the same players in a lobby again if all players press this button and one button to start a new game. This functionality is passed down from GameView.}}$
+$\color{magenta}{\textsf{ButtonRow – Displays two rows with a button each. One button to play again, which would add the same players in a lobby again if all players press this button and one button to start a new game. This functionality is passed down from GamePlayingContainer.}}$
 
 $\color{red}{\textsf{StatisticsCard – Shows a Statistics card, containing for one the duration of the match and 3 additional cards displaying the sectors lost and conquered of each player.}}$
 
@@ -208,7 +208,7 @@ Improves maintainability and scalability by isolating logic in distinct layers, 
 Applied in applications with user interfaces to enforce a separation of concerns. It divides the application into three interconnected components: the Model (manages data and business logic), the View (the UI that displays the data), and the Controller (handles user input and updates the Model or View).
 
 **Classes or packages created**
-e.g. `GameView`, `GameController`, `MatchService`
+e.g. `GamePlayingContainer`, `GameController`, `MatchService`
 
 **Advantages achieved by applying the pattern**
 Improves maintainability and testing by clearly separating logic. It allows multiple Views to be created for the same Model (e.g., a web view and a mobile app view) and enables different teams to work on the UI and business logic in parallel.

@@ -12,4 +12,7 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     List<Match> findByName(String name);
     List<Match> findAll();
     Optional<Match> findById(int id);
+
+    @Query("select count(distinct m) from Match m join m.players p where p.user.id = ?1 and m.finish is not null")
+    int countMatchByUserId(int userId);
 }

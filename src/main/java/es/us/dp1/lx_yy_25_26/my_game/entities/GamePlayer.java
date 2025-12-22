@@ -38,7 +38,8 @@ public class GamePlayer extends NamedEntity {
     private List<CommandType> plan = new ArrayList<>();
     private int performIndex;
     private int movesCommited = 0;
-
+    private boolean isWinner = false;
+    
     @JsonProperty("isTriPrimeController")
     public boolean isTriPrimeController() {
         if (this.match == null) return false;
