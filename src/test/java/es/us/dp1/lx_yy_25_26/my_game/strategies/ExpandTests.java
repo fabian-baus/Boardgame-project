@@ -19,7 +19,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,23 +27,15 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class ExpandTests {
 
-    @Mock
-    private BoardService boardService;
-
-    @Mock
-    private Match match;
-
-    @Mock
-    private GamePlayer currentPlayer;
-
-    @Mock
-    private GamePlayer otherPlayer;
-
-    @Mock
-    private BoardHex hex;
+    @Mock private BoardService boardService;
+    @Mock private Match match;
+    @Mock private BoardHex hex;
 
     @InjectMocks
     private ExpandStrategy expandStrategy;
+
+    private GamePlayer currentPlayer;
+    private GamePlayer otherPlayer;
 
     private User currentUser;
     private User otherUser;
@@ -52,6 +43,7 @@ public class ExpandTests {
 
     @BeforeEach
     void setup() {
+        // 1. Setup Users
         currentUser = new User();
         currentUser.setId(1);
         currentUser.setUsername("current");
@@ -60,7 +52,16 @@ public class ExpandTests {
         otherUser.setId(2);
         otherUser.setUsername("other");
 
+        currentPlayer = new GamePlayer();
+        currentPlayer.setId(100);
+        currentPlayer.setUser(currentUser);
+
+        otherPlayer = new GamePlayer();
+        otherPlayer.setId(200);
+        otherPlayer.setUser(otherUser);
+
         placingDto = new PlacingDto(List.of(hex));
+        lenient().when(hex.getId()).thenReturn(1);
     }
 
     @Nested
@@ -72,20 +73,20 @@ public class ExpandTests {
             when(match.getGameplayer(otherUser)).thenReturn(otherPlayer);
             when(match.getCurrentPlayer()).thenReturn(currentPlayer);
 
-            assertThrows(
-                AccessDeniedException.class,
+            assertThrows(AccessDeniedException.class,
                 () -> expandStrategy.executeCommand(match, otherUser, placingDto)
             );
         }
 
         @Test
         void InvalidCommandsRejected() {
+
             when(match.getGameplayer(currentUser)).thenReturn(currentPlayer);
             when(match.getCurrentPlayer()).thenReturn(currentPlayer);
+
             when(match.isCurrentCommand(CommandType.EXPAND)).thenReturn(false);
 
-            assertThrows(
-                IllegalArgumentException.class,
+            assertThrows(IllegalArgumentException.class,
                 () -> expandStrategy.executeCommand(match, currentUser, placingDto)
             );
         }
@@ -97,8 +98,7 @@ public class ExpandTests {
             when(match.getGameplayer(currentUser)).thenReturn(currentPlayer);
             when(match.getCurrentPlayer()).thenReturn(currentPlayer);
 
-            assertThrows(
-                IllegalStateException.class,
+            assertThrows(IllegalStateException.class,
                 () -> expandStrategy.executeCommand(match, currentUser, placingDto)
             );
         }
@@ -110,12 +110,12 @@ public class ExpandTests {
 
         @BeforeEach
         void setUp() {
-            when(match.isCurrentCommand(CommandType.EXPAND)).thenReturn(true);
-            when(match.getGameplayer(currentUser)).thenReturn(currentPlayer);
-            when(match.getCurrentPlayer()).thenReturn(currentPlayer);
-            when(hex.getId()).thenReturn(1);
+            lenient().when(match.isCurrentCommand(CommandType.EXPAND)).thenReturn(true);
+            lenient().when(match.getGameplayer(currentUser)).thenReturn(currentPlayer);
+            lenient().when(match.getCurrentPlayer()).thenReturn(currentPlayer);
+            lenient().when(hex.getId()).thenReturn(1);
         }
-        //Zero hex tests not necessary due to command size validation
+
         @Test
         @DisplayName("Valid Single Hex")
         void ValidExpandPlacement_Single() {
@@ -136,8 +136,10 @@ public class ExpandTests {
             when(hex2.getId()).thenReturn(2);
             when(hex2.checkOwnerHex(currentPlayer)).thenReturn(true);
             when(hex2.isSystemHex()).thenReturn(true);
+
             when(match.getCommandSize(CommandType.EXPAND)).thenReturn(2);
             PlacingDto multiDto = new PlacingDto(List.of(hex, hex2));
+
             when(boardService.getHexById(1)).thenReturn(hex);
             when(boardService.getHexById(2)).thenReturn(hex2);
 

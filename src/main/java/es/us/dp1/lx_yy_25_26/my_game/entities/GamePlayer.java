@@ -49,7 +49,6 @@ public class GamePlayer extends NamedEntity {
         return this.equals(controller);
     }
 
-
     public boolean equals(GamePlayer g1) {
         if (g1 == null) return false;
         return (g1.getId().equals(this.getId()));
