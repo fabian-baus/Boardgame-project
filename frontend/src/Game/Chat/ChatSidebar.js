@@ -1,7 +1,7 @@
 import React, {useMemo, useState} from "react";
 import ChatWindow from "../../chat/ChatWindow";
 
-export default function GameChatSidebar({ gameId, isOpen, toggle }) {
+export default function GameChatSidebar({ gameId, isOpen, toggle, readOnlyChat = false }) {
     const matchChat = useMemo(() => ({
         id: `match-${gameId}`,
         type: "match",
@@ -47,7 +47,7 @@ export default function GameChatSidebar({ gameId, isOpen, toggle }) {
             </div>
             <div style={{ flex: 1, overflow: "hidden" }}>
                 {gameId && gameId !== 0 && (
-                    <ChatWindow chat={matchChat} matchId={gameId} />
+                    <ChatWindow chat={matchChat} matchId={gameId} readOnly={readOnlyChat} />
                 )}
             </div>
         </div>

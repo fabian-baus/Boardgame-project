@@ -73,7 +73,7 @@ public class MatchService {
 
     @Transactional
     public void exitGame(int id, String username) {
-        Match m = getMatchById(id, username);
+        Match m = getMatchAsPlayerById(id, username);
         User u = userService.findUser(username);
         MatchState state = getState(m);
         state.leave(m, u);
@@ -81,7 +81,7 @@ public class MatchService {
 
     @Transactional
     public void removePlayer(String requestor, int matchId, User player) {
-        Match m = getMatchById(matchId, requestor);
+        Match m = getMatchAsPlayerById(matchId, requestor);
         User host = userService.findUser(requestor);
 
         MatchState state = getState(m);
@@ -92,10 +92,11 @@ public class MatchService {
         Match match = matchRepository.findById(matchId).orElseThrow(() -> new ResourceNotFoundException("match not found"));
         User user = userService.findUser(username);
 
-        if (checkIfPlayerInMatch(match, username)){
+        if (match.checkIfPlayerInMatch(username)){
             throw new AccessDeniedException("You are not allowed to view a match you are playing in");
         }
         if (match.getPhase().equals(GamePhase.LOBBY)) throw new AccessDeniedException("Match has not started yet");
+        if (match.checkIfUserIsViewer(user)) return match;
         if (match.getPassword() == null || password.equals(match.getPassword())){
             match.addViewer(user);
             return match;
@@ -104,22 +105,21 @@ public class MatchService {
         }
     }
 
-    @Transactional(readOnly = true)
-    public Match getMatchAsViewer(int matchId, String username) {
-        Match match = matchRepository.findById(matchId).orElseThrow(() -> new ResourceNotFoundException("match not found"));
-        User user = userService.findUser(username);
 
-        if (match.checkIfUserIsViewer(user)){
-            return match;
+    @Transactional(readOnly = true)
+    public Match getMatchWithoutAuthenticationById(int id) {
+        Optional<Match> m = matchRepository.findById(id);
+        if (m.isPresent()) {
+            return m.get();
         } else {
-            throw new AccessDeniedException("You are not a viewer of this match");
+            throw new ResourceNotFoundException("Match does not exist");
         }
     }
 
     @Transactional(readOnly = true)
-    public Match getMatchById(int id, String requestor) {
+    public Match getMatchAsPlayerById(int id, String requestor) {
         Optional<Match> m = matchRepository.findById(id);
-        if (m.isPresent() &&  checkIfPlayerInMatch(m.get(), requestor)) {
+        if (m.isPresent() &&  m.get().checkIfPlayerInMatch(requestor)) {
             return m.get();
         } else if (m.isEmpty()) {
             throw new ResourceNotFoundException("Match does not exist");
@@ -186,7 +186,7 @@ public class MatchService {
     @Transactional
     public MatchDto submitPlan(int matchId, int playerId, List<CommandType> commands) {
         User u =  userService.findUser(playerId);
-        Match match = getMatchById(matchId, u.getUsername());
+        Match match = getMatchAsPlayerById(matchId, u.getUsername());
 
         MatchState state = getState(match);
         state.submitPlan(match, playerId, commands);
@@ -195,7 +195,7 @@ public class MatchService {
 
     @Transactional
     public MatchDto submitInitialPlacement(int matchId, PlacingDto placingDto, String username) {
-        Match match = getMatchById(matchId, username);
+        Match match = getMatchAsPlayerById(matchId, username);
         User user = userService.findUser(username);
 
         MatchState state = getState(match);
@@ -208,7 +208,7 @@ public class MatchService {
     @Transactional
     @SuppressWarnings("unchecked")
     public  <T> MatchDto executeStrategy(int matchId, T payload, String username, CommandType commandType) {
-        Match match = getMatchById(matchId, username);
+        Match match = getMatchAsPlayerById(matchId, username);
         User user = userService.findUser(username);
 
         MatchState state = getState(match);
@@ -327,9 +327,7 @@ public class MatchService {
             score
         );
     }
-    private boolean checkIfPlayerInMatch(Match match, String requester){
-        return match.getPlayers().stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
-    }
+
     private MatchState getState(Match match) {
         return MatchStateFactory.getState(match.getPhase());
     }

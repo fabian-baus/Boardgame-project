@@ -270,4 +270,7 @@ public class Match extends NamedEntity {
             .findFirst()
             .orElse(null);
     }
+    public boolean checkIfPlayerInMatch(String requester){
+        return this.players.stream().anyMatch(p -> p.getUser().getUsername().equals(requester));
+    }
 }

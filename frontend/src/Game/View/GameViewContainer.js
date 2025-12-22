@@ -23,7 +23,7 @@ export default function ViewGame() {
     const [error] = useState(null);
     const [game] = useFetchState(
         EMPTY_GAME,
-        "/api/v1/matches/getMatch/" + id,
+        "/api/v1/matches/viewMatch/" + id,
         jwt,
         setMessage,
         setVisible,
@@ -37,7 +37,6 @@ export default function ViewGame() {
         id,
         game,
         user,
-        // Disable interactions
         onHexClick: emptyOperation,
         selectedHexes: [],
         isSelectable: () => false,
@@ -59,6 +58,7 @@ export default function ViewGame() {
             movingFleet={{ ships: 0 }}
             isChatOpen={isChatOpen}
             toggleChat={() => setIsChatOpen(!isChatOpen)}
+            readOnlyChat={true}
             contextValue={gameContext}
             fleetActions={{
                 addShipsToFleet: emptyOperation,

@@ -103,7 +103,7 @@ public class MatchServiceTests {
         void shouldReturnValidMatch() {
             fillAndStartMatchLobby();
             when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
-            Match match1 = matchService.getMatchById(matchId, user1.getUsername());
+            Match match1 = matchService.getMatchAsPlayerById(matchId, user1.getUsername());
             assertThat(match).isEqualTo(match1);
         }
 
@@ -112,7 +112,7 @@ public class MatchServiceTests {
         void getMatchWithInvalidMatchId() {
             fillAndStartMatchLobby();
             when(matchRepository.findById(anyInt())).thenReturn(Optional.empty());
-            assertThrows(ResourceNotFoundException.class, () -> matchService.getMatchById((matchId + 1), user1.getUsername()));
+            assertThrows(ResourceNotFoundException.class, () -> matchService.getMatchAsPlayerById((matchId + 1), user1.getUsername()));
         }
 
         @Test
@@ -123,7 +123,7 @@ public class MatchServiceTests {
             User notInMatch = new User();
             notInMatch.setId(5);
             notInMatch.setUsername("player5");
-            assertThrows(AccessDeniedException.class, () -> matchService.getMatchById(matchId, notInMatch.getUsername()));
+            assertThrows(AccessDeniedException.class, () -> matchService.getMatchAsPlayerById(matchId, notInMatch.getUsername()));
         }
 
         @Test

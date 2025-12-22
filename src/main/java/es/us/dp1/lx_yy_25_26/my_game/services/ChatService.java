@@ -3,7 +3,6 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.ChatMessage;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.ChatMessageRepository;
-import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,15 +84,19 @@ public class ChatService {
     public List<ChatMessage> getMatchMessages(int matchId, String username) {
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        Match match = matchService.getMatchById(matchId, username);
-        return chatMessageRepository.findChatMessagesByMatchId(matchId);
+        Match match = matchService.getMatchWithoutAuthenticationById(matchId);
+        if (match.checkIfUserIsViewer(user) || match.checkIfPlayerInMatch(user.getUsername())) {
+            return chatMessageRepository.findChatMessagesByMatchId(matchId);
+        } else {
+            throw new ResourceNotFoundException("Match not found for user");
+        }
     }
 
     @Transactional
     public ChatMessage sendMatchMessage(int matchId, String username, String content) {
         User sender = userRepository.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
-        Match match = matchService.getMatchById(matchId, username);
+        Match match = matchService.getMatchAsPlayerById(matchId, username);
         ChatMessage msg = new ChatMessage();
         msg.setSender(sender);
         msg.setMatch(match);

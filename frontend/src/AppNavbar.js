@@ -71,7 +71,7 @@ function AppNavbar({ roles = [] }) {
         userLinks = (
             <>
                 <NavItem>
-                    <NavLink style={{ color: "white" }} tag={Link} to="/dashboard">Dashboard</NavLink>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/">Dashboard</NavLink>
                 </NavItem>
                 <NavItem>
                     <NavLink style={{ color: "white" }} tag={Link} to="/matches">Matches</NavLink>
