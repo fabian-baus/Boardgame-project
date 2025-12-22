@@ -1,7 +1,6 @@
 package es.us.dp1.lx_yy_25_26.my_game.controller;
 
 
-import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
@@ -19,8 +18,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.security.Principal;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/matches")
@@ -53,6 +52,16 @@ public class MatchController {
     @GetMapping("/getMatch/{id}")
     public Match getMatchById(@PathVariable("id")Integer id, java.security.Principal requester) {
         return matchService.getMatchById(id, requester.getName());
+    }
+
+    @PostMapping("/viewMatch/{id}")
+    public Match joinMatchAsViewer(@PathVariable("id")Integer id, Principal requester, @RequestBody PasswordObject passwordObject) {
+        return matchService.joinMatchAsViewer(id, requester.getName(), passwordObject.getPassword());
+    }
+
+    @GetMapping("/viewMatch/{id}")
+    public Match getMatchAsViewer(@PathVariable("id")Integer id, Principal requester) {
+        return matchService.getMatchAsViewer(id, requester.getName());
     }
 
     @PostMapping()

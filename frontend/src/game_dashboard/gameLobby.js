@@ -4,29 +4,14 @@ import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button } from
 import getIdFromUrl from "../util/getIdFromUrl";
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
+import {COLORS} from "../static/StaticResources";
 
-//Colour constants
-const COLORS = {
-    appBackground: '#1a1d29',
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    emeraldHover: '#34d399',
-    indigo: '#6366f1',
-    indigoHover: '#818cf8',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-    footerText: '#6b7280',
-    red: '#ef4444',
-};
 
 const customStyles = {
     cardShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)',
     buttonShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.3)',
     hoverTransformScale: 'scale(1.02)',
     baseTransformScale: 'scale(1)',
-    getBorderColor: (colorClass) => colorClass === 'emerald' ? COLORS.emerald : COLORS.indigo,
-    getBgColor: (colorClass) => colorClass === 'emerald' ? COLORS.emerald : COLORS.indigo,
-    getHoverBgColor: (colorClass) => colorClass === 'emerald' ? COLORS.emeraldHover : COLORS.indigoHover,
 };
 const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();

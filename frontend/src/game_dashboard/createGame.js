@@ -5,14 +5,7 @@ import { Container, Form, Button } from "react-bootstrap";
 import getErrorModal from "./../util/getErrorModal";
 import { useNavigate } from "react-router-dom";
 import {StyledForm} from "../components/StyledForm";
-
-const COLORS = {
-    appBackground: '#1a1d29',
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-};
+import { COLORS } from "../static/StaticResources";
 
 export default function CreateGame() {
     const jwt = tokenService.getLocalAccessToken();

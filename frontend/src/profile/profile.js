@@ -16,6 +16,11 @@ const DEFAULT_USER_DATA = {
     id : 'Loading...',
     authority: { authority: 'Loading...' , id:'Loading...' },
 };
+const DEFAULT_STATISTICS_DATA = {
+    totalGames: 0,
+    totalWins: 0,
+    winRate: 0,
+}
 const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
@@ -48,6 +53,13 @@ export default function Profile() {
         setMessage,
         setVisible,
         id
+    )
+    const [statistics, setStatistics] = useFetchState(
+        DEFAULT_STATISTICS_DATA,
+        `api/v1/statistics/${user.id}`,
+        jwt,
+        setMessage,
+        setVisible,
     )
     return (
         <Container fluid
@@ -94,7 +106,7 @@ export default function Profile() {
                                 </Col>
 
                                 <Col xs={12} className="h-50 d-flex flex-column">
-                                    <PlayerStatistics />
+                                    <PlayerStatistics statistics={statistics}/>
                                 </Col>
                             </Row>
                         </Col>
@@ -105,7 +117,7 @@ export default function Profile() {
     );
 }
 
-function PlayerStatistics() {
+function PlayerStatistics({statistics}) {
     return (
         <Card className="flex-grow-1 p-4 border-0 shadow-sm" style={{ backgroundColor: COLORS.cardBackground }}>
             <Card.Title as="h4" className="mb-3" style={{ color: COLORS.emerald }}>
@@ -115,15 +127,15 @@ function PlayerStatistics() {
             <ListGroup variant="flush" style={{ backgroundColor: COLORS.cardBackground }}>
                 <ListGroup.Item className="d-flex justify-content-between align-items-center" style={{ backgroundColor: COLORS.cardBackground, color: 'white' }}>
                     Games Played
-                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>backend_value_1</span>
+                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>{statistics.totalGames}</span>
+                </ListGroup.Item>
+                <ListGroup.Item className="d-flex justify-content-between align-items-center" style={{ backgroundColor: COLORS.cardBackground, color: 'white' }}>
+                    Games Won
+                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>{statistics.totalWins}</span>
                 </ListGroup.Item>
                 <ListGroup.Item className="d-flex justify-content-between align-items-center" style={{ backgroundColor: COLORS.cardBackground, color: 'white' }}>
                     Win Rate
-                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>backend_value_2%</span>
-                </ListGroup.Item>
-                <ListGroup.Item className="d-flex justify-content-between align-items-center" style={{ backgroundColor: COLORS.cardBackground, color: 'white' }}>
-                    Total Score
-                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>backend_value_3</span>
+                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>{statistics.winRate} %</span>
                 </ListGroup.Item>
             </ListGroup>
         </Card>

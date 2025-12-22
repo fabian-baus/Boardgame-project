@@ -94,6 +94,7 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/api/v1/users/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers(HttpMethod.POST, "/api/v1/users/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers("/api/v1/matches/**").hasAnyAuthority(PLAYER, ADMIN)
+                .requestMatchers(HttpMethod.GET, "/api/v1/statistics/**").hasAnyAuthority(PLAYER, ADMIN)
 
                 .requestMatchers("/api/v1/chat/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers("/api/v1/chat/**").authenticated()

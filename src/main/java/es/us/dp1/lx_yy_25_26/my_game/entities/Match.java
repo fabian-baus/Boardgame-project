@@ -39,6 +39,14 @@ public class Match extends NamedEntity {
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
     List<GamePlayer> players = new ArrayList<>();
 
+    @ManyToMany
+    @JoinTable(
+        name = "match_viewers",
+        joinColumns = @JoinColumn(name = "match_id"),
+        inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private List<User> viewers = new ArrayList<>();
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "match_scored_sectors", joinColumns = @JoinColumn(name = "match_id"))
     @Column(name = "sector_id")
@@ -59,6 +67,16 @@ public class Match extends NamedEntity {
     public boolean equals (Match m1){
         if (m1 == null) return false;
         return (m1.getId().equals(this.getId()));
+    }
+
+    public void addViewer(User user){
+        if (this.viewers.stream().anyMatch(u -> u.equals(user))) {
+            throw new IllegalStateException("Viewer already added");
+        }
+        this.viewers.add(user);
+    }
+    public boolean checkIfUserIsViewer(User user){
+        return this.viewers.stream().anyMatch(u -> u.equals(user));
     }
 
     public void addPlayer(User user) {

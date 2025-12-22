@@ -20,10 +20,11 @@ import MatchList from "./match/MatchList";
 import GameDashboard from "./game_dashboard/gameDashboard";
 import Profile from "./profile/profile";
 import CreateGame from "./game_dashboard/createGame";
-import GameView from "./game_dashboard/GameView";
+import GamePlayingContainer from "./game_dashboard/GamePlayingContainer";
 import GameLobby from "./game_dashboard/gameLobby";
 import ChatPage from "./chat/ChatPage";
 import Friends from "./friends/Friends";
+import GameViewContainer from "./game_dashboard/GameViewContainer";
 
 
 function ErrorFallback({error, resetErrorBoundary}) {
@@ -91,7 +92,8 @@ function App() {
                 <Route path="/matches" element={<PrivateRoute><MatchList/></PrivateRoute>}/>
                 <Route path="/game_dashboard" element={<PrivateRoute><GameDashboard/></PrivateRoute>}/>
                 <Route path="/profile" exact={true} element={<PrivateRoute><Profile/></PrivateRoute>}/>
-                <Route path="/game/:id" element={<GameView />} />
+                <Route path="/game/:id" element={<GamePlayingContainer />} />
+                <Route path="/viewMatch/:id" element={<GameViewContainer />} />
                 <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
                 <Route path="/friends" element={<PrivateRoute><Friends/></PrivateRoute>}/>  
             </>
