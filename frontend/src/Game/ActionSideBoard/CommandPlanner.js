@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import {Card, CardBody, CardTitle, Button, Row, Col, ListGroup, ListGroupItem, CardFooter} from "reactstrap";
-import getIdFromUrl from "../util/getIdFromUrl";
-import tokenService from "../services/token.service";
-import { COLORS } from "../static/StaticResources";
+import getIdFromUrl from "../../util/getIdFromUrl";
+import tokenService from "../../services/token.service";
+import { COLORS } from "../../static/StaticResources";
 
 const ALL_CARDS = ["EXPAND", "EXPLORE", "EXTERMINATE"];
 

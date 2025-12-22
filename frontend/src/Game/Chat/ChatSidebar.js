@@ -1,13 +1,13 @@
-import React, { useState } from "react";
-import ChatWindow from "../chat/ChatWindow";
+import React, {useMemo, useState} from "react";
+import ChatWindow from "../../chat/ChatWindow";
 
 export default function GameChatSidebar({ gameId, isOpen, toggle }) {
-    const matchChat = {
+    const matchChat = useMemo(() => ({
         id: `match-${gameId}`,
         type: "match",
         label: "Public Game Chat",
         matchId: gameId
-    };
+    }), [gameId]);
 
     return (
         <div
@@ -46,7 +46,9 @@ export default function GameChatSidebar({ gameId, isOpen, toggle }) {
                 </button>
             </div>
             <div style={{ flex: 1, overflow: "hidden" }}>
-                <ChatWindow chat={matchChat} matchId={gameId} />
+                {gameId && gameId !== 0 && (
+                    <ChatWindow chat={matchChat} matchId={gameId} />
+                )}
             </div>
         </div>
     );

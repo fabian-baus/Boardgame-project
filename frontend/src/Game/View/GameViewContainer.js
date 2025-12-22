@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import getIdFromUrl from "../util/getIdFromUrl";
-import useFetchState from "../util/useFetchState";
-import tokenService from "../services/token.service";
+import getIdFromUrl from "../../util/getIdFromUrl";
+import useFetchState from "../../util/useFetchState";
+import tokenService from "../../services/token.service";
 import GamePresentation from "./GamePresentation";
-import {COLORS, EMPTY_GAME} from "../static/StaticResources";
+import {COLORS, EMPTY_GAME} from "../../static/StaticResources";
 
 export default function ViewGame() {
     const jwt = tokenService.getLocalAccessToken();

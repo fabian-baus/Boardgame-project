@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button } from 'reactstrap';
-import getIdFromUrl from "../util/getIdFromUrl";
-import useFetchState from "../util/useFetchState";
-import tokenService from "../services/token.service";
-import {COLORS} from "../static/StaticResources";
+import getIdFromUrl from "../../util/getIdFromUrl";
+import useFetchState from "../../util/useFetchState";
+import tokenService from "../../services/token.service";
+import {COLORS} from "../../static/StaticResources";
 
 
 const customStyles = {

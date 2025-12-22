@@ -1,10 +1,10 @@
 // src/game_dashboard/GamePresentation.js
 import React from "react";
 import { Container, Row, Col, Button } from "reactstrap";
-import { GameProvider } from "../context/GameContext";
-import BoardView from "./BoardView";
-import FleetControlPanel from "./MovingFleetPanel";
-import GameChatSidebar from "./ChatSidebar";
+import { GameProvider } from "../../context/GameContext";
+import BoardView from "../Board/BoardView";
+import FleetControlPanel from "../ActionSideBoard/MovingFleetPanel";
+import GameChatSidebar from "../Chat/ChatSidebar";
 
 export default function GamePresentation({
                                              // Data

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button } from 'reactstrap';
-import {COLORS} from "../static/StaticResources";
+import {COLORS} from "../../static/StaticResources";
 
 
 const customStyles = {

@@ -59,7 +59,7 @@ class ChatService {
             method: "GET",
             headers: this.getAuthHeaders(),
         });
-        if (!res.ok) throw new Error("Failed to load global messages");
+        if (!res.ok) throw new Error("Failed to load match messages");
         return res.json();
     }
 
@@ -72,7 +72,7 @@ class ChatService {
                 body: JSON.stringify({ content }),
             }
         );
-        if (!res.ok) throw new Error("Failed to send private message");
+        if (!res.ok) throw new Error("Failed to send match message");
         return res.json();
     }
 }

@@ -1,9 +1,9 @@
 import React from "react";
 import { Button, Card, CardBody, CardTitle } from "reactstrap";
-import tokenService from "../services/token.service";
+import tokenService from "../../services/token.service";
 import { cardFooterRounds } from "./CommandPlanner";
-import { useGameContext } from "../context/GameContext";
-import { COLORS } from "../static/StaticResources";
+import { useGameContext } from "../../context/GameContext";
+import { COLORS } from "../../static/StaticResources";
 
 
 export default function PerformStep({ submitExpand, submitExplore, submitExterminate, skipExterminate, skipExplore, game, playingUser }) {
