@@ -7,12 +7,8 @@ import { COLORS } from "../../static/StaticResources";
 
 
 export default function InitialPlacing({ game, onSubmit, disabled = false, colorClass = "emerald", isPlacing }) {
-    //TODO get and send information of ship placements to backend
-    const matchId = getIdFromUrl(2);
     const color = colorClass === "emerald" ? COLORS.emerald : COLORS.indigo;
     const hover = colorClass === "emerald" ? COLORS.emeraldHover : COLORS.indigoHover;
-    const jwt = tokenService.getLocalAccessToken();
-    const user = tokenService.getUser();
 
     const submit = () => {
         if (!disabled) {

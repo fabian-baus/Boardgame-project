@@ -5,7 +5,7 @@ import MessageBubble from "./MessageBubble";
 import tokenService from "../services/token.service";
 import jwt_decode from "jwt-decode";
 
-export default function ChatWindow({ chat, matchId }) {
+export default function ChatWindow({ chat, matchId, readOnly = false }) {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState("");
     const bottomRef = useRef(null);
@@ -114,7 +114,7 @@ export default function ChatWindow({ chat, matchId }) {
                 <div ref={bottomRef} />
             </div>
 
-            <div
+            {!readOnly && <div
                 style={{
                     padding: "0.75rem",
                     borderTop: "1px solid #111827",
@@ -155,7 +155,12 @@ export default function ChatWindow({ chat, matchId }) {
                 >
                     Send
                 </button>
-            </div>
+            </div>}
+            {readOnly && (
+                <div style={{ padding: "1rem", textAlign: "center", color: "#6b7280", borderTop: "1px solid #111827" }}>
+                    <small>Chat is read-only for spectators.</small>
+                </div>
+            )}
         </div>
     );
 }

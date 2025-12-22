@@ -17,6 +17,7 @@ export default function GamePresentation({
                                              // UI State
                                              isChatOpen,
                                              toggleChat,
+                                             readOnlyChat = false,
 
                                              // Context Props
                                              contextValue,
@@ -46,6 +47,7 @@ export default function GamePresentation({
                 gameId={game.id}
                 isOpen={isChatOpen}
                 toggle={toggleChat}
+                readOnlyChat={readOnlyChat}
             />
 
             <Button

@@ -51,7 +51,7 @@ public class MatchController {
 
     @GetMapping("/getMatch/{id}")
     public Match getMatchById(@PathVariable("id")Integer id, java.security.Principal requester) {
-        return matchService.getMatchById(id, requester.getName());
+        return matchService.getMatchAsPlayerById(id, requester.getName());
     }
 
     @PostMapping("/viewMatch/{id}")
@@ -61,7 +61,7 @@ public class MatchController {
 
     @GetMapping("/viewMatch/{id}")
     public Match getMatchAsViewer(@PathVariable("id")Integer id, Principal requester) {
-        return matchService.getMatchAsViewer(id, requester.getName());
+        return matchService.joinMatchAsViewer(id, requester.getName(), null);
     }
 
     @PostMapping()
