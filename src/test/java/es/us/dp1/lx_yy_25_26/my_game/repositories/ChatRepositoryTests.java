@@ -31,11 +31,10 @@ public class ChatRepositoryTests {
     private User messagingUser;
     private User receivingUser;
     private User otherUser;
-    private Authorities generalAuthority;
 
     @BeforeEach
     public void setup() {
-        generalAuthority = new Authorities();
+        Authorities generalAuthority = new Authorities();
         generalAuthority.setAuthority("PLAYER");
         testEntityManager.persistAndFlush(generalAuthority);
 
