@@ -10,6 +10,8 @@ import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.jpatterns.gof.StatePattern;
+import org.jpatterns.jee.ModelViewController;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -20,6 +22,8 @@ import java.util.Optional;
 @Getter
 @Setter
 @Entity
+@StatePattern.Context
+@ModelViewController.Model
 public class Match extends NamedEntity {
     public static final int COMMAND_COUNT = 3;
     public static final int MAX_PLAYERS = 3;

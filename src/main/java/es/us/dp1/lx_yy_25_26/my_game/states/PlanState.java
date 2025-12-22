@@ -5,11 +5,13 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
+import org.jpatterns.gof.StatePattern;
 
 import java.util.List;
 
 import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.COMMAND_COUNT;
 
+@StatePattern.ConcreteState
 public class PlanState extends MatchState{
     @Override
     public GamePhase getPhase() {

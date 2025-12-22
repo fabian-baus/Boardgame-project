@@ -5,11 +5,13 @@ import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@ModelViewController.Model
 public class StatisticsService {
 
     private final MatchService matchService;

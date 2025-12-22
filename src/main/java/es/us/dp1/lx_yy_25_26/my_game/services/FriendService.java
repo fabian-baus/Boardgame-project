@@ -2,6 +2,7 @@ package es.us.dp1.lx_yy_25_26.my_game.services;
 
 import java.util.List;
 
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@ModelViewController.Model
 public class FriendService {
     private final FriendRequestRepository friendRequestRepository;
     private final FriendshipRepository friendshipRepository;

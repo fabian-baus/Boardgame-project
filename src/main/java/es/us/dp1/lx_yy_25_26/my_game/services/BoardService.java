@@ -11,6 +11,7 @@ import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardHexRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardSectorRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
+@ModelViewController.Model
 public class BoardService {
 
     private final BoardHexRepository boardHexRepository;

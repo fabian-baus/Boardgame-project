@@ -8,11 +8,13 @@ import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.jpatterns.jee.ModelViewController;
 
 @Entity
 @Getter
 @Setter
 @JsonIgnoreProperties(value = {"sector"})
+@ModelViewController.Model
 public class BoardHex extends BaseEntity {
 
     private static final int[][] EVEN_ROW_OFFSETS = {

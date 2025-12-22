@@ -6,12 +6,14 @@ import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.jpatterns.jee.ModelViewController;
 
 import java.time.LocalDateTime;
 
 @Getter
 @Setter
 @Entity
+@ModelViewController.Model
 public class ChatMessage extends BaseEntity {
 
     @ManyToOne

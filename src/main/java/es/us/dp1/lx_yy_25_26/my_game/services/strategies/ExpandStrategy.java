@@ -8,9 +8,11 @@ import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import org.jpatterns.gof.StrategyPattern;
 import org.springframework.stereotype.Component;
 
 @Component
+@StrategyPattern.ConcreteStrategy
 public class ExpandStrategy implements CommandExecution<PlacingDto> {
 
         private final BoardService boardService;

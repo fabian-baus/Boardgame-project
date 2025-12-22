@@ -2,6 +2,7 @@ package es.us.dp1.lx_yy_25_26.my_game.services;
 
 import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
 import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplateLoader;
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
+@ModelViewController.Model
 public class SectorTemplateService {
 
     private final Map<String, SectorTemplate> templatesByName;

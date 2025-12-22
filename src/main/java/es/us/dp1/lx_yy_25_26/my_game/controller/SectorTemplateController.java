@@ -5,6 +5,7 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
 import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
 import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.services.SectorTemplateService;
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import java.util.Optional; // Import Optional
 
 @RestController
 @RequestMapping("/api/v1/sector-templates")
+@ModelViewController.Controller
 public class SectorTemplateController {
 
     private final SectorTemplateService sectorTemplateService;

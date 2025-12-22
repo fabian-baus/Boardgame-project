@@ -8,9 +8,11 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.services.strategies.CommandExecution;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import org.jpatterns.gof.StatePattern;
 
 import java.util.Map;
 
+@StatePattern.ConcreteState
 public class PerformState extends MatchState {
     private final GamePhase myPhase;
 

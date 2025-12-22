@@ -4,9 +4,12 @@ import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
 import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
+import org.jpatterns.gof.BuilderPattern;
 
 import java.util.*;
 
+
+@BuilderPattern.Builder
 public class BoardBuilder {
     private final Match match;
     private final List<SectorTemplate> templates;

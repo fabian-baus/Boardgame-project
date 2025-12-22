@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import org.jpatterns.jee.ModelViewController;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import java.util.List;
 @RequestMapping("/api/v1/matches")
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Matches", description = "API for the management of Matches")
+@ModelViewController.Controller
 public class MatchController {
 
     @Getter

@@ -8,6 +8,7 @@ import org.apache.maven.model.Developer;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +17,7 @@ import es.us.dp1.lx_yy_25_26.my_game.model.Person;
 
 @RestController
 @RequestMapping("/api/v1/developers")
+@ModelViewController.Controller
 public class DevelopersController {
     List<Developer> developers;
 
