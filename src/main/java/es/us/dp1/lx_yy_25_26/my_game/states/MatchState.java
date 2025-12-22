@@ -8,10 +8,13 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.services.strategies.CommandExecution;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
-
+import org.jpatterns.gof.FactoryMethodPattern;
+import org.jpatterns.gof.StatePattern;
 import java.util.List;
 import java.util.Map;
 
+@StatePattern.State
+@FactoryMethodPattern.Product
 public abstract class MatchState {
 
     protected void throwInvalidAction() {

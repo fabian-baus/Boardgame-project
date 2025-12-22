@@ -18,6 +18,8 @@ import es.us.dp1.lx_yy_25_26.my_game.states.MatchStateFactory;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 
+import org.jpatterns.gof.StrategyPattern;
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,11 +29,14 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@StrategyPattern.Context
+@ModelViewController.Model
 public class MatchService {
     private final MatchRepository matchRepository;
     private final BoardService boardService;
     private final GamePlayerRepository gamePlayerRepository;
     private final UserService userService;
+    @StrategyPattern.StrategyField
     private final Map<CommandType, CommandExecution> commandStrategies;
 
 

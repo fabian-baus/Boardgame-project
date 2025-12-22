@@ -9,6 +9,7 @@ import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.jpatterns.jee.ModelViewController;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
 @Setter
 @Entity
 @JsonIgnoreProperties(value = {"match"})
+@ModelViewController.Model
 public class GamePlayer extends NamedEntity {
 
     @ManyToOne
@@ -39,7 +41,7 @@ public class GamePlayer extends NamedEntity {
     private int performIndex;
     private int movesCommited = 0;
     private boolean isWinner = false;
-    
+
     @JsonProperty("isTriPrimeController")
     public boolean isTriPrimeController() {
         if (this.match == null) return false;

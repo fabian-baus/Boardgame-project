@@ -492,3 +492,42 @@ During the development process, we identified areas where code complexity was in
 **Refactoring:** We introduced React Context (`GameContext`) to hold global game state and created **Custom Hooks** (e.g., `useMatch`, `useGameLogic`) to encapsulate business logic.
 **Result:** UI components are now more presentational. They consume data directly from the context where needed, and complex logic is more separated from the view layer, cleaning up the codebase.
 
+## A+ Proposals
+
+This section details the optional A+ criteria implemented in the project.
+
+### 1. Specification of Design Patterns (JPatterns)
+**Implemented by:** Fabian Baus  
+**Status:** Implemented  
+**Sources:**
+* *Library:* [JPatterns (org.jpatterns:jpatterns:0.0.1)](http://jpatterns.org/)
+* *Pattern References:* Mainly from the course slides and presented references. Some patterns found on google were also adapted in the project (e.g. Factory Pattern)
+
+**Description:**
+I have integrated the `jpatterns` library (version 0.0.1) to explicitly document the design patterns applied in the codebase using Java annotations. This serves as live architectural documentation, making the code easier to understand and verifying the correct implementation of standard patterns. The design patterns and decisions themselves are already described in the document, thus i will focus on where the annotations where made, but will not repeat the pattern descriptions again.
+
+**Code Locations & Patterns Specified:**
+
+* **State Pattern** (Managing Game Phases)
+    * **Context:** `es.us.dp1.lx_yy_25_26.my_game.entities.Match` - Annotated with `@StatePattern.Context`
+    * **Abstract State:** Abstract State `es.us.dp1.lx_yy_25_26.my_game.states.MatchState` - Annotated with `@StatePattern.State`
+    * **Concrete States:** All substates that inherit from Matchstate (e.g. `LobbyState`, `PlanState`, `PerformState`) - Annotated with `@StatePattern.ConcreteState`
+
+* **Strategy Pattern** (Handling Command Execution)
+    * **Context:** `es.us.dp1.lx_yy_25_26.my_game.services.MatchService` - Annotated with `@StrategyPattern.Context`
+    * **Strategy Interface:** `es.us.dp1.lx_yy_25_26.my_game.services.strategies.CommandExecution` - Annotated with `@StrategyPattern.Strategy`
+    * **Concrete Strategies:** `ExpandStrategy`, `ExploreStrategy`, `ExterminateStrategy` - Annotated with `@StrategyPattern.ConcreteStrategy`
+    * **Strategy Field:** `MatchService.commandStrategies` - Annotated with `@StrategyPattern.StrategyField`
+
+* **Builder Pattern** (Board Construction)
+    * **Builder:** `es.us.dp1.lx_yy_25_26.my_game.services.BoardBuilder` - Annotated with `@BuilderPattern.Builder` 
+
+* **Factory Method Pattern** (State Instantiation)
+    * **Creator:** `es.us.dp1.lx_yy_25_26.my_game.states.MatchStateFactory` - Annotated with `@FactoryMethodPattern.Creator`
+    * **Product:** `es.us.dp1.lx_yy_25_26.my_game.states.MatchState` - Annotated with `@FactoryMethodPattern.Product`
+  
+* **Model-View-Controller & DAO**
+    * **Controllers:** All REST controllers annotated with `@ModelViewController.Controller`.
+    * **Models:** All Entities (`Match`, `User`, `GamePlayer`) annotated with `@ModelViewController.Model`.
+    * **DAOs:** All Repositories (`MatchRepository`, etc.) annotated with `@DataAccessObjectPattern.Dao` and `@ModelViewController.Model`.
+    * **Services:** Annotated with `@ModelViewController.Model`.

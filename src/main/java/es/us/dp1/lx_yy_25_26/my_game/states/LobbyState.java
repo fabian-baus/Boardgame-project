@@ -5,11 +5,13 @@ import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import org.jpatterns.gof.StatePattern;
 
 import java.time.LocalDateTime;
 
 import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.MAX_PLAYERS;
 
+@StatePattern.ConcreteState
 public class LobbyState extends MatchState {
     @Override
     public GamePhase getPhase(){

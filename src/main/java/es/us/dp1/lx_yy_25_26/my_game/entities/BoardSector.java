@@ -8,6 +8,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import lombok.Getter;
 import lombok.Setter;
+import org.jpatterns.jee.ModelViewController;
 
 import java.util.List;
 
@@ -15,6 +16,7 @@ import java.util.List;
 @Getter
 @Setter
 @JsonIgnoreProperties(value = {"match"})
+@ModelViewController.Model
 public class BoardSector extends NamedEntity {
 
     @ManyToOne

@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,7 @@ import java.util.List;
 @RequestMapping("/api/v1/chat")
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Chat", description = "API for chats")
+@ModelViewController.Controller
 public class ChatController {
 
     private final ChatService chatService;

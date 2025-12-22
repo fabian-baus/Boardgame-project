@@ -9,6 +9,7 @@ import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import org.jpatterns.gof.StrategyPattern;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@StrategyPattern.ConcreteStrategy
 public class ExterminateStrategy implements CommandExecution<ExterminateDto> {
     private final BoardService boardService;
     public ExterminateStrategy(BoardService boardService) {

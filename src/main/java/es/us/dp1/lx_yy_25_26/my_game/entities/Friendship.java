@@ -14,7 +14,7 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
-
+import org.jpatterns.jee.ModelViewController;
 
 
 @Entity
@@ -25,6 +25,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
+@ModelViewController.Model
 public class Friendship {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)

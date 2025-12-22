@@ -1,5 +1,6 @@
 package es.us.dp1.lx_yy_25_26.my_game.controller;
 
+import org.jpatterns.jee.ModelViewController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/v1/friends")
 @RequiredArgsConstructor
-
+@ModelViewController.Controller
 public class FriendController {
     private final FriendService friendService;
 
