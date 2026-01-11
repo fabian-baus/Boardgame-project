@@ -1,4 +1,4 @@
-package es.us.dp1.lx_yy_25_26.my_game.services;
+package es.us.dp1.lx_yy_25_26.my_game.services.bot;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,10 +18,10 @@ import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExploreDto;
 import java.util.concurrent.ThreadLocalRandom;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.ExterminateDto;
-import es.us.dp1.lx_yy_25_26.my_game.services.ExpandStrategy;
-import es.us.dp1.lx_yy_25_26.my_game.services.ExploreStrategy;
-import es.us.dp1.lx_yy_25_26.my_game.services.ExterminateStrategy;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
+import es.us.dp1.lx_yy_25_26.my_game.services.rules.ExpandStrategy;
+import es.us.dp1.lx_yy_25_26.my_game.services.rules.ExploreStrategy;
+import es.us.dp1.lx_yy_25_26.my_game.services.rules.ExterminateStrategy;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import lombok.RequiredArgsConstructor;
 import es.us.dp1.lx_yy_25_26.my_game.services.BoardService;
@@ -33,11 +33,11 @@ public class BotService {
     private final ExploreStrategy exploreCommand;
     private final ExpandStrategy expandCommand;
     private final ExterminateStrategy exterminateCommand;
-    
+
     @Autowired
-    @Lazy
     private final MatchService matchService;
     private final BoardService boardService;
+    
 
     /* ========= ENTRY POINT ========= */
 
