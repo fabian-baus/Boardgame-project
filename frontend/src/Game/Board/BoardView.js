@@ -141,7 +141,7 @@ export default function BoardView({ sectors, error }) {
                                 const currentTarget = e.currentTarget;
                                 currentTarget.style.zIndex = 10;
                                 const currentTransform = currentTarget.style.transform;
-                                currentTarget.style.transform = `scale(1.2) ${currentTransform.replace('scale(1)', '').trim()}`;
+                                currentTarget.style.transform = `scale(1.01) ${currentTransform.replace('scale(1)', '').trim()}`;
                                 currentTarget.style.filter = hoverFilter;
                             }}
                             onMouseLeave={e => {
