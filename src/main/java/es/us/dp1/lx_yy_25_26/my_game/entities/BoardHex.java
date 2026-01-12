@@ -1,17 +1,17 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.BaseEntity;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.Setter;
-
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
 @Entity
 @Getter
 @Setter
@@ -31,8 +31,14 @@ public class BoardHex extends BaseEntity {
     @ManyToOne
     private BoardSector sector;
 
+
+    //local variables inside sector
     private int hexDefX;
     private int hexDefY;
+
+    //global variables inside full map
+    private int HexDefXGlobal;
+    private int HexDefYGlobal;
 
     @ManyToOne
     @JoinColumn(name = "owner_player_id")

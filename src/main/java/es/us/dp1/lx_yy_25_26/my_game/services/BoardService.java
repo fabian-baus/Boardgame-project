@@ -14,6 +14,7 @@ import es.us.dp1.lx_yy_25_26.my_game.model.board.SectorTemplate;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardHexRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.BoardSectorRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Board;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,11 +39,12 @@ public class BoardService {
         this.templateService = templateService;
     }
     @Transactional
-    public List<BoardSector> populateStandardLayout(Match match) {
+    public List<BoardSector> populateStandardLayout(Board board) {
         List<SectorTemplate> allTemplates = templateService.getAllTemplates();
         List<SectorTemplate> sus = allTemplates.stream().sorted(Comparator.comparing(SectorTemplate::getName)).toList();
 
         List<BoardSector> createdSectors = new ArrayList<>();
+
         Integer[] temp = {0, 1, 2, 6, 7, 8};
         Collections.shuffle(Arrays.asList(temp));
         Integer[] boardIndexes = {temp[0], temp[1], temp[2], 3, 4, 5, temp[3], temp[4], temp[5]};
@@ -51,7 +53,7 @@ public class BoardService {
         for (int i = 0; i < 9; i++) {
             SectorTemplate templateToInstall = sus.get(i);
             BoardSector newSector = new BoardSector();
-            newSector.setMatch(match);
+            newSector.setBoard(board);
             newSector.setBoardIndex(boardIndexes[i]);
             newSector.setTemplateName(templateToInstall.getName());
             newSector.setFlippable(templateToInstall.isFlippable());
@@ -61,8 +63,15 @@ public class BoardService {
             for (SectorTemplate.HexDef hexDef : templateToInstall.getHexes()) {
                 BoardHex hexEntity = new BoardHex();
                 hexEntity.setSector(newSector);
-                hexEntity.setHexDefX(hexDef.getX());
-                hexEntity.setHexDefY(hexDef.getY());
+                // this has to be fixed to the global coordinates and saved to the board
+                // ------------------------
+                // hexEntity.setHexDefX(hexDef.getX());
+                // hexEntity.setHexDefY(hexDef.getY());
+                //---------------------------------
+                hexEntity.setHexDefXGlobal(calculateGlobalX(hexDef.getX(), boardIndexes[i]));
+                hexEntity.setHexDefYGlobal(calculateGlobalY(hexDef.getY(), boardIndexes[i]));
+                //---------------------------------
+
                 hexEntity.setLevel(hexDef.getLevel());
                 hexEntity.setShips(0);
                 hexEntity.setOwner(null);
@@ -74,7 +83,7 @@ public class BoardService {
             createdSectors.add(newSector);
         }
 
-        match.setSectors(createdSectors);
+        board.setSectors(createdSectors);
         return createdSectors;
     }
     @Transactional(readOnly = true)

@@ -1,7 +1,5 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
-spring.main.allow-circular-references=true
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,7 +38,7 @@ import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 
 import es.us.dp1.lx_yy_25_26.my_game.entities.GameEngine;
 
-import es.us.dp1.lx_yy_25_26.my_game.entities.GameEngine;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Board;
 
 
 
@@ -181,6 +179,7 @@ public class MatchService {
         match.setPassword(password);
         match.setCreator(creatorUser);
         match.addPlayer(creatorUser);
+        match.setBoard(new Board());
         return matchRepository.save(match);
     }
 
@@ -195,7 +194,7 @@ public class MatchService {
         if (!match.getCreator().getUsername().equals(username)) {
             throw new AccessDeniedException("You are not the host of this match");
         }
-        boardService.populateStandardLayout(match);
+        boardService.populateStandardLayout(match.getBoard());
         match.setPhase(GamePhase.INITIAL_PLACING);
         match.setRound(1);
         match.setStart(LocalDateTime.now());
@@ -227,7 +226,7 @@ public class MatchService {
         gamePlayer.setPlan(commands);
         gamePlayerRepository.save(gamePlayer);
         if (allPlansSubmitted(match)) {
-            gameEngineService.progressGame(Match match);
+            progressGame(Match match);
             save(Match match);
         }
     }

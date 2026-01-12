@@ -1,6 +1,9 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -9,8 +12,6 @@ import jakarta.persistence.OneToMany;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.List;
-
 @Entity
 @Getter
 @Setter
@@ -18,7 +19,10 @@ import java.util.List;
 public class BoardSector extends NamedEntity {
 
     @ManyToOne
-    private Match match;
+    private Board board;
+
+    // @ManyToOne
+    // private Match match;
 
     @OneToMany(mappedBy = "sector", cascade = CascadeType.ALL)
     private List<BoardHex> hexes;
