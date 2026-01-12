@@ -2,14 +2,7 @@ import React, { useState } from "react";
 import { Card, Button, Form, InputGroup, Spinner, ListGroup } from "react-bootstrap";
 import api from "../services/api";
 import tokenService from "../services/token.service";
-
-const COLORS = {
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    inputBackground: '#4a5568',
-    borderGray: '#374151',
-};
+import {COLORS} from "../static/StaticResources";
 
 export default function SearchFriends({ setReceiverId, setMessage, setVisible, jwt }) {
     const [searchTerm, setSearchTerm] = useState("");
@@ -94,6 +87,7 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
                             style={{
                                 backgroundColor: COLORS.emerald,
                                 borderColor: COLORS.emerald,
+                                color: COLORS.appBackground
                             }}
                             disabled={loading}
                         >
@@ -133,6 +127,7 @@ export default function SearchFriends({ setReceiverId, setMessage, setVisible, j
                                     style={{
                                         backgroundColor: COLORS.emerald,
                                         borderColor: COLORS.emerald,
+                                        color: COLORS.appBackground
                                     }}
                                     size="sm"
                                 >

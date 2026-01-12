@@ -67,7 +67,7 @@ export default function Logout() {
                         borderColor: COLORS.emerald,
                         padding: "0.5rem 2rem",
                         fontWeight: 500,
-                        color: "#fff",
+                        color: COLORS.appBackground,
                     }}
                 >
                     Yes

@@ -1,0 +1,53 @@
+.page-panel {
+    min-height: 100vh;
+    width: 100%;
+    padding: 2rem;
+    background: var(--bg-primary);
+}
+
+.page-panel.centered {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.page-panel-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.page-panel-title {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.page-panel-subtitle {
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    margin: 0;
+    font-weight: 400;
+}
+
+.page-panel-content {
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .page-panel {
+        padding: 1rem;
+    }
+
+    .page-panel-title {
+        font-size: 2rem;
+    }
+
+    .page-panel-subtitle {
+        font-size: 1rem;
+    }
+}

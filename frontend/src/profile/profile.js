@@ -2,15 +2,7 @@ import React, {useState} from 'react';
 import { Container, Row, Col, Card, Image, Button, Form, ListGroup } from 'react-bootstrap';
 import tokenService from "../services/token.service";
 import useFetchState from "../util/useFetchState";
-
-
-const COLORS = {
-    appBackground: '#1a1d29',
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-};
+import {COLORS} from "../static/StaticResources";
 const DEFAULT_USER_DATA = {
     username: 'Loading...',
     id : 'Loading...',
@@ -127,15 +119,15 @@ function PlayerStatistics({statistics}) {
             <ListGroup variant="flush" style={{ backgroundColor: COLORS.cardBackground }}>
                 <ListGroup.Item className="d-flex justify-content-between align-items-center" style={{ backgroundColor: COLORS.cardBackground, color: 'white' }}>
                     Games Played
-                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>{statistics.totalGames}</span>
+                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: COLORS.appBackground }}>{statistics.totalGames}</span>
                 </ListGroup.Item>
                 <ListGroup.Item className="d-flex justify-content-between align-items-center" style={{ backgroundColor: COLORS.cardBackground, color: 'white' }}>
                     Games Won
-                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>{statistics.totalWins}</span>
+                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: COLORS.appBackground }}>{statistics.totalWins}</span>
                 </ListGroup.Item>
                 <ListGroup.Item className="d-flex justify-content-between align-items-center" style={{ backgroundColor: COLORS.cardBackground, color: 'white' }}>
                     Win Rate
-                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: 'white' }}>{statistics.winRate} %</span>
+                    <span className="badge rounded-pill" style={{ backgroundColor: COLORS.emerald, color: COLORS.appBackground }}>{statistics.winRate} %</span>
                 </ListGroup.Item>
             </ListGroup>
         </Card>
@@ -198,7 +190,11 @@ function ProfileForm({ userData, handleSaveChanges, setUserData, handleDChanges}
                         variant="success"
                         onClick={handleChanges}
                         className="fw-bold"
-                        style={{ backgroundColor: COLORS.emerald, borderColor: COLORS.emerald }}
+                        style={{ 
+                            backgroundColor: COLORS.emerald, 
+                            borderColor: COLORS.emerald,
+                            color: COLORS.appBackground
+                        }}
                     >
                         {button_text}
                     </Button>

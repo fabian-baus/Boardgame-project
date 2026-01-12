@@ -2,7 +2,7 @@ import React from "react";
 import {Route, Routes} from "react-router-dom";
 import jwt_decode from "jwt-decode";
 import {ErrorBoundary} from "react-error-boundary";
-import AppNavbar from "./AppNavbar";
+import GameLayout from "./layout/GameLayout";
 import Home from "./home";
 import PrivateRoute from "./privateRoute";
 import Register from "./auth/register";
@@ -103,18 +103,18 @@ function App() {
     return (
         <div>
             <ErrorBoundary FallbackComponent={ErrorFallback}>
-                <AppNavbar roles={roles}/>
-
-                <Routes>
-                    <Route path="/" exact={true} element={<Home/>}/>
-                    <Route path="/plans" element={<PlanList/>}/>
-                    <Route path="/docs" element={<SwaggerDocs/>}/>
-                    {publicRoutes}
-                    {userRoutes}
-                    {adminRoutes}
-                    {playerRoutes}
-                    {vetRoutes}
-                </Routes>
+                <GameLayout roles={roles}>
+                    <Routes>
+                        <Route path="/" exact={true} element={<Home/>}/>
+                        <Route path="/plans" element={<PlanList/>}/>
+                        <Route path="/docs" element={<SwaggerDocs/>}/>
+                        {publicRoutes}
+                        {userRoutes}
+                        {adminRoutes}
+                        {playerRoutes}
+                        {vetRoutes}
+                    </Routes>
+                </GameLayout>
             </ErrorBoundary>
         </div>
     );
