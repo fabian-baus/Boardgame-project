@@ -118,11 +118,11 @@ export default function BoardView({ sectors, error }) {
                         drop-shadow(0 -1.5px 0 ${COLORS.indigo})
                     `;
 
-                    const hoverFilter = `
-                        drop-shadow(2px 0 0 ${COLORS.emerald})
-                        drop-shadow(-2px 0 0 ${COLORS.emerald})
-                        drop-shadow(0 2px 0 ${COLORS.emerald})
-                        drop-shadow(0 -2px 0 ${COLORS.emerald})
+                    const hoverSectorFilter = `
+                        drop-shadow(2px 0 0 rgba(161, 163, 251, 1))
+                        drop-shadow(-2px 0 0 rgba(161, 163, 251, 1))
+                        drop-shadow(0 2px 0 rgba(161, 163, 251, 1))
+                        drop-shadow(0 -2px 0 rgba(161, 163, 251, 1))
                     `;
 
                     return (
@@ -141,8 +141,8 @@ export default function BoardView({ sectors, error }) {
                                 const currentTarget = e.currentTarget;
                                 currentTarget.style.zIndex = 10;
                                 const currentTransform = currentTarget.style.transform;
-                                currentTarget.style.transform = `scale(1.2) ${currentTransform.replace('scale(1)', '').trim()}`;
-                                currentTarget.style.filter = hoverFilter;
+                                currentTarget.style.transform = `scale(1.01) ${currentTransform.replace('scale(1)', '').trim()}`;
+                                currentTarget.style.filter = hoverSectorFilter;
                             }}
                             onMouseLeave={e => {
                                 const currentTarget = e.currentTarget;
