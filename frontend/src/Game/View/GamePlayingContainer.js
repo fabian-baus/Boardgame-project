@@ -48,6 +48,17 @@ export default function GamePlayingContainer() {
         clearSelection
     } = useHexActions(game, user, isPlacing);
 
+    // Polling to refresh every 3 sec
+    useEffect(() => {
+        if (game?.phase === "FINISHED") return;
+
+        const interval = setInterval(() => {
+            setRefetch(Date.now().toString());
+    }, 3000);
+
+    return () => clearInterval(interval);
+}, [game?.phase]);
+
     async function handleSubmitPlans(order, user, matchId, jwt) {
         const playerId = user.id;
         await postData(`/api/v1/matches/${matchId}/plan`, {
@@ -159,7 +170,7 @@ export default function GamePlayingContainer() {
         if (game.phase === "EXPLOIT_SUSTAIN" && playingUser?.user?.id === user?.id) {
             onSustainReady();
         }
-    }, [game.phase, playingUser]);
+    }, [game.phase, playingUser?.user?.id]);
 
 
     const display_phase = (level) => {
