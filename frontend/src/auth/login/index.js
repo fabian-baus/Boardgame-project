@@ -9,7 +9,8 @@ import {StyledForm} from "../../components/StyledForm";
 const COLORS = {
     appBackground: '#1a1d29',
     cardBackground: '#2d3748',
-    emerald: '#10b981',
+    emerald: '#0ce69dff',
+    ivy: '#11b486ff',
     lightGrayText: '#d1d5db',
     iconBackground: '#4a5568',
 };
