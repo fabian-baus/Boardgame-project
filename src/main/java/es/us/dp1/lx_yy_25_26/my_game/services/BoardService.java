@@ -40,14 +40,24 @@ public class BoardService {
     }
     @Transactional
     public List<BoardSector> populateStandardLayout(Board board) {
+
+        // This function generates a standard board layout by selecting and placing sector templates in a randomized order.
+        // first we retrieve all sector templates.
         List<SectorTemplate> allTemplates = templateService.getAllTemplates();
         List<SectorTemplate> sus = allTemplates.stream().sorted(Comparator.comparing(SectorTemplate::getName)).toList();
 
+        // we generate a list of the sectors to be created.
         List<BoardSector> createdSectors = new ArrayList<>();
 
-        Integer[] temp = {0, 1, 2, 6, 7, 8};
-        Collections.shuffle(Arrays.asList(temp));
-        Integer[] boardIndexes = {temp[0], temp[1], temp[2], 3, 4, 5, temp[3], temp[4], temp[5]};
+        // we interchange the outer sectors randomly
+        Integer[] outerSectors = {0, 1, 2, 6, 7, 8};
+        Collections.shuffle(Arrays.asList(outerSectors));
+
+        // we interchange the middle sectors randomly
+        Integer[] middleSectors = {3, 5};
+        Collections.shuffle(Arrays.asList(middleSectors));
+
+        Integer[] boardIndexes = {outerSectors[0], outerSectors[1], outerSectors[2], middleSectors[0], 4, middleSectors[1], outerSectors[3], outerSectors[4], outerSectors[5]};
 
 
         for (int i = 0; i < 9; i++) {
@@ -60,16 +70,33 @@ public class BoardService {
             boardSectorRepository.save(newSector);
 
             List<BoardHex> hexEntities = new ArrayList<>();
-            for (SectorTemplate.HexDef hexDef : templateToInstall.getHexes()) {
+
+            List<SectorTemplate.HexDef> hexesList = new ArrayList<>(templateToInstall.getHexes());
+            // preprocess the list and remove unneeded hexes according to the board index
+            // sectors with 6 hexes, only left middle removed
+            if(newSector.getBoardIndex() == 0 || newSector.getBoardIndex() == 5 || newSector.getBoardIndex() == 6){
+                //sectors with 6 hexes
+                hexesList.removeIf(hexDef -> (hexDef.getX() == 1 && hexDef.getY() == 0));
+            }
+            // sectors with 6 hexes, only right middle removed
+            if (newSector.getBoardIndex() == 2 || newSector.getBoardIndex() == 3 || newSector.getBoardIndex() == 8){
+                hexesList.removeIf(hexDef -> (hexDef.getX() == 1 && hexDef.getY() ==2));
+            }
+            // sectors with 5 hexes, remove both middle hexes
+            if (newSector.getBoardIndex() == 1 || newSector.getBoardIndex() == 7){
+                hexesList.removeIf(hexDef -> (hexDef.getX() == 1 && hexDef.getY() == 0) || (hexDef.getX() == 1 && hexDef.getY() ==2));
+            }
+
+            for (SectorTemplate.HexDef hexDef : hexesList) {
                 BoardHex hexEntity = new BoardHex();
                 hexEntity.setSector(newSector);
-                // this has to be fixed to the global coordinates and saved to the board
+                // this has to be fixed to the global coordinates and saved to the board, the local coordinates are only for the template and technially not needed
                 // ------------------------
-                // hexEntity.setHexDefX(hexDef.getX());
-                // hexEntity.setHexDefY(hexDef.getY());
+                hexEntity.setHexDefX(hexDef.getX());
+                hexEntity.setHexDefY(hexDef.getY());
                 //---------------------------------
                 hexEntity.setHexDefXGlobal(calculateGlobalX(hexDef.getX(), boardIndexes[i]));
-                hexEntity.setHexDefYGlobal(calculateGlobalY(hexDef.getY(), boardIndexes[i]));
+                hexEntity.setHexDefYGlobal(calculateGlobalY(hexDef.getY(),hexDef.getX(), boardIndexes[i]));
                 //---------------------------------
 
                 hexEntity.setLevel(hexDef.getLevel());
@@ -86,6 +113,21 @@ public class BoardService {
         board.setSectors(createdSectors);
         return createdSectors;
     }
+
+    public int calculateGlobalX(int localX, int boardIndex) {
+        int sectorRow = boardIndex / 3;
+        return sectorRow * 3 + localX;
+    }
+
+    public int calculateGlobalY(int localY, int localX, int boardIndex) {
+        // this logic has to be implemented yet
+        int sectorCol = boardIndex % 3;
+        int baseY = sectorCol * 4 + localY * 2;
+        if (calculateGlobalX(localX, boardIndex) % 2 == 1)
+            {baseY = baseY - 1;}
+        return baseY;
+    }
+
     @Transactional(readOnly = true)
     public BoardHex getHexById (int id){
         return boardHexRepository.getById(id);
@@ -132,11 +174,11 @@ public class BoardService {
     }
 
     @Transactional(readOnly = true)
-    public List<PlacingDto> getLegalInitialPlacements(Match match, GamePlayer player) {
+    public List<PlacingDto> getLegalInitialPlacements(Board board, GamePlayer player) {
     
-        if (!player.equals(match.getCurrentPlayer())) return List.of();
+        if (!player.equals(board.getMatch().getCurrentPlayer())) return List.of();
     
-        List<BoardHex> allHexes = match.getSectors().stream()
+        List<BoardHex> allHexes = board.getSectors().stream()
             .flatMap(s -> s.getHexes().stream())
             .toList();
     
@@ -274,8 +316,8 @@ public class BoardService {
         if (target == null) {
             throw new IllegalArgumentException("Target hex not found");
         }
-        if (target.getSector() == null || target.getSector().getMatch() == null
-            || !target.getSector().getMatch().getId().equals(match.getId())) {
+        if (target.getSector() == null || target.getSector().getBoard().getMatch() == null
+            || !target.getSector().getBoard().getMatch().getId().equals(match.getId())) {
             throw new AccessDeniedException("Target hex does not belong to this match");
         }
         if (target.getLevel() <= 0) {
@@ -304,8 +346,8 @@ public class BoardService {
             if (source == null) {
                 throw new IllegalArgumentException("Source hex not found");
             }
-            if (source.getSector() == null || source.getSector().getMatch() == null
-                || !source.getSector().getMatch().getId().equals(match.getId())) {
+            if (source.getSector() == null || source.getSector().getBoard().getMatch() == null
+                || !source.getSector().getBoard().getMatch().getId().equals(match.getId())) {
                 throw new AccessDeniedException("Source hex does not belong to this match");
             }
             if (source.getOwner() == null || !source.getOwner().equals(attacker)) {
@@ -352,13 +394,13 @@ public class BoardService {
 
 
     @Transactional
-    public boolean sustainShips(Match match) {
-        List<BoardHex> allHexes = match.getSectors().stream()
+    public boolean sustainShips(Board board) {
+        List<BoardHex> allHexes = board.getSectors().stream()
             .flatMap(sector -> sector.getHexes().stream())
             .collect(Collectors.toList());
 
         List<BoardHex> hexesToSave = new ArrayList<>();
-        Set<GamePlayer> eliminatedPlayers = new HashSet<>(match.getPlayers());
+        Set<GamePlayer> eliminatedPlayers = new HashSet<>(board.getMatch().getPlayers());
 
         for (BoardHex hex : allHexes) {
             int sustainCapacity = 1 + hex.getLevel();
@@ -388,7 +430,7 @@ public class BoardService {
             .filter(h -> h.getOwner() != null)
             .collect(Collectors.groupingBy(BoardHex::getOwner, Collectors.summingLong(BoardHex::getShips)));
 
-        boolean gameEndsEarly = match.getPlayers().stream()
+        boolean gameEndsEarly = board.getMatch().getPlayers().stream()
             .anyMatch(player -> shipCounts.getOrDefault(player, 0L) == 0);
 
         return gameEndsEarly;

@@ -32,11 +32,22 @@ public class BoardHex extends BaseEntity {
     private BoardSector sector;
 
 
-    //local variables inside sector
+    // local variables inside sector
+    // This follows the pattern:
+    // (0,0); (0,1);
+    // (1,0); (1,1); (1,2);
+    // (2,0); (2,1);
+    // once the board gets generated, some hexes will be removed to fit the board shape.
+    // For example, sector at board index 0 will only have hexes (0,0), (0,1), (1,1), (1,2), (2,0), (2,1)
     private int hexDefX;
     private int hexDefY;
-
-    //global variables inside full map
+    
+    // global variables inside full map
+    // This follows the Patternfollowing pattern:
+    // (0,0); (0,2); (0,4); ... (0,10); -- = 6 hexes
+    // (1,1); (1,3); (1,5); ... (1,9); -- = 5 hexes
+    // (2,0); (2,2); (2,4); ... (2,10); -- = 6 hexes
+    // ...
     private int HexDefXGlobal;
     private int HexDefYGlobal;
 
@@ -68,8 +79,8 @@ public class BoardHex extends BaseEntity {
         return false;
     }
 
-    public List<BoardHex> getAdjacentHexes(Match match) {
-    return match.getSectors().stream()
+    public List<BoardHex> getAdjacentHexes(Board board) {
+    return board.getSectors().stream()
         .flatMap(sector -> sector.getHexes().stream())
         .filter(this::isAdjacent)
         .toList();
