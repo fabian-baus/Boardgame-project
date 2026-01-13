@@ -1,0 +1,20 @@
+.game-layout {
+    display: flex;
+    min-height: 100vh;
+    background: var(--bg-primary);
+}
+
+.game-content {
+    flex: 1;
+    margin-left: 240px;
+    min-height: 100vh;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .game-content {
+        margin-left: 70px;
+    }
+}

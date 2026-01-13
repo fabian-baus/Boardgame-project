@@ -178,7 +178,7 @@ function actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, 
     let button = null;
     if (!matchStarted && !userInMatch) {
         button = (
-            <Button size="sm" style={{ backgroundColor: COLORS.emerald, borderColor: COLORS.emerald }} onClick={() => { handleJoinMatch(match) }}>
+            <Button size="sm" style={{ backgroundColor: COLORS.emerald, borderColor: COLORS.emerald, color: COLORS.appBackground }} onClick={() => { handleJoinMatch(match) }}>
                 Join
             </Button>
         );
@@ -214,7 +214,7 @@ function actionButton(match, handleJoinMatch, handleExitMatch, handleViewMatch, 
         }
     } else if (matchStarted && userInMatch && match.finish == null) {
         button = (
-            <Button size="sm" style={{ backgroundColor: COLORS.emerald, borderColor: COLORS.emerald }} onClick={() => { handleViewOngoingMatch(match) }}>
+            <Button size="sm" style={{ backgroundColor: COLORS.emerald, borderColor: COLORS.emerald, color: COLORS.appBackground }} onClick={() => { handleViewOngoingMatch(match) }}>
                 View
             </Button>
         );

@@ -3,15 +3,9 @@ import api from "../services/api";
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
 import { Card, ListGroup, Button, Spinner } from "react-bootstrap";
+import {COLORS} from "../static/StaticResources";
 
 //                 <FriendRequests friendRequests={friendRequests} setFriendRequests={setFriendRequests} jwt={jwt} setMessage={setMessage} setVisible={setVisible} />
-
-const COLORS = {
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-};
 
 export default function FriendRequests({jwt, setMessage, setVisible }) {
     const [loading, setLoading] = useState(false);
@@ -123,6 +117,7 @@ return (
                                     style={{
                                         backgroundColor: COLORS.emerald,
                                         borderColor: COLORS.emerald,
+                                        color: COLORS.appBackground
                                     }}
                                 >
                                     Accept

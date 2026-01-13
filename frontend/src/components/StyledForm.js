@@ -1,26 +1,17 @@
 import { Link } from "react-router-dom";
 import { Form, Button } from "react-bootstrap";
+import {COLORS} from "../static/StaticResources";
 
-const COLORS = {
-    appBackground: '#1a1d29',
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-};
 function StyledFormInput({ handleChange, value, placeholder, label, name }) {
-    const COLOR = {
-        appBackground: '#1a1d29',
-        cardBackground: '#2d3748',
-        emerald: '#10b981',
-        lightGrayText: '#d1d5db',
-        iconBackground: '#4a5568',
-    };
 
     const inputType = name.toLowerCase().includes("password") ? "password" : "text";
     return (
         <Form.Group className="mb-4">
-            <Form.Label style={{ color: COLOR.emerald, fontWeight: '500' }}>{label}</Form.Label>
+            <Form.Label style={{ 
+                color: COLORS.emerald, 
+                fontWeight: '500',
+                fontFamily: 'var(--font-body)'
+            }}>{label}</Form.Label>
             <Form.Control
                 type={inputType}
                 onChange={handleChange}
@@ -29,10 +20,11 @@ function StyledFormInput({ handleChange, value, placeholder, label, name }) {
                 value={value || ""}
                 placeholder={placeholder}
                 style={{
-                    backgroundColor: COLOR.cardBackground,
-                    borderColor: COLOR.emerald,
-                    color: COLOR.lightGrayText,
-                    borderWidth: '2px'
+                    backgroundColor: COLORS.cardBackground,
+                    borderColor: COLORS.emerald,
+                    color: COLORS.lightGrayText,
+                    borderWidth: '2px',
+                    fontFamily: 'var(--font-body)'
                 }}
                 className="light-gray-placeholder"
             />
@@ -61,6 +53,7 @@ export function StyledForm({ handleSubmit, handleChange, inputs, values, success
                     style={{
                         backgroundColor: COLORS.emerald,
                         borderColor: COLORS.emerald,
+                        color: COLORS.appBackground,
                         padding: '0.5rem 2rem',
                         fontWeight: '500'
                     }}

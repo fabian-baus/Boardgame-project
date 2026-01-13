@@ -4,10 +4,7 @@ import ChatSidebar from "./ChatSidebar";
 import ChatWindow from "./ChatWindow";
 import tokenService from "../services/token.service";
 import userService from "../services/user.service";
-
-const COLORS = {
-    background: "#020617",
-};
+import {COLORS} from "../static/StaticResources";
 
 export default function ChatPage() {
     const [chats, setChats] = useState([
@@ -67,8 +64,9 @@ export default function ChatPage() {
             style={{
                 display: "flex",
                 height: "calc(100vh - 56px)",
-                backgroundColor: COLORS.background,
-                color: "white",
+                backgroundColor: COLORS.appBackground,
+                color: COLORS.textPrimary,
+                fontFamily: "var(--font-body)"
             }}
         >
             <ChatSidebar

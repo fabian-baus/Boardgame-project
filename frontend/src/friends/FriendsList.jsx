@@ -1,15 +1,7 @@
 import React from "react";
 import { Card, ListGroup, Button } from "react-bootstrap";
 import tokenService from "../services/token.service";
-
-const COLORS = {
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    borderGray: '#374151',
-    danger: '#ef4444',
-    dangerHover: '#dc2626',
-};
+import {COLORS} from "../static/StaticResources";
 
 const jwt = tokenService.getLocalAccessToken();
 const user = tokenService.getUser();

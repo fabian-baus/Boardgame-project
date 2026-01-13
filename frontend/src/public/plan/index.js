@@ -3,12 +3,7 @@ import { BsDot, BsFillRocketTakeoffFill } from "react-icons/bs";
 import { FaCheck, FaPaperPlane, FaTimes } from "react-icons/fa";
 import { ImAirplane } from "react-icons/im";
 import "../../static/css/pricing/pricingPage.css";
-
-// Define the colors used in your previous components for consistency
-const COLORS = {
-    appBackground: '#1a1d29',
-    emerald: '#10b981',
-};
+import {COLORS} from "../../static/StaticResources";
 
 export default function PlanList() {
     return (
@@ -23,7 +18,12 @@ export default function PlanList() {
             }}
         >
             <div>
-                <h1 className="pricing-title" style={{ color: COLORS.emerald }}>Pricing Plans</h1>
+                <h1 className="pricing-title" style={{ 
+                    color: COLORS.emerald,
+                    fontFamily: 'var(--font-heading)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                }}>Pricing Plans</h1>
             </div>
             <div className="section-pricing">
                 <div className="pricing-container">

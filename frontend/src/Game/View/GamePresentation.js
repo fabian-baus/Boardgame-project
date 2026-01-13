@@ -1,6 +1,7 @@
 // src/game_dashboard/GamePresentation.js
 import React from "react";
 import { Container, Row, Col, Button } from "reactstrap";
+import { ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline';
 import { GameProvider } from "../../context/GameContext";
 import BoardView from "../Board/BoardView";
 import FleetControlPanel from "../ActionSideBoard/MovingFleetPanel";
@@ -65,14 +66,13 @@ export default function GamePresentation({
                     boxShadow: "0 4px 6px rgba(0,0,0,0.3)",
                     zIndex: 1040,
                     cursor: "pointer",
-                    fontSize: "1.5rem",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center"
                 }}
                 title="Open Game Chat"
             >
-                💬
+                <ChatBubbleLeftRightIcon style={{ width: '28px', height: '28px', strokeWidth: 2 }} />
             </Button>
 
             <Container

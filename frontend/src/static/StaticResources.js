@@ -1,16 +1,36 @@
 
-
+// Strategy Game Theme Colors - Aligned with CSS Variables
 export const COLORS = {
-    appBackground: "#1a1d29",
-    cardBackground: "#2d3748",
-    emerald: "#10b981",
-    emeraldHover: "#34d399",
+    // Backgrounds
+    appBackground: "#0a0e27",        // --bg-primary
+    cardBackground: "#1a2235",       // --bg-panel
+    sidebarBackground: "#080b1a",    // --bg-sidebar
+    elevatedBackground: "#1f2840",   // --bg-elevated
+    inputBackground: "#141b2e",      // --bg-input
+    
+    // Text
+    textPrimary: "#e2e8f0",          // --text-primary
+    lightGrayText: "#94a3b8",        // --text-secondary (muted gray-blue)
+    textMuted: "#64748b",            // --text-muted
+    textDim: "#475569",              // --text-dim
+    
+    // Accent (Muted teal/cyan)
+    emerald: "#4dd9c0",              // --accent-primary
+    emeraldHover: "#3bc4ad",         // --accent-hover
+    accentMuted: "rgba(77, 217, 192, 0.12)",  // --accent-muted
+    
+    // Status colors
+    success: "#10b981",              // --status-success
+    warning: "#f59e0b",              // --status-warning
+    red: "#ef4444",                  // --status-danger
+    danger: "#ef4444",
+    info: "#6366f1",                 // --status-info
+    
+    // Legacy compatibility
     indigo: "#6366f1",
     indigoHover: "#818cf8",
-    lightGrayText: "#d1d5db",
-    iconBackground: "#4a5568",
-    footerText: "#6b7280",
-    red: '#ef4444',
+    iconBackground: "#1a2235",
+    footerText: "#64748b",
 };
 
 export const EMPTY_GAME = {

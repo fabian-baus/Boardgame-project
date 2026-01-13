@@ -4,14 +4,7 @@ import tokenService from "../../services/token.service";
 import { useState } from "react";
 import { Container } from "react-bootstrap";
 import {StyledForm} from "../../components/StyledForm";
-
-const COLORS = {
-    appBackground: "#1a1d29",
-    cardBackground: "#2d3748",
-    emerald: "#10b981",
-    lightGrayText: "#d1d5db",
-    iconBackground: "#4a5568",
-};
+import {COLORS} from "../../static/StaticResources";
 
 export default function Register() {
     const [registerData, setRegisterData] = useState({});
@@ -84,6 +77,7 @@ export default function Register() {
                 backgroundColor: COLORS.appBackground,
                 minHeight: "100vh",
                 padding: "3rem 1rem",
+                fontFamily: 'var(--font-body)'
             }}
         >
             <style>{`
@@ -94,14 +88,19 @@ export default function Register() {
       `}</style>
 
             <div style={{ maxWidth: "600px", margin: "0 auto" }}>
-                <h1 className="text-center mb-4" style={{ color: COLORS.emerald }}>
-                    Register as Player
+                <h1 className="text-center mb-4" style={{ 
+                    color: COLORS.emerald,
+                    fontFamily: 'var(--font-heading)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                }}>
+                    Register
                 </h1>
 
                 {message && (
                     <div
                         style={{
-                            backgroundColor: "rgba(16, 185, 129, 0.25)",
+                            backgroundColor: "rgba(0, 255, 198, 0.15)",
                             border: `1px solid ${COLORS.emerald}`,
                             color: COLORS.lightGrayText,
                             padding: "0.75rem",
@@ -116,10 +115,11 @@ export default function Register() {
 
                 <div
                     style={{
-                        backgroundColor: COLORS.iconBackground,
+                        backgroundColor: COLORS.cardBackground,
                         padding: "2rem",
                         borderRadius: "1rem",
                         border: `2px solid ${COLORS.emerald}`,
+                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)'
                     }}
                 >
                     <StyledForm

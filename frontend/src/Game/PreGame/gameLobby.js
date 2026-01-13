@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button } from 'reactstrap';
+import { ArrowLeftOnRectangleIcon } from '@heroicons/react/24/outline';
 import getIdFromUrl from "../../util/getIdFromUrl";
 import useFetchState from "../../util/useFetchState";
 import tokenService from "../../services/token.service";
@@ -163,16 +164,17 @@ export default function GameLobby() {
                     <Col>
                         <Button
                             onClick={handleExitLobby}
-                            className="p-0 border-0 bg-transparent text-white-50"
+                            className="p-0 border-0 bg-transparent d-flex align-items-center gap-2"
                             style={{
                                 textDecoration: 'none',
                                 cursor: 'pointer',
                                 transition: 'color 0.3s',
-                                color: COLORS.footerText,
-                                marginTop: '1rem'
+                                color: COLORS.lightGrayText,
+                                marginTop: '1rem',
+                                fontFamily: 'var(--font-body)'
                             }}
                         >
-                            <span className="me-2" role="img" aria-label="exit-game">🚪</span>
+                            <ArrowLeftOnRectangleIcon style={{ width: '20px', height: '20px' }} />
                             Leave Lobby
                         </Button>
                     </Col>
@@ -217,7 +219,7 @@ function startButton ({user, match, handleStartGame}) {
         showValue = (
             <Button
                 onClick={handleStartGame}
-                className="w-100 fw-bold text-white border-0 mb-3"
+                className="w-100 fw-bold border-0 mb-3"
                 style={{
                     padding: '1rem 1.5rem',
                     borderRadius: '0.75rem',
@@ -225,6 +227,7 @@ function startButton ({user, match, handleStartGame}) {
                     transition: 'all 0.3s',
                     boxShadow: customStyles.buttonShadow,
                     backgroundColor: COLORS.emerald,
+                    color: COLORS.appBackground,
                     cursor: 'pointer'
                 }}
             >
@@ -236,7 +239,7 @@ function startButton ({user, match, handleStartGame}) {
             (
                 <Button
                     disabled={true}
-                    className="w-100 fw-bold text-white border-0 mb-3"
+                    className="w-100 fw-bold border-0 mb-3"
                     style={{
                         padding: '1rem 1.5rem',
                         borderRadius: '0.75rem',
@@ -244,6 +247,7 @@ function startButton ({user, match, handleStartGame}) {
                         transition: 'all 0.3s',
                         boxShadow: customStyles.buttonShadow,
                         backgroundColor: COLORS.emerald,
+                        color: COLORS.appBackground,
                         cursor: 'pointer'
                     }}
                 >
