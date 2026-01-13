@@ -26,7 +26,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
                 headers: { Authorization: `Bearer ${jwt}` },
             });
             console.log("Pending requests:", response.data);
-
+            setPendingRequests(response.data)
         } catch (error) {
             console.error("Error fetching pending requests:", error);
             setMessage("Error fetching pending requests.");
@@ -49,8 +49,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
             );
             setMessage("Friend request accepted!");
             setVisible(true);
-            fetchPendingRequests();
-            window.location.reload();
+            await fetchPendingRequests();
         } catch (error) {
             const backendMessage = error.response.data || "Unexpected error.";
             console.error("Error accepting friend request:", backendMessage);
@@ -68,8 +67,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
             );
             setMessage("Friend request declined.");
             setVisible(true);
-            fetchPendingRequests();
-            window.location.reload();
+            await fetchPendingRequests();
         } catch (error) {
             console.error("Error declining friend request:", error);
             setMessage("Error declining friend request.");

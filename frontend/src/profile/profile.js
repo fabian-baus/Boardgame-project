@@ -242,7 +242,7 @@ function ProfileSidebar({ username, role, handleEditProfilePicture }) {
             </div>
 
             <h4 className="fw-bold text-white mb-2">{username}</h4>
-            <p className="text-muted" style={{ color: COLORS.lightGrayText }}>{role}</p>
+            <p style={{ color: 'white', fontWeight: '500' }}>{role}</p>
 
             <Button
                 variant="outline-success"
