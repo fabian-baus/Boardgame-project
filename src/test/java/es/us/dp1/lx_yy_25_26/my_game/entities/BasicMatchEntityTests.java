@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class MatchEntityTests {
-    
+public class BasicMatchEntityTests {
+
     private Match match;
     private User creator;
     private User player1;
@@ -23,7 +23,7 @@ public class MatchEntityTests {
     @BeforeEach
     void setUp() {
         match = new Match();
-        
+
         creator = new User();
         creator.setId(1);
         creator.setUsername("creator");
