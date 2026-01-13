@@ -4,6 +4,7 @@ import chatService from "../services/chat.service";
 import MessageBubble from "./MessageBubble";
 import tokenService from "../services/token.service";
 import jwt_decode from "jwt-decode";
+import { createStompClient } from "../services/chat.ws";
 
 export default function ChatWindow({ chat, matchId, readOnly = false }) {
     const [messages, setMessages] = useState([]);
@@ -16,6 +17,8 @@ export default function ChatWindow({ chat, matchId, readOnly = false }) {
     useEffect(() => {
         async function load() {
             if (!chat) return;
+            
+            setMessages([]);
 
             try {
                 if (chat.type === "global") {
@@ -33,11 +36,57 @@ export default function ChatWindow({ chat, matchId, readOnly = false }) {
             }
         }
         load();
-    }, [chat]);
+    }, [chat, matchId]);
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+    useEffect(() => {
+        if (!chat) return;
+
+        const client = createStompClient();
+        let sub;
+
+        client.onConnect = () => {
+            if (chat.type === "global") {
+                sub = client.subscribe("/topic/chat/global", (frame) => {
+                    const msg = JSON.parse(frame.body);
+                    setMessages((prev) => [...prev, msg]);
+                });
+            }
+
+            if (chat.type === "private") {
+                sub = client.subscribe("/user/queue/dm", (frame) => {
+                    const msg = JSON.parse(frame.body);
+
+                    // msg muss Felder enthalten: sender, recipient (usernames)
+                    const other = chat.otherUsername;
+
+                    const isForThisChat =
+                        (msg.sender === currentUser && msg.recipient === other) ||
+                        (msg.sender === other && msg.recipient === currentUser);
+
+                    if (isForThisChat) {
+                        setMessages((prev) => [...prev, msg]);
+                    }
+                });
+            }
+            if (chat.type === "match" && matchId != null) {
+                sub = client.subscribe(`/topic/chat/match.${matchId}`, (frame) => {
+                    const msg = JSON.parse(frame.body);
+                    setMessages((prev) => [...prev, msg]);
+                });
+            }
+        };
+
+        client.activate();
+
+        return () => {
+            try { sub?.unsubscribe(); } catch { }
+            try { client.deactivate(); } catch { }
+        };
+    }, [chat, currentUser]);
 
     async function handleSend() {
         const text = input.trim();
@@ -46,12 +95,9 @@ export default function ChatWindow({ chat, matchId, readOnly = false }) {
         try {
             if (chat.type === "global") {
                 await chatService.sendGlobal(text);
-                const msgs = await chatService.getGlobal();
-                setMessages(msgs);
             } else if (chat.type === "private") {
                 await chatService.sendPrivate(chat.otherUsername, text);
-                const msgs = await chatService.getPrivate(chat.otherUsername);
-                setMessages(msgs);
+                setInput("");
             }
             else if (chat.type === "match") {
                 await chatService.sendMatchMessages(matchId, text);
@@ -99,7 +145,11 @@ export default function ChatWindow({ chat, matchId, readOnly = false }) {
                     fontWeight: 600,
                 }}
             >
-                {chat.type === "global" ? "Global Chat" : chat.otherUsername}
+                {chat.type === "global"
+                    ? "Global Chat"
+                    : chat.type === "match"
+                        ? `Match #${matchId}`
+                        : chat.otherUsername}
             </div>
 
             {/* Messages */}
