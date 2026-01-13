@@ -98,6 +98,10 @@ public class SecurityConfiguration {
 
                 .requestMatchers("/api/v1/chat/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers("/api/v1/chat/**").authenticated()
+                
+                // Websockets
+                .requestMatchers("/ws/**").permitAll()
+
                 // El resto denegado
                 .anyRequest().denyAll()
             )
