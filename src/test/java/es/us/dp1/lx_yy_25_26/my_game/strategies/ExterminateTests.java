@@ -30,8 +30,10 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class ExterminateTests {
 
-    @Mock private BoardService boardService;
-    @Mock private Match match;
+    @Mock
+    private BoardService boardService;
+    @Mock
+    private Match match;
 
     @InjectMocks
     private ExterminateStrategy exterminateStrategy;
