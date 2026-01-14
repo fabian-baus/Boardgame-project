@@ -124,9 +124,9 @@ const SectorView = ({ fixedSector, randomlyOrderedSector }) => {
     const { hexes: levelHexes } = randomlyOrderedSector;
   
     const getCoreHexes = (hexList) => {
-      const minX = Math.min(...hexList.map(h => h.hexDefX));
-      const maxX = Math.max(...hexList.map(h => h.hexDefX));
-      const medY = Math.min(...hexList.map(h => h.hexDefY)) + 1;
+      const minX = Math.min(...hexList.map(h => h.hexDefGlobalX));
+      const maxX = Math.max(...hexList.map(h => h.hexDefGlobalX));
+      const medY = Math.min(...hexList.map(h => h.hexDefGlobalY)) + 1;
   
       let filteredHexList = [...hexList];
   
@@ -134,13 +134,13 @@ const SectorView = ({ fixedSector, randomlyOrderedSector }) => {
       if (fixedSector.templateName == "SECTOR3") {return filteredHexList;}
       if (fixedSector.templateName == "SECTOR5") {return filteredHexList;}
   
-      if (hexList.filter(h => h.hexDefX == minX).length == 1) 
+      if (hexList.filter(h => h.hexDefGlobalX == minX).length == 1) 
       {
-        filteredHexList = filteredHexList.filter(h => h.hexDefX != minX);
+        filteredHexList = filteredHexList.filter(h => h.hexDefGlobalX != minX);
       }
-      if (hexList.filter(h => h.hexDefX == maxX).length == 3) 
+      if (hexList.filter(h => h.hexDefGlobalX == maxX).length == 3) 
       {
-        filteredHexList = filteredHexList.filter(h => h.hexDefX != maxX || h.hexDefY != medY);
+        filteredHexList = filteredHexList.filter(h => h.hexDefGlobalX != maxX || h.hexDefGlobalY != medY);
       }
       return filteredHexList;
     };
@@ -149,16 +149,16 @@ const SectorView = ({ fixedSector, randomlyOrderedSector }) => {
       const coreHexes = getCoreHexes(hexes);
       const coreLevelHexes = getCoreHexes(levelHexes);
   
-      if (coreHexes.filter(h => h.hexDefX == hex.hexDefX && h.hexDefY == hex.hexDefY).length == 0) { return 0; }
+      if (coreHexes.filter(h => h.hexDefGlobalX == hex.hexDefGlobalX && h.hexDefGlobalY == hex.hexDefGlobalY).length == 0) { return 0; }
   
-      const corePosX = Math.min(...coreHexes.map(h => h.hexDefX));
-      const corePosY = Math.min(...coreHexes.map(h => h.hexDefY));
-      const coreLevelPosX = Math.min(...coreLevelHexes.map(h => h.hexDefX));
-      const coreLevelPosY = Math.min(...coreLevelHexes.map(h => h.hexDefY));
+      const corePosX = Math.min(...coreHexes.map(h => h.hexDefGlobalX));
+      const corePosY = Math.min(...coreHexes.map(h => h.hexDefGlobalY));
+      const coreLevelPosX = Math.min(...coreLevelHexes.map(h => h.hexDefGlobalX));
+      const coreLevelPosY = Math.min(...coreLevelHexes.map(h => h.hexDefGlobalY));
   
       const targetHex = coreLevelHexes.filter(
-        h => h.hexDefX - coreLevelPosX == hex.hexDefX - corePosX &&
-             h.hexDefY - coreLevelPosY == hex.hexDefY - corePosY
+        h => h.hexDefGlobalX - coreLevelPosX == hex.hexDefGlobalX - corePosX &&
+             h.hexDefGlobalY - coreLevelPosY == hex.hexDefGlobalY - corePosY
       );
   
       if (targetHex.length != 1) {return <div style={{ color: COLORS.redText }}>Possible duplicate sectors, values could not be attributed</div>;}
@@ -174,15 +174,15 @@ const SectorView = ({ fixedSector, randomlyOrderedSector }) => {
         }
     };
   
-    const minX = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefX)) : 0;
-    const minY = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefY)) : 0;
+    const minX = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefGlobalX)) : 0;
+    const minY = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefGlobalY)) : 0;
   
     let maxPixelLeft = 0;
     let maxPixelTop = 0;
   
     const positionedHexes = hexes.map((hex, i) => {
-      const normX = (hex.hexDefX || 0) - minX;
-      const normY = (hex.hexDefY || 0) - minY;
+      const normX = (hex.hexDefGlobalX || 0) - minX;
+      const normY = (hex.hexDefGlobalY || 0) - minY;
   
       const pixelLeft = (normX * HORIZ_SPACING_PX) + (normY % 2 === 1 ? HORIZ_OFFSET_PX : 0);
       const pixelTop = normY * VERT_SPACING_PX;

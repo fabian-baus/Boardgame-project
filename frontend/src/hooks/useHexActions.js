@@ -344,34 +344,20 @@ export function useHexActions(game, user, isPlacing) {
         });
     };
 
-    const evenRowOffsets = [
-        [+1, 0],
-        [0, +1],
-        [-1, +1],
-        [-1, 0],
-        [-1, -1],
-        [0, -1],
-    ];
-
-    const oddRowOffsets = [
-        [+1, 0],
-        [+1, +1],
-        [0, +1],
-        [-1, 0],
-        [0, -1],
-        [+1, -1],
+    const adjacentOffsets = [
+        [+1,  +1], [+1, -1], [-1, +1], [-1, -1], [+2, 0], [-2, 0],
     ];
 
     const isAdjacent = (hex1, hex2) => {
-        const distanceX = parseInt(hex2.hexDefX) - parseInt(hex1.hexDefX);
-        const distanceY = parseInt(hex2.hexDefY) - parseInt(hex1.hexDefY);
-        const offsets =
-            parseInt(hex1.hexDefY) % 2 === 0 ? evenRowOffsets : oddRowOffsets;
+        const distanceX = parseInt(hex2.hexDefGlobalX) - parseInt(hex1.hexDefGlobalX);
+        const distanceY = parseInt(hex2.hexDefGlobalY) - parseInt(hex1.hexDefGlobalY);
 
-        return offsets.some(
-            ([offsetX, offsetY]) =>
-                offsetX === distanceX && offsetY === distanceY
-        );
+        if ((Math.abs(distanceX) + Math.abs(distanceY)) === 2) { // in theory unnecessary check
+            return adjacentOffsets.some(
+                ([ox, oy]) => ox === distanceX && oy === distanceY
+            );
+        };
+        return false;
     };
 
     return {
