@@ -25,6 +25,7 @@ import GameLobby from "./Game/PreGame/gameLobby";
 import ChatPage from "./chat/ChatPage";
 import Friends from "./friends/Friends";
 import GameViewContainer from "./Game/View/GameViewContainer";
+import StatisticsPage from "./statistics/StatisticsPage";
 
 
 function ErrorFallback({error, resetErrorBoundary}) {
@@ -54,6 +55,8 @@ function App() {
     let vetRoutes = <></>;
     let publicRoutes = <></>;
 
+    console.log("AppNavbar Roles:", roles);
+
     roles.forEach((role) => {
         if (role === "ADMIN") {
             adminRoutes = (
@@ -73,6 +76,7 @@ function App() {
                            element={<PrivateRoute><AchievementEdit/></PrivateRoute>}/>
                     <Route path={"/matches/new"} exact={true} element={<PrivateRoute><CreateGame/></PrivateRoute>}/>
                     <Route path={"/game-lobby/:id"} exact={true} element={<PrivateRoute><GameLobby /></PrivateRoute>} />
+                    <Route path="/statistics" exact={true} element={<PrivateRoute><StatisticsPage /></PrivateRoute>} />
                 </>)
         }
     })
@@ -95,7 +99,7 @@ function App() {
                 <Route path="/game/:id" element={<GamePlayingContainer />} />
                 <Route path="/viewMatch/:id" element={<GameViewContainer />} />
                 <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
-                <Route path="/friends" element={<PrivateRoute><Friends/></PrivateRoute>}/>  
+                <Route path="/friends" element={<PrivateRoute><Friends/></PrivateRoute>}/>
             </>
         )
     }
