@@ -51,6 +51,9 @@ public class BoardBuilder {
             // SectorTemplate templateToInstall = sortedTemplates.get(i); // we replace this by the list of shuffled indexes
             SectorTemplate templateToInstall = shuffledTemplates.get(i);
 
+            // We nee to flip templates 3 and 5 depending on their position
+            flipHexesIfNeeded(templateToInstall, i);
+
             BoardSector newSector = new BoardSector();
             newSector.setMatch(match);
             newSector.setBoardIndex(i);
@@ -116,7 +119,7 @@ public class BoardBuilder {
                     if (localX == 0 && localY == 2) return 1;
                     if (localX == 1 && localY == 2) return 2;
                 } else if (templateName.equals("SECTOR5")) {
-                    // we "flip" the sector by swapping some x positions. Local x is irrelevant nce we have globalX
+                    // we "flip" the sector by swapping some x positions. Local x is irrelevant nce we have globalX; the sector is flipped though
                     if (localX == 0 && localY == 0) return 3;
                     if (localX == 1 && localY == 0) return 1;
                     if (localX == 0 && localY == 1) return 2;
@@ -126,7 +129,7 @@ public class BoardBuilder {
                 }
             } else if (boardIndex == 5) {
                 if (templateName.equals("SECTOR3")) {
-                    // we "flip" the sector by swapping some x positions. Local x is irrelevant nce we have globalX
+                    // we "flip" the sector by swapping some x positions. Local x is irrelevant nce we have globalX; the sector is flipped though
                     if (localX == 0 && localY == 0) return 9;
                     if (localX == 1 && localY == 0) return 7;
                     if (localX == 0 && localY == 1) return 10;
@@ -149,6 +152,23 @@ public class BoardBuilder {
     private int calculateGlobalY(int localY, int boardIndex) {
         int sectorRow = boardIndex / 3;
         return sectorRow * 3 + localY;
+    }
+
+    private SectorTemplate flipHexesIfNeeded(SectorTemplate template, int boardIndex) {
+        //determine if we need to flip
+        if ((template.getName().equals("SECTOR3") && boardIndex == 5) ||
+            (template.getName().equals("SECTOR5") && boardIndex == 3)) {
+            //flip hexes in template
+            List<SectorTemplate.HexDef> flippedHexes = new ArrayList<>();
+            for (SectorTemplate.HexDef hexDef : template.getHexes()) {
+                int flippedX = 2 - hexDef.getX();
+                SectorTemplate.HexDef flippedHex = new SectorTemplate.HexDef(flippedX, hexDef.getY(), hexDef.getLevel());
+                flippedHexes.add(flippedHex);
+            }
+            //create new template with flipped hexes
+            template = new SectorTemplate(template.getName(), template.isFlippable(), flippedHexes);
+        }
+        return template;
     }
 
 

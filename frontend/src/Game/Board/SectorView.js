@@ -7,7 +7,7 @@ const HEX_WIDTH_PX = 62;
 const HEX_HEIGHT_PX = 73; 
 const HORIZ_SPACING_PX = HEX_WIDTH_PX;
 const VERT_SPACING_PX = HEX_HEIGHT_PX * 0.75; 
-const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2; 
+const HORIZ_OFFSET_PX = - HEX_WIDTH_PX / 2; 
 
 const Hexagon = ({ left, top, children, hex, hexLevel}) => {
     const { globalHexStates, selectedHexesForExpand, movingFleet, onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
