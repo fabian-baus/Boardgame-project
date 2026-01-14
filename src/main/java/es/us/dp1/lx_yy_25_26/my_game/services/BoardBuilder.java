@@ -120,21 +120,21 @@ public class BoardBuilder {
                     if (localX == 1 && localY == 2) return 2;
                 } else if (templateName.equals("SECTOR5")) {
                     // we "flip" the sector by swapping some x positions. Local x is irrelevant nce we have globalX; the sector is flipped though
-                    if (localX == 0 && localY == 0) return 3;
+                    if (localX == 2 && localY == 0) return 3;
                     if (localX == 1 && localY == 0) return 1;
-                    if (localX == 0 && localY == 1) return 2;
+                    if (localX == 2 && localY == 1) return 2;
                     if (localX == 1 && localY == 1) return 0;
-                    if (localX == 0 && localY == 2) return 3;
+                    if (localX == 2 && localY == 2) return 3;
                     if (localX == 1 && localY == 2) return 1;
                 }
             } else if (boardIndex == 5) {
                 if (templateName.equals("SECTOR3")) {
                     // we "flip" the sector by swapping some x positions. Local x is irrelevant nce we have globalX; the sector is flipped though
-                    if (localX == 0 && localY == 0) return 9;
+                    if (localX == 2 && localY == 0) return 9;
                     if (localX == 1 && localY == 0) return 7;
-                    if (localX == 0 && localY == 1) return 10;
+                    if (localX == 2 && localY == 1) return 10;
                     if (localX == 1 && localY == 1) return 8;
-                    if (localX == 0 && localY == 2) return 9;
+                    if (localX == 2 && localY == 2) return 9;
                     if (localX == 1 && localY == 2) return 7;
                 } else if (templateName.equals("SECTOR5")) {
                     if (localX == 0 && localY == 0) return 7;
