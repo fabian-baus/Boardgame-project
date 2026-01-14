@@ -63,7 +63,7 @@ class UserRestController {
 		} else
 			res = (List<User>) userService.findAll();
 		return new ResponseEntity<>(res, HttpStatus.OK);
-	}	
+	}
 
 	@GetMapping("authorities")
 	public ResponseEntity<List<Authorities>> findAllAuths() {
@@ -115,4 +115,9 @@ class UserRestController {
 			throw new AccessDeniedException("You can't delete yourself!");
 	}
 
+	@GetMapping("/listBots")
+	public ResponseEntity<List<User>> listBots() {
+		List<User> bots = (List<User>) userService.findAllBots();
+		return new ResponseEntity<>(bots, HttpStatus.OK);
+	}
 }

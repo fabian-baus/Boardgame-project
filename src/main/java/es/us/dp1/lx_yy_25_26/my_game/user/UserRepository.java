@@ -21,4 +21,6 @@ public interface UserRepository extends  CrudRepository<User, Integer>{
 
 	List<User> findByUsernameContainingIgnoreCase(String usernamePart);
 
+	@Query("SELECT u FROM User u WHERE u.isBot = true")
+	Iterable<User> findAllBots();
 }

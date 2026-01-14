@@ -1,5 +1,10 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
@@ -7,7 +12,18 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import lombok.Getter;
 import lombok.Setter;
 import org.jpatterns.gof.StatePattern;
@@ -65,9 +81,12 @@ public class Match extends NamedEntity {
     private int currentPerformIndex;
     private int cardIndex = 0;
 
-    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL)
-    @OrderBy("boardIndex ASC")
-    private List<BoardSector> sectors = new ArrayList<>();
+    // @OneToMany(mappedBy = "match", cascade = CascadeType.ALL)
+    // @OrderBy("boardIndex ASC")
+    // private List<BoardSector> sectors = new ArrayList<>();
+
+    @OneToOne(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Board board;
 
     public boolean equals (Match m1){
         if (m1 == null) return false;

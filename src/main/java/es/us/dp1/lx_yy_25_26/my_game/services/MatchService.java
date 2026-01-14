@@ -1,18 +1,38 @@
 package es.us.dp1.lx_yy_25_26.my_game.services;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.MatchDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorSelectionDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardSector;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
+import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.COMMAND_COUNT;
+import static es.us.dp1.lx_yy_25_26.my_game.entities.Match.MAX_PLAYERS;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
-import es.us.dp1.lx_yy_25_26.my_game.entities.Match;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
-import es.us.dp1.lx_yy_25_26.my_game.services.strategies.CommandExecution;
+import es.us.dp1.lx_yy_25_26.my_game.services.bot.BotService;
+import es.us.dp1.lx_yy_25_26.my_game.services.engine.GameEngineService;
+import es.us.dp1.lx_yy_25_26.my_game.services.rules.CommandExecution;
 import es.us.dp1.lx_yy_25_26.my_game.states.MatchState;
 import es.us.dp1.lx_yy_25_26.my_game.states.MatchStateFactory;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
@@ -27,6 +47,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import es.us.dp1.lx_yy_25_26.my_game.entities.Board;
+
+
+
+
 
 @Service
 @StrategyPattern.Context
@@ -37,19 +62,24 @@ public class MatchService {
     private final GamePlayerRepository gamePlayerRepository;
     private final UserService userService;
     @StrategyPattern.StrategyField
+    private final FriendService friendService;
+    private final GameEngineService gameEngineService;
     private final Map<CommandType, CommandExecution> commandStrategies;
 
 
     @Autowired
     public MatchService(MatchRepository matchRepository, BoardService boardService,
-                        GamePlayerRepository gamePlayerRepository, UserService userService, List<CommandExecution> commandStrategies) {
+                        GamePlayerRepository gamePlayerRepository, UserService userService, List<CommandExecution> commandStrategies, FriendService friendService, GameEngineService gameEngineService) {
         this.matchRepository = matchRepository;
         this.boardService = boardService;
         this.gamePlayerRepository = gamePlayerRepository;
         this.userService = userService;
+        this.friendService = friendService;
+        this.gameEngineService = gameEngineService;
         this.commandStrategies = commandStrategies.stream()
             .collect(Collectors.toMap(CommandExecution::getCommandType, commandStrategie -> commandStrategie));
     }
+
 
     @Transactional(readOnly = true)
     public List<Match> getAllMatches() {
@@ -74,6 +104,23 @@ public class MatchService {
 
         MatchState state = getState(match);
         state.join(match, user, password);
+    }
+
+    @Transactional
+    public void addBotOrFriend(String username, int matchId, int playerId) {
+        Match match = matchRepository.findById(matchId).orElseThrow(() -> new ResourceNotFoundException("match not found"));
+        User userToAdd = userService.findUser(playerId);
+        // we only want to allow to add either bots or friends.
+        if (!match.getCreator().getUsername().equals(username)) {
+            throw new AccessDeniedException("Only the match creator can add players");
+        } else if (match.getPlayers().size() >= MAX_PLAYERS) {
+            throw new IllegalStateException("Match is full");
+        } else if (!userToAdd.getIsBot() && !friendService.areFriends(username, userToAdd.getUsername())) {
+            throw new IllegalArgumentException("You can only add bots or friends to the match");
+        } else {
+            match.addPlayer(userToAdd);
+            matchRepository.save(match);
+        }
     }
 
     @Transactional
@@ -168,6 +215,7 @@ public class MatchService {
         match.setPassword(password);
         match.setCreator(creatorUser);
         match.addPlayer(creatorUser);
+        match.setBoard(new Board());
         return matchRepository.save(match);
     }
 
@@ -224,11 +272,11 @@ public class MatchService {
         return toDto(match);
     }
 
-    @Transactional
-    public MatchDto skipPerformStep(int matchId, String username) {
-        Match match = matchRepository.findById(matchId)
-            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
-        User user = userService.findUser(username);
+    // @Transactional
+    // public MatchDto skipPerformStep(int matchId, String username) {
+    //     Match match = matchRepository.findById(matchId)
+    //         .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+    //     User user = userService.findUser(username);
 
 
         MatchState state = getState(match);
@@ -241,10 +289,10 @@ public class MatchService {
     }
 
 
-    @Transactional
-    public MatchDto processSustain(int matchId) {
-        Match match = matchRepository.findById(matchId)
-            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+    // @Transactional
+    // public MatchDto processSustain(int matchId) {
+    //     Match match = matchRepository.findById(matchId)
+    //         .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
 
         MatchState state = getState(match);
         boolean gameEndsEarly = state.processSustain(match, boardService);
@@ -301,26 +349,26 @@ public class MatchService {
         }
     }
 
-    @Transactional
-    public MatchDto exploit(int matchId) {
-        Match match = matchRepository.findById(matchId)
-            .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+    // @Transactional
+    // public MatchDto exploit(int matchId) {
+    //     Match match = matchRepository.findById(matchId)
+    //         .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
 
-        throw new UnsupportedOperationException("Use phase-specific methods (processSustain, submitSectorSelection, processScoreAndNextRound)");
-    }
+    //     throw new UnsupportedOperationException("Use phase-specific methods (processSustain, submitSectorSelection, processScoreAndNextRound)");
+    // }
 
 
-    private MatchDto toDto(Match match) {
+    // private MatchDto toDto(Match match) {
 
-        Map<String, Integer> score = new HashMap<>();
-        for (var entry : match.getPlayers()) {
-            score.put(entry.getUser().toString(), entry.getScore());
-        }
+    //     Map<String, Integer> score = new HashMap<>();
+    //     for (var entry : match.getPlayers()) {
+    //         score.put(entry.getUser().toString(), entry.getScore());
+    //     }
 
-        List<String> players = new ArrayList<>();
-        for (var pid : match.getPlayers()) {
-            players.add(pid.toString());
-        }
+    //     List<String> players = new ArrayList<>();
+    //     for (var pid : match.getPlayers()) {
+    //         players.add(pid.toString());
+    //     }
 
         return new MatchDto(
             match.getId(),
