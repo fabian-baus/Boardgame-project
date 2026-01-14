@@ -63,16 +63,16 @@ public class BoardBuilder {
             List<SectorTemplate.HexDef> hexesList = new ArrayList<>(templateToInstall.getHexes());
             // preprocess the list and remove unneeded hexes according to the board index
             // sectors with 6 hexes, only left middle removed
-            if(newSector.getBoardIndex() == 0 || newSector.getBoardIndex() == 6){
+            if(i == 0 || i == 6){
                 //sectors with 6 hexes
                 hexesList.removeIf(hexDef -> (hexDef.getX() == 0 && hexDef.getY() == 1));
             }
             // sectors with 6 hexes, only right middle removed
-            if (newSector.getBoardIndex() == 2 || newSector.getBoardIndex() == 8){
+            if (i == 2 || i == 8){
                 hexesList.removeIf(hexDef -> (hexDef.getX() == 2 && hexDef.getY() == 1));
             }
             // sectors with 5 hexes, remove both middle hexes
-            if (newSector.getBoardIndex() == 1 || newSector.getBoardIndex() == 7){
+            if (i == 1 || i == 7){
                 hexesList.removeIf(hexDef -> (hexDef.getX() == 0 && hexDef.getY() == 1));
                 hexesList.removeIf(hexDef -> (hexDef.getX() == 2 && hexDef.getY() == 1));
             }
