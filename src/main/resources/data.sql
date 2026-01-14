@@ -311,27 +311,27 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
     (10, 'Ranked Match #10', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-01 10:00:00', '2025-10-01 10:45:00', 0); -- 45 mins
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (101, 10, 2, 20, 'RED', 0, 0, false),   -- Player 1 Loses
-                                                                                                             (102, 10, 3, 60, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +1)
-                                                                                                             (103, 10, 4, 15, 'PURPLE', 2, 0, false);
+                                                                                                             (901, 10, 2, 20, 'RED', 0, 0, false),   -- Player 1 Loses
+                                                                                                             (902, 10, 3, 60, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +1)
+                                                                                                             (903, 10, 4, 15, 'PURPLE', 2, 0, false);
 
 -- Match 11: Player 2 wins again
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
     (11, 'Ranked Match #11', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-02 14:00:00', '2025-10-02 14:50:00', 0); -- 50 mins
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (111, 11, 2, 35, 'RED', 0, 0, false),   -- Player 1 Loses
-                                                                                                             (112, 11, 3, 55, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +2)
-                                                                                                             (113, 11, 5, 20, 'YELLOW', 2, 0, false);
+                                                                                                             (911, 11, 2, 35, 'RED', 0, 0, false),   -- Player 1 Loses
+                                                                                                             (912, 11, 3, 55, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +2)
+                                                                                                             (913, 11, 5, 20, 'YELLOW', 2, 0, false);
 
 -- Match 12: Player 2 wins yet again
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
     (12, 'Ranked Match #12', 3, NULL, 'FINISHED', 8, 0, 0, 0, '2025-10-05 18:00:00', '2025-10-05 18:40:00', 0); -- 40 mins
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (121, 12, 2, 10, 'RED', 0, 0, false),   -- Player 1 Loses
-                                                                                                             (122, 12, 3, 45, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +3)
-                                                                                                             (123, 12, 6, 12, 'GREEN', 2, 0, false);
+                                                                                                             (921, 12, 2, 10, 'RED', 0, 0, false),   -- Player 1 Loses
+                                                                                                             (922, 12, 3, 45, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +3)
+                                                                                                             (923, 12, 6, 12, 'GREEN', 2, 0, false);
 
 
 -- 2. GLORY MOMENTS: Matches where Player 1 (id=2) shines
@@ -340,18 +340,18 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
     (13, 'Speed Run Match', 2, NULL, 'FINISHED', 6, 0, 0, 0, '2025-10-08 09:00:00', '2025-10-08 09:20:00', 0); -- 20 mins (Fastest Win)
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (131, 13, 2, 95, 'RED', 0, 0, true),    -- Player 1 Wins BIG (95 pts)
-                                                                                                             (132, 13, 4, 20, 'PURPLE', 1, 0, false),
-                                                                                                             (133, 13, 5, 10, 'YELLOW', 2, 0, false);
+                                                                                                             (931, 13, 2, 95, 'RED', 0, 0, true),    -- Player 1 Wins BIG (95 pts)
+                                                                                                             (932, 13, 4, 20, 'PURPLE', 1, 0, false),
+                                                                                                             (933, 13, 5, 10, 'YELLOW', 2, 0, false);
 
 -- Match 14: Standard Win for Activity Graph
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
     (14, 'Evening Casual', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-15 20:00:00', '2025-10-15 21:00:00', 0); -- 1 hour
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (141, 14, 2, 50, 'RED', 0, 0, true),    -- Player 1 Wins
-                                                                                                             (142, 14, 3, 48, 'BLUE', 1, 0, false),
-                                                                                                             (143, 14, 6, 30, 'GREEN', 2, 0, false);
+                                                                                                             (941, 14, 2, 50, 'RED', 0, 0, true),    -- Player 1 Wins
+                                                                                                             (942, 14, 3, 48, 'BLUE', 1, 0, false),
+                                                                                                             (943, 14, 6, 30, 'GREEN', 2, 0, false);
 
 
 -- 3. GLOBAL STATS FILLER: Matches without Player 1 to diversify global data
@@ -360,18 +360,18 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
     (15, 'Global Stats A', 5, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-16 12:00:00', '2025-10-16 13:15:00', 0);
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (151, 15, 5, 10, 'YELLOW', 0, 0, false),
-                                                                                                             (152, 15, 4, 70, 'PURPLE', 1, 0, true),  -- Purple Win
-                                                                                                             (153, 15, 6, 25, 'GREEN', 2, 0, false);
+                                                                                                             (951, 15, 5, 10, 'YELLOW', 0, 0, false),
+                                                                                                             (952, 15, 4, 70, 'PURPLE', 1, 0, true),  -- Purple Win
+                                                                                                             (953, 15, 6, 25, 'GREEN', 2, 0, false);
 
 -- Match 16: Green Win
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
     (16, 'Global Stats B', 6, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-18 15:00:00', '2025-10-18 16:30:00', 0);
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (161, 16, 6, 65, 'GREEN', 0, 0, true),   -- Green Win
-                                                                                                             (162, 16, 3, 40, 'BLUE', 1, 0, false),
-                                                                                                             (163, 16, 5, 30, 'YELLOW', 2, 0, false);
+                                                                                                             (961, 16, 6, 65, 'GREEN', 0, 0, true),   -- Green Win
+                                                                                                             (962, 16, 3, 40, 'BLUE', 1, 0, false),
+                                                                                                             (963, 16, 5, 30, 'YELLOW', 2, 0, false);
 
 -- ... [Your existing data goes here] ...
 
@@ -563,7 +563,7 @@ INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, mo
 
 -- Match 44: Kirk fights back
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
-    (44, 'Kobayashi Maru', 14, NULL, 'FINISHED', 10, 0, 0, 0, '2025-12-05 16:00:00', '2025-12-05 17:15:00', 0);
+    (44, 'Kobayashi Maru', 14, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-05 16:00:00', '2025-12-05 17:15:00', 0);
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
                                                                                                              (408, 44, 14, 55, 'YELLOW', 0, 0, true),  -- Kirk Wins
                                                                                                              (409, 44, 15, 50, 'RED', 1, 0, false),    -- Picard Loses

@@ -20,6 +20,8 @@ import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 
 import org.jpatterns.gof.StrategyPattern;
 import org.jpatterns.jee.ModelViewController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,7 @@ import java.util.stream.Collectors;
 @StrategyPattern.Context
 @ModelViewController.Model
 public class MatchService {
+    private static final Logger log = LoggerFactory.getLogger(MatchService.class);
     private final MatchRepository matchRepository;
     private final BoardService boardService;
     private final GamePlayerRepository gamePlayerRepository;
@@ -74,6 +77,8 @@ public class MatchService {
 
         MatchState state = getState(match);
         state.join(match, user, password);
+
+        log.info("User {} joined match {}", username, match.getName());
     }
 
     @Transactional
@@ -82,6 +87,8 @@ public class MatchService {
         User u = userService.findUser(username);
         MatchState state = getState(m);
         state.leave(m, u);
+
+        log.info("User {} left match {}", username, m.getName());
     }
 
     @Transactional
@@ -91,6 +98,8 @@ public class MatchService {
 
         MatchState state = getState(m);
         state.removePlayer(m, player, host);
+
+        log.info("User {} was removed from match {} by {}", player.getUsername(), m.getName(), requestor);
     }
     @Transactional()
     public Match joinMatchAsViewer(int matchId, String username, String password) {
@@ -104,6 +113,7 @@ public class MatchService {
         if (match.checkIfUserIsViewer(user)) return match;
         if (match.getPassword() == null || password.equals(match.getPassword())){
             match.addViewer(user);
+            log.info("User {} joined match {} as viewer", username, match.getName());
             return match;
         } else {
             throw new AccessDeniedException("Incorrect password");
@@ -154,7 +164,10 @@ public class MatchService {
 
     @Transactional
     public void delete(Match match, String requester) {
-        if (match.getCreator().getUsername().equals(requester)) matchRepository.deleteById(match.getId());
+        if (match.getCreator().getUsername().equals(requester)) {
+            matchRepository.deleteById(match.getId());
+            log.info("User {} deleted match {}", requester, match.getName());
+        }
         else throw new  AccessDeniedException("You are not the host of this match");
     }
 
@@ -168,6 +181,7 @@ public class MatchService {
         match.setPassword(password);
         match.setCreator(creatorUser);
         match.addPlayer(creatorUser);
+        log.info("User {} created match {}", creator, name);
         return matchRepository.save(match);
     }
 
@@ -178,6 +192,7 @@ public class MatchService {
 
         MatchState state = getState(match);
         state.startMatch(match, username, boardService);
+        log.info("Match {} was started by host", match.getName());
         return matchRepository.save(match);
     }
 
@@ -195,6 +210,7 @@ public class MatchService {
 
         MatchState state = getState(match);
         state.submitPlan(match, playerId, commands);
+        log.info("User {} submitted plan for match {}", u.getUsername(), match.getName());
         return toDto(match);
     }
 
@@ -205,7 +221,7 @@ public class MatchService {
 
         MatchState state = getState(match);
         Match m = state.submitInitialPlacement(match, placingDto, user, boardService);
-
+        log.info("User {} submitted placing for match {}", username, match.getName());
         return toDto(m);
     }
 
@@ -221,6 +237,7 @@ public class MatchService {
         if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
             processSustain(matchId);
         }
+        log.info("User {} executed command for match {} in phase {}", username, match.getName(), match.getPhase());
         return toDto(match);
     }
 
@@ -237,6 +254,7 @@ public class MatchService {
         if (match.getPhase() == GamePhase.EXPLOIT_SUSTAIN) {
             processSustain(matchId);
         }
+        log.info("User {} skipped step for match {}", username, match.getName());
         return toDto(match);
     }
 
@@ -249,6 +267,7 @@ public class MatchService {
         MatchState state = getState(match);
         boolean gameEndsEarly = state.processSustain(match, boardService);
         if (gameEndsEarly) processFinalScoring(match);
+        log.info("Match {} proceeded to sustain phase", match.getName());
         return toDto(match);
     }
 
@@ -260,6 +279,7 @@ public class MatchService {
 
         MatchState state = getState(match);
         state.submitSectorSelection(match, selectionDto, user);
+        log.info("User {} submitted sector selection for match {}", username, match.getName());
         return toDto(match);
     }
 
@@ -299,6 +319,7 @@ public class MatchService {
                 player.setWinner(true);
             }
         }
+        log.info("Match {} finished scoring", match.getName());
     }
 
     @Transactional

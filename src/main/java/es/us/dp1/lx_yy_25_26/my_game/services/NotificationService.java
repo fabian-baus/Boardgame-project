@@ -5,8 +5,11 @@ import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.NotificationRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.jpatterns.jee.ModelViewController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,20 +20,21 @@ import java.util.List;
 @ModelViewController.Model
 public class NotificationService {
     private final NotificationRepository notificationRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
+    private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
     @Transactional
     public Notification createNotification(String recipientUsername, Notification.NotificationType type, String title, String message, String link) {
-        User recipient = userRepository.findByUsername(recipientUsername)
-            .orElseThrow(() -> new ResourceNotFoundException("User", "username", recipientUsername));
-        
+        User recipient = userService.findUser(recipientUsername);
+
         Notification notification = new Notification();
         notification.setRecipient(recipient);
         notification.setType(type);
         notification.setTitle(title);
         notification.setMessage(message);
         notification.setLink(link);
-        
+
+        log.info("Notification of type {} sent to user {}", type,  recipientUsername);
         return notificationRepository.save(notification);
     }
 
