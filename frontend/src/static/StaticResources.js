@@ -10,9 +10,12 @@ export const COLORS = {
     
     // Text
     textPrimary: "#e2e8f0",          // --text-primary
-    lightGrayText: "#94a3b8",        // --text-secondary (muted gray-blue)
-    textMuted: "#64748b",            // --text-muted
-    textDim: "#475569",              // --text-dim
+    lightGrayText: "#a8b8d0",        // --text-secondary (lighter for better readability)
+    textMuted: "#8896ab",            // --text-muted (lightened)
+    textDim: "#6b7a94",              // --text-dim (lightened)
+    
+    // Borders
+    borderGray: "#4a5568",           // --border-gray (lighter for visibility)
     
     // Accent (Muted teal/cyan)
     emerald: "#4dd9c0",              // --accent-primary
@@ -24,13 +27,14 @@ export const COLORS = {
     warning: "#f59e0b",              // --status-warning
     red: "#ef4444",                  // --status-danger
     danger: "#ef4444",
+    dangerHover: "#dc2626",          // --danger-hover
     info: "#6366f1",                 // --status-info
     
     // Legacy compatibility
     indigo: "#6366f1",
     indigoHover: "#818cf8",
     iconBackground: "#1a2235",
-    footerText: "#64748b",
+    footerText: "#8896ab",           // --footer-text (lightened for better readability)
 };
 
 export const EMPTY_GAME = {

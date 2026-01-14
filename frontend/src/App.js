@@ -26,6 +26,8 @@ import ChatPage from "./chat/ChatPage";
 import Friends from "./friends/Friends";
 import GameViewContainer from "./Game/View/GameViewContainer";
 import StatisticsPage from "./statistics/StatisticsPage";
+import NotificationsPage from "./notifications/NotificationsPage";
+import GameInvitesPage from "./invites/GameInvitesPage";
 
 
 function ErrorFallback({error, resetErrorBoundary}) {
@@ -100,6 +102,8 @@ function App() {
                 <Route path="/viewMatch/:id" element={<GameViewContainer />} />
                 <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
                 <Route path="/friends" element={<PrivateRoute><Friends/></PrivateRoute>}/>
+                <Route path="/notifications" element={<PrivateRoute><NotificationsPage /></PrivateRoute>}/>
+                <Route path="/game-invites" element={<PrivateRoute><GameInvitesPage /></PrivateRoute>}/>
             </>
         )
     }

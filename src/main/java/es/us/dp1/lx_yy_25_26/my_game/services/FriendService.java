@@ -21,6 +21,7 @@ public class FriendService {
     private final FriendRequestRepository friendRequestRepository;
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public void sendFriendRequest(Integer senderId, Integer receiverId) {
@@ -43,6 +44,14 @@ public class FriendService {
         friendRequest.setReceiver(receiver);
         friendRequest.setStatus(FriendRequest.RequestStatus.PENDING);
         friendRequestRepository.save(friendRequest);
+        
+        notificationService.createNotification(
+            receiver.getUsername(),
+            es.us.dp1.lx_yy_25_26.my_game.entities.Notification.NotificationType.FRIEND_REQUEST,
+            "New Friend Request",
+            sender.getUsername() + " sent you a friend request",
+            "/friends"
+        );
     }
 
     @Transactional
@@ -56,6 +65,14 @@ public class FriendService {
 
         friendshipRepository.save(new Friendship(friendRequest.getSender(), friendRequest.getReceiver()));
         friendshipRepository.save(new Friendship(friendRequest.getReceiver(), friendRequest.getSender()));
+        
+        notificationService.createNotification(
+            friendRequest.getSender().getUsername(),
+            es.us.dp1.lx_yy_25_26.my_game.entities.Notification.NotificationType.FRIEND_ACCEPTED,
+            "Friend Request Accepted",
+            friendRequest.getReceiver().getUsername() + " accepted your friend request",
+            "/friends"
+        );
     }
 
     @Transactional
