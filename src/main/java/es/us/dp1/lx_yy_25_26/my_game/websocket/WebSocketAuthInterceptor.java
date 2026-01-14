@@ -26,6 +26,8 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
 
         if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
+            System.out.println("WS CONNECT native headers: " + accessor.toNativeHeaderMap());
+            System.out.println("WS CONNECT user before: " + accessor.getUser());
             List<String> authorization = accessor.getNativeHeader("Authorization");
             
             if (authorization != null && !authorization.isEmpty()) {
@@ -45,6 +47,7 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
                             Collections.singletonList(new SimpleGrantedAuthority("PLAYER"))
                         );
                     accessor.setUser(authentication);
+                    System.out.println("WS CONNECT user after: " + accessor.getUser());
                 }
             }
         }
