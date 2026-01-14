@@ -173,10 +173,6 @@ function GameSidebar({ roles = [] }) {
                         </Link>
                         {isPlayer && (
                             <>
-                                <Link to="/achievements" className={`sidebar-item ${isActive('/achievements') ? 'active' : ''}`}>
-                                    <TrophyIcon className="sidebar-icon" />
-                                    <span className="sidebar-label">Achievements</span>
-                                </Link>
                                 <Link to="/statistics" className={`sidebar-item ${isActive('/statistics') ? 'active' : ''}`}>
                                     <ChartBarIcon className="sidebar-icon" />
                                     <span className="sidebar-label">Statistics</span>
@@ -216,6 +212,10 @@ function GameSidebar({ roles = [] }) {
                                 <Link to="/developers" className={`sidebar-item small ${isActive('/developers') ? 'active' : ''}`}>
                                     <CodeBracketIcon className="sidebar-icon" />
                                     <span className="sidebar-label">Developers</span>
+                                </Link>
+                                <Link to="/achievements" className={`sidebar-item small ${isActive('/achievements') ? 'active' : ''}`}>
+                                    <TrophyIcon className="sidebar-icon" />
+                                    <span className="sidebar-label">Achievements</span>
                                 </Link>
                             </>
                         )}

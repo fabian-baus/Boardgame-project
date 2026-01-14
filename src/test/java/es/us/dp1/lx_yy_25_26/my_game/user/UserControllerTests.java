@@ -60,12 +60,15 @@ class UserControllerTests {
 	@Autowired
 	private UserController userController;
 
+	@SuppressWarnings("removal")
 	@MockBean
 	private UserService userService;
 
+	@SuppressWarnings("removal")
 	@MockBean
 	private AuthoritiesService authService;
 
+	@SuppressWarnings("removal")
 	@MockBean
 	private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
@@ -126,6 +129,23 @@ class UserControllerTests {
 	}
 
 	@Test
+	@WithMockUser(username = "player1", authorities = {"PLAYER"})
+	void shouldFindAllAsPlayer() throws Exception {
+		User sara = new User();
+		sara.setId(2);
+		sara.setUsername("Sara");
+
+		User juan = new User();
+		juan.setId(3);
+		juan.setUsername("Juan");
+
+		when(this.userService.findAll()).thenReturn(List.of(user, sara, juan));
+
+		// Players should be able to list users (needed for chat and friends)
+		mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(3));
+	}
+
+	@Test
 	@WithMockUser("admin")
 	void shouldFindAllWithAuthority() throws Exception {
 		Authorities aux = new Authorities();
@@ -178,6 +198,16 @@ class UserControllerTests {
 	void shouldReturnNotFoundUser() throws Exception {
 		when(this.userService.findUser(TEST_USER_ID)).thenThrow(ResourceNotFoundException.class);
 		mockMvc.perform(get(BASE_URL + "/{id}", TEST_USER_ID)).andExpect(status().isNotFound());
+	}
+
+	@Test
+	@WithMockUser(username = "player1", authorities = {"PLAYER"})
+	void shouldReturnUserAsPlayer() throws Exception {
+		when(this.userService.findUser(TEST_USER_ID)).thenReturn(user);
+		// Players should be able to get user details (needed for chat and friends)
+		mockMvc.perform(get(BASE_URL + "/{id}", TEST_USER_ID)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(TEST_USER_ID))
+				.andExpect(jsonPath("$.username").value(user.getUsername()));
 	}
 
 	@Test
@@ -239,6 +269,42 @@ class UserControllerTests {
 		when(this.userService.findUser(TEST_USER_ID)).thenReturn(user);
 		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
 
+		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
+	@WithMockUser(username = "player1", authorities = {"PLAYER"})
+	void shouldNotCreateUserAsPlayer() throws Exception {
+		User aux = new User();
+		aux.setUsername("Prueba");
+		aux.setPassword("Prueba");
+		aux.setAuthority(auth);
+
+		// Players should not be able to create users
+		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(aux))).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
+	@WithMockUser(username = "player1", authorities = {"PLAYER"})
+	void shouldNotUpdateUserAsPlayer() throws Exception {
+		User aux = new User();
+		aux.setUsername("Prueba");
+		aux.setPassword("Prueba");
+		aux.setAuthority(auth);
+
+		// Players should not be able to update users
+		mockMvc.perform(put(BASE_URL + "/{id}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(aux))).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
+	@WithMockUser(username = "player1", authorities = {"PLAYER"})
+	void shouldNotDeleteUserAsPlayer() throws Exception {
+		// Players should not be able to delete users
 		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
 	}
