@@ -35,16 +35,15 @@ function AppNavbar({ roles = [] }) {
                     <NavItem>
                         <NavLink style={{ color: "white" }} tag={Link} to="/developers">Developers</NavLink>
                     </NavItem>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
+                    </NavItem>
                 </>
             )
         }
         if (role === "PLAYER") {
             playerLinks = (
                 <>
-                    <NavItem>
-                        <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements TEST</NavLink>
-                    </NavItem>
-
                 </>
             )
         }

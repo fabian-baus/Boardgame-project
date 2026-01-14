@@ -69,15 +69,15 @@ function App() {
                     <Route path="/users/:id" exact={true}
                            element={<PrivateRoute><UserEditAdmin/></PrivateRoute>}/>
                     <Route path="/developers" exact={true} element={<PrivateRoute><DeveloperList/></PrivateRoute>}/>
+                    <Route path="/achievements" exact={true} element={<PrivateRoute><AchievementList/></PrivateRoute>}/>
+                    <Route path="/achievements/:achievementId" exact={true}
+                           element={<PrivateRoute><AchievementEdit/></PrivateRoute>}/>
                     <Route path={"/game-lobby/:id"} exact={true} element={<PrivateRoute><GameLobby /></PrivateRoute>} />
                 </>)
         }
         if (role === "PLAYER") {
             playerRoutes = (
                 <>
-                    <Route path="/achievements" exact={true} element={<PrivateRoute><AchievementList/></PrivateRoute>}/>
-                    <Route path="/achievements/:achievementId" exact={true}
-                           element={<PrivateRoute><AchievementEdit/></PrivateRoute>}/>
                     <Route path={"/matches/new"} exact={true} element={<PrivateRoute><CreateGame/></PrivateRoute>}/>
                     <Route path={"/game-lobby/:id"} exact={true} element={<PrivateRoute><GameLobby /></PrivateRoute>} />
                     <Route path="/statistics" exact={true} element={<PrivateRoute><StatisticsPage /></PrivateRoute>} />

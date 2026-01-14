@@ -86,10 +86,9 @@ public class UserController {
     }
 
     /**
-     * Get all users (Admin only)
+     * Get all users (Authenticated users - needed for chat and friends)
      */
     @GetMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<List<UserResponse>> getAllUsers() {
         Iterable<User> users = userService.findAll();
         List<UserResponse> response = StreamSupport.stream(users.spliterator(), false)
@@ -99,20 +98,18 @@ public class UserController {
     }
 
     /**
-     * Get user by ID (Admin only)
+     * Get user by ID (Authenticated users - needed for chat and friends)
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Integer id) {
         User user = userService.findUser(id);
         return ResponseEntity.ok(UserResponse.fromEntity(user));
     }
 
     /**
-     * Search users by username (Admin only)
+     * Search users by username (Authenticated users - needed for friends search)
      */
     @GetMapping("/search")
-    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<List<UserResponse>> searchUsers(@RequestParam String username) {
         List<User> users = userService.searchUser(username);
         List<UserResponse> response = users.stream()

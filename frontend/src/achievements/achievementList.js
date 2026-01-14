@@ -1,86 +1,164 @@
-import { 
-    Table, Button
-} from "reactstrap";
+import { Table, Button } from "reactstrap";
+import { Link } from "react-router-dom";
+import { useState } from "react";
 
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
-import { Link } from "react-router-dom";
 import deleteFromList from "../util/deleteFromList";
-import { useState } from "react";
-import getErrorModal from "./../util/getErrorModal";  
+import getErrorModal from "../util/getErrorModal";
+import { COLORS } from "../static/StaticResources";
 
-const imgnotfound = "https://cdn-icons-png.flaticon.com/512/5778/5778223.png"; 
 const jwt = tokenService.getLocalAccessToken();
+const imgNotFound = "https://cdn-icons-png.flaticon.com/512/5778/5778223.png";
 
-// const achievements = [ 
-//     {id:1, name:"Experiencia básica", description:"Si juegas 10 partidas", badgeImage:"https://cdn-icons-png.flaticon.com/512/5243/5243423.png", threshold:"10", metric:"GAMES_PLAYED"}, 
-//     {id:2, name:"Explorador", description:"Si juegas 25 partidas", badgeImage:"https://cdn-icons-png.flaticon.com/512/603/603855.png", threshold:"25", metric:"GAMES_PLAYED"}, 
-//     {id:3, name:"Experto", description:"Si ganas 20 partidas", badgeImage:"https://cdn-icons-png.flaticon.com/512/4737/4737471.png", threshold:"20", metric:"VICTORIES"} 
-//     ]; 
+export default function AchievementList() {
+  const [alerts, setAlerts] = useState([]);
+  const [message, setMessage] = useState(null);
+  const [visible, setVisible] = useState(false);
 
-export default function AchievementList() { 
-    const [alerts, setAlerts] = useState([]); 
-    const [message, setMessage] = useState(null); 
-    const [visible, setVisible] = useState(false);  
-    const [achievements, setAchievements] = useFetchState(
+  const [achievements, setAchievements] = useFetchState(
     [],
-    `/api/v1/achievements`,
+    "/api/v1/achievements",
     jwt
-    );
-    const achievementList = achievements.map((a) => { 
-        return ( 
-            <tr key={a.id}> <td className="text-center">{a.name}</td> 
-                <td className="text-center"> {a.description} </td> 
-                <td className="text-center"> <img src={a.badgeImage? a.badgeImage : imgnotfound } alt={a.name} width="50px"/> </td> 
-                <td className="text-center"> {a.threshold} </td> 
-                <td className="text-center"> {a.metric} </td> 
-                <td className="text-center">
-                    <Button outline color="warning">
-                        <Link 
-                            to={`/achievements/${a.id}`}    className="btn sm"
-                            style={{ textDecoration: 'none'}}>Edit</Link>
-                    </Button>
-                </td>
-                <td className="text-center">
-                    <Button outline color="danger" onClick={() => 
-                    deleteFromList(`/api/v1/achievements/${a.id}`, 
-                        a.id,  
-                        [achievements, setAchievements], 
-                        [alerts, setAlerts], 
-                        setMessage, 
-                        setVisible)}>
-                        Delete
-                    </Button>
-                </td>
-            </tr> 
-        ); 
-    }); 
-    const modal = getErrorModal(setVisible, visible, message);
-    return ( 
-        <div> 
-            <div className="admin-page-container"> 
-                <h1 className="text-center">Achievements</h1> 
-                <div> 
-                    <Table aria-label="achievements" className="mt-4"> 
-                        <thead> 
-                            <tr> 
-                                <th className="text-center">Name</th> 
-                                <th className="text-center">Description</th> 
-                                <th className="text-center">Image</th> 
-                                <th className="text-center">Threshold</th> 
-                                <th className="text-center">Metric</th> 
-                                <th className="text-center">Actions</th> 
-                            </tr> 
-                        </thead> 
-                        <tbody>{achievementList}</tbody> 
-                    </Table>
-                    <Button outline color="success">
-                        <Link 
-                            to={'/achievements/new'}    className="btn sm"
-                            style={{ textDecoration: 'none'}}>Create achievement</Link>
-                    </Button>
-                </div> 
-            </div> 
-        </div> 
-    ); 
+  );
+
+  const modal = getErrorModal(setVisible, visible, message);
+
+  const rows = achievements.map((a) => (
+    <tr
+      key={a.id}
+      style={{
+        backgroundColor: COLORS.cardBackground,
+        borderBottom: `1px solid ${COLORS.borderGray}`,
+      }}
+    >
+      <td style={cellStyle(true)}>{a.name}</td>
+      <td style={cellStyle()}>{a.description}</td>
+      <td style={cellStyle()}>
+        <img
+          src={a.badgeImage || imgNotFound}
+          alt={a.name}
+          width="40"
+        />
+      </td>
+      <td style={cellStyle()}>{a.threshold}</td>
+      <td style={cellStyle()}>{a.metric}</td>
+      <td style={cellStyle()}>
+        <div className="d-flex gap-2 justify-content-center">
+          <Button
+            size="sm"
+            tag={Link}
+            to={`/achievements/${a.id}`}
+            style={{
+              backgroundColor: COLORS.indigo,
+              border: "none",
+              fontWeight: "bold",
+            }}
+          >
+            Edit
+          </Button>
+          <Button
+            size="sm"
+            style={{
+              backgroundColor: COLORS.danger,
+              border: "none",
+              fontWeight: "bold",
+            }}
+            onClick={() =>
+              deleteFromList(
+                `/api/v1/achievements/${a.id}`,
+                a.id,
+                [achievements, setAchievements],
+                [alerts, setAlerts],
+                setMessage,
+                setVisible
+              )
+            }
+          >
+            Delete
+          </Button>
+        </div>
+      </td>
+    </tr>
+  ));
+
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        padding: "3rem",
+        backgroundColor: COLORS.appBackground,
+      }}
+    >
+      <div
+        style={{
+          backgroundColor: COLORS.cardBackground,
+          borderRadius: "1.5rem",
+          border: `2px solid ${COLORS.emerald}`,
+          padding: "2rem",
+        }}
+      >
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          <h1 style={{ color: COLORS.emerald, fontWeight: "bold" }}>
+            Achievements
+          </h1>
+
+          <Button
+            tag={Link}
+            to="/achievements/new"
+            style={{
+              backgroundColor: COLORS.emerald,
+              border: "none",
+              fontWeight: "bold",
+            }}
+          >
+            + Create Achievement
+          </Button>
+        </div>
+
+        {alerts.map((a) => a.alert)}
+        {modal}
+
+        <Table
+          aria-label="achievements"
+          responsive
+          style={{
+            backgroundColor: "transparent",
+            color: COLORS.lightGrayText,
+            borderCollapse: "collapse",
+          }}
+        >
+          <thead>
+            <tr style={{ borderBottom: `2px solid ${COLORS.borderGray}` }}>
+              <th style={headerStyle}>Name</th>
+              <th style={headerStyle}>Description</th>
+              <th style={headerStyle}>Badge</th>
+              <th style={headerStyle}>Threshold</th>
+              <th style={headerStyle}>Metric</th>
+              <th style={headerStyle}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>{rows}</tbody>
+        </Table>
+      </div>
+    </div>
+  );
 }
+
+/* ---------- styles ---------- */
+
+const headerStyle = {
+  backgroundColor: "transparent",
+  color: COLORS.emerald,
+  fontWeight: "bold",
+  textAlign: "center",
+  padding: "1rem",
+};
+
+const cellStyle = (highlight = false) => ({
+  backgroundColor: "transparent",
+  color: highlight ? COLORS.emerald : COLORS.lightGrayText,
+  fontWeight: highlight ? "bold" : "normal",
+  textAlign: "center",
+  padding: "1rem",
+});
