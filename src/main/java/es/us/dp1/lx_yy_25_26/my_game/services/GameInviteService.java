@@ -8,8 +8,12 @@ import es.us.dp1.lx_yy_25_26.my_game.repositories.GameInviteRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.jpatterns.jee.ModelViewController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.logging.LoggingSystemFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,19 +25,16 @@ import java.util.List;
 @ModelViewController.Model
 public class GameInviteService {
     private final GameInviteRepository gameInviteRepository;
-    private final UserRepository userRepository;
-    private final MatchRepository matchRepository;
+    private final UserService userService;
     private final FriendService friendService;
     private final MatchService matchService;
-
+    private static final Logger log = LoggerFactory.getLogger(GameInviteService.class);
+    ;
     @Transactional
     public GameInvite sendInvite(String senderUsername, String recipientUsername, Integer matchId, String password) {
-        User sender = userRepository.findByUsername(senderUsername)
-            .orElseThrow(() -> new ResourceNotFoundException("User", "username", senderUsername));
-        User recipient = userRepository.findByUsername(recipientUsername)
-            .orElseThrow(() -> new ResourceNotFoundException("User", "username", recipientUsername));
-        Match match = matchRepository.findById(matchId)
-            .orElseThrow(() -> new ResourceNotFoundException("Match", "id", matchId));
+        User sender = userService.findUser(senderUsername);
+        User recipient = userService.findUser(recipientUsername);
+        Match match = matchService.getMatchAsPlayerById(matchId, senderUsername);
 
         if (sender.getId().equals(recipient.getId())) {
             throw new IllegalArgumentException("Cannot invite yourself");
@@ -59,6 +60,8 @@ public class GameInviteService {
         invite.setStatus(GameInvite.GameInviteStatus.PENDING);
         invite.setPassword(password);
 
+        log.info("Game invite from {} sent to {} for match {} created", senderUsername, recipientUsername, matchId);
+
         return gameInviteRepository.save(invite);
     }
 
@@ -80,6 +83,7 @@ public class GameInviteService {
 
         invite.setStatus(GameInvite.GameInviteStatus.ACCEPTED);
         invite.setRespondedAt(LocalDateTime.now());
+        log.info("Game invite {} accepted by {} and joined match {}", inviteId, recipientUsername, invite.getMatch().getName());
         return gameInviteRepository.save(invite);
     }
 

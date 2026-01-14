@@ -100,9 +100,6 @@ public class StatisticsService {
 
         stats.setWeeklyActivity(weeklyData);
 
-        for (PersonalStatisticsDto.WeeklyActivityDto dto : weeklyData) {
-            System.out.println("Week: " + dto.getWeek() + ", Played: " + dto.getPlayed() + ", Won: " + dto.getWon());
-        }
         return stats;
     }
 
