@@ -18,21 +18,58 @@ import {
     ChevronRightIcon,
     ChevronDownIcon,
     UserCircleIcon,
-    ArrowLeftOnRectangleIcon
+    ArrowLeftOnRectangleIcon,
+    BellIcon,
+    EnvelopeIcon
 } from '@heroicons/react/24/outline';
 import './GameSidebar.css';
+import notificationService from '../services/notification.service';
+import gameInviteService from '../services/gameInvite.service';
 
 function GameSidebar({ roles = [] }) {
     const [username, setUsername] = useState("");
     const [moreExpanded, setMoreExpanded] = useState(false);
+    const [unreadCount, setUnreadCount] = useState(0);
+    const [unreadInvitesCount, setUnreadInvitesCount] = useState(0);
     const jwt = tokenService.getLocalAccessToken();
     const location = useLocation();
 
     useEffect(() => {
         if (jwt) {
             setUsername(jwt_decode(jwt).sub);
+            loadUnreadCount();
+            loadUnreadInvitesCount();
         }
     }, [jwt]);
+
+    useEffect(() => {
+        if (jwt) {
+            const interval = setInterval(() => {
+                loadUnreadCount();
+                loadUnreadInvitesCount();
+            }, 30000);
+            return () => clearInterval(interval);
+        }
+    }, [jwt]);
+
+    const loadUnreadCount = async () => {
+        try {
+            const data = await notificationService.getUnreadCount();
+            setUnreadCount(data.count);
+        } catch (err) {
+            console.error("Failed to load unread count", err);
+        }
+    };
+
+    const loadUnreadInvitesCount = async () => {
+        try {
+            const invites = await gameInviteService.getMyInvites();
+            const pending = invites.filter(inv => inv.status === 'PENDING').length;
+            setUnreadInvitesCount(pending);
+        } catch (err) {
+            console.error("Failed to load unread invites count", err);
+        }
+    };
 
     const isActive = (path) => {
         return location.pathname === path;
@@ -95,6 +132,44 @@ function GameSidebar({ roles = [] }) {
                         <Link to="/chat" className={`sidebar-item ${isActive('/chat') ? 'active' : ''}`}>
                             <ChatBubbleLeftRightIcon className="sidebar-icon" />
                             <span className="sidebar-label">Chat</span>
+                        </Link>
+                        <Link to="/notifications" className={`sidebar-item ${isActive('/notifications') ? 'active' : ''}`}>
+                            <BellIcon className="sidebar-icon" />
+                            <span className="sidebar-label">
+                                Notifications
+                                {unreadCount > 0 && (
+                                    <span style={{
+                                        marginLeft: '8px',
+                                        backgroundColor: '#f44336',
+                                        color: 'white',
+                                        padding: '2px 6px',
+                                        borderRadius: '10px',
+                                        fontSize: '12px',
+                                        fontWeight: 'bold'
+                                    }}>
+                                        {unreadCount}
+                                    </span>
+                                )}
+                            </span>
+                        </Link>
+                        <Link to="/game-invites" className={`sidebar-item ${isActive('/game-invites') ? 'active' : ''}`}>
+                            <EnvelopeIcon className="sidebar-icon" />
+                            <span className="sidebar-label">
+                                Game Invites
+                                {unreadInvitesCount > 0 && (
+                                    <span style={{
+                                        marginLeft: '8px',
+                                        backgroundColor: '#f44336',
+                                        color: 'white',
+                                        padding: '2px 6px',
+                                        borderRadius: '10px',
+                                        fontSize: '12px',
+                                        fontWeight: 'bold'
+                                    }}>
+                                        {unreadInvitesCount}
+                                    </span>
+                                )}
+                            </span>
                         </Link>
                         {isPlayer && (
                             <>

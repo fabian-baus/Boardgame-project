@@ -99,6 +99,9 @@ public class SecurityConfiguration {
                 .requestMatchers("/api/v1/chat/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers("/api/v1/chat/**").authenticated()
                 
+                .requestMatchers("/api/v1/notifications/**").authenticated()
+                .requestMatchers("/api/v1/game-invites/**").authenticated()
+                
                 // Websockets
                 .requestMatchers("/ws/**").permitAll()
 

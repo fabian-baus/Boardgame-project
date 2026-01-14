@@ -7,7 +7,7 @@ import SearchFriends from "./SearchFriends";
 
 import { Card, Container, Row, Col } from "react-bootstrap";
 import useFetchState from "../util/useFetchState";
-import {COLORS} from "../static/StaticResources";
+import { COLORS } from "../static/StaticResources";
 
 const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();

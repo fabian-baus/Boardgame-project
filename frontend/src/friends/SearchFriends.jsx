@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Card, Button, Form, InputGroup, Spinner, ListGroup } from "react-bootstrap";
 import api from "../services/api";
 import tokenService from "../services/token.service";
-import {COLORS} from "../static/StaticResources";
+import { COLORS } from "../static/StaticResources";
 
 export default function SearchFriends({ setReceiverId, setMessage, setVisible, jwt }) {
     const [searchTerm, setSearchTerm] = useState("");
