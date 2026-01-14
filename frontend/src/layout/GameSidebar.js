@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { ChartBarIcon } from '@heroicons/react/24/outline';
 import tokenService from '../services/token.service';
 import jwt_decode from "jwt-decode";
 import {
@@ -96,10 +97,16 @@ function GameSidebar({ roles = [] }) {
                             <span className="sidebar-label">Chat</span>
                         </Link>
                         {isPlayer && (
-                            <Link to="/achievements" className={`sidebar-item ${isActive('/achievements') ? 'active' : ''}`}>
-                                <TrophyIcon className="sidebar-icon" />
-                                <span className="sidebar-label">Achievements</span>
-                            </Link>
+                            <>
+                                <Link to="/achievements" className={`sidebar-item ${isActive('/achievements') ? 'active' : ''}`}>
+                                    <TrophyIcon className="sidebar-icon" />
+                                    <span className="sidebar-label">Achievements</span>
+                                </Link>
+                                <Link to="/statistics" className={`sidebar-item ${isActive('/statistics') ? 'active' : ''}`}>
+                                    <ChartBarIcon className="sidebar-icon" />
+                                    <span className="sidebar-label">Statistics</span>
+                                </Link>
+                            </>
                         )}
                     </>
                 )}
