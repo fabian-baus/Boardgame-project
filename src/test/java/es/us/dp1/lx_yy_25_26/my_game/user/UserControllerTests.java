@@ -37,7 +37,7 @@ import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.user.Authorities;
 import es.us.dp1.lx_yy_25_26.my_game.user.AuthoritiesService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import es.us.dp1.lx_yy_25_26.my_game.user.UserRestController;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserController;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
@@ -49,7 +49,7 @@ import io.qameta.allure.Owner;
 @Epic("Users & Admin Module")
 @Feature("Users Management")
 @Owner("DP1-tutors")
-@WebMvcTest(controllers = UserRestController.class, excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = WebSecurityConfigurer.class), excludeAutoConfiguration = SecurityConfiguration.class)
+@WebMvcTest(controllers = UserController.class, excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = WebSecurityConfigurer.class), excludeAutoConfiguration = SecurityConfiguration.class)
 class UserControllerTests {
 
 	private static final int TEST_USER_ID = 1;
@@ -58,13 +58,16 @@ class UserControllerTests {
 
 	@SuppressWarnings("unused")
 	@Autowired
-	private UserRestController userController;
+	private UserController userController;
 
 	@MockBean
 	private UserService userService;
 
 	@MockBean
 	private AuthoritiesService authService;
+
+	@MockBean
+	private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
 	@Autowired
 	private ObjectMapper objectMapper;
