@@ -23,12 +23,6 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("select count(distinct m) from Match m join m.players p where p.user.id = ?1 and m.finish is not null")
     int countMatchByUserId(int userId);
 
-    @Query("select m from Match m join m.players p where p.user.id = :userId and m.finish is not null")
-    List<Match> findFinishedMatchesByUserId(@Param("userId") int userId);
-
-    @Query("select m from Match m where m.finish is not null")
-    List<Match> findAllFinishedMatches();
-
     @Query("select pWinner.user.username from Match m join m.players pMe join m.players pWinner where pMe.user.id = :userId and pMe.isWinner = false and pWinner.isWinner = true group by pWinner.user.username order by count(m) desc")
     List<String> findNemesis(@Param("userId") int userId);
 

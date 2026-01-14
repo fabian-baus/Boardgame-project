@@ -2,10 +2,12 @@ package es.us.dp1.lx_yy_25_26.my_game.services;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.GlobalStatisticsDto;
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PersonalStatisticsDto;
-import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
-import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.returnTypes.GamePlayer.GlobalColourStatistics;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.returnTypes.GamePlayer.LeaderboardEntry;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.returnTypes.GamePlayer.UserActivity;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.returnTypes.GamePlayer.UserColourStatistics;
 import org.jpatterns.jee.ModelViewController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -64,8 +66,8 @@ public class StatisticsService {
         List<String> nemesises = matchRepository.findNemesis(userId);
         stats.setNemesis(!nemesises.isEmpty() ? nemesises.get(0) : "None");
 
-        List<Object[]> colorStats = gamePlayerRepository.findFavoriteColorByUserId(userId);
-        stats.setFavoriteColor(colorStats.isEmpty() ? "None" : (colorStats.get(0)[0]).toString());
+        List<UserColourStatistics> colorStats = gamePlayerRepository.findFavoriteColorByUserId(userId);
+        stats.setFavoriteColor(colorStats.isEmpty() ? "None" : colorStats.get(0).getColour().toString());
 
         List<PersonalStatisticsDto.WeeklyActivityDto> weeklyData = new ArrayList<>();
         for (int i = 0; i <= 7; i++) {
@@ -77,13 +79,13 @@ public class StatisticsService {
         }
 
         LocalDateTime sevenWeeksAgo = LocalDateTime.now().minusWeeks(7).minusDays(1);
-        List<Object[]> activityLogs = gamePlayerRepository.findUserActivityAfter(userId, sevenWeeksAgo);
+        List<UserActivity> activityLogs = gamePlayerRepository.findUserActivityAfter(userId, sevenWeeksAgo);
 
         LocalDateTime now = LocalDateTime.now();
 
-        for (Object[] log : activityLogs) {
-            LocalDateTime finishDate = (LocalDateTime) log[0];
-            boolean isWin = (boolean) log[1];
+        for (UserActivity log : activityLogs) {
+            LocalDateTime finishDate = log.getFinishDate();
+            boolean isWin = log.getIsWinner();
 
             int weeksAgo = (int) ChronoUnit.WEEKS.between(finishDate, now);
 
@@ -105,7 +107,7 @@ public class StatisticsService {
     }
 
     @Transactional(readOnly = true)
-    public GlobalStatisticsDto getGlobalStatistics(int page) { // Accept page number
+    public GlobalStatisticsDto getGlobalStatistics(int page) {
         GlobalStatisticsDto stats = new GlobalStatisticsDto();
 
         stats.setTotalGamesPlayed((int) matchRepository.count());
@@ -114,19 +116,19 @@ public class StatisticsService {
         stats.setAvgGameDurationMins(avgGlobalDuration != null ? Math.round(avgGlobalDuration / 60.0) : 0.0);
 
         Pageable pageable = PageRequest.of(page, 5);
-        Page<Object[]> leadersPage = gamePlayerRepository.findGlobalLeaderboard(pageable);
+        Page<LeaderboardEntry> leadersPage = gamePlayerRepository.findGlobalLeaderboard(pageable);
 
         stats.setTopPlayers(getTopPlayerDtos(leadersPage.getContent()));
         stats.setCurrentPage(leadersPage.getNumber());
         stats.setTotalPages(leadersPage.getTotalPages());
 
-        List<Object[]> colorStats = gamePlayerRepository.findGlobalColorStats();
+        List<GlobalColourStatistics> colorStats = gamePlayerRepository.findGlobalColorStats();
         List<GlobalStatisticsDto.ColorWinRateDto> colorRates = new ArrayList<>();
-        for (Object[] row : colorStats) {
+        for (GlobalColourStatistics row : colorStats) {
             GlobalStatisticsDto.ColorWinRateDto dto = new GlobalStatisticsDto.ColorWinRateDto();
-            dto.setColor(row[0].toString());
-            long wins = (Long) row[1];
-            long total = (Long) row[2];
+            dto.setColor(row.getColour().toString());
+            long wins = row.getWins();
+            long total = row.getTotal();
             dto.setWinRate(total > 0 ? (double) Math.round((double) wins / total * 100) : 0.0);
             colorRates.add(dto);
         }
@@ -135,14 +137,14 @@ public class StatisticsService {
         return stats;
     }
 
-    private static List<GlobalStatisticsDto.TopPlayerDto> getTopPlayerDtos(List<Object[]> leaders) {
+    private static List<GlobalStatisticsDto.TopPlayerDto> getTopPlayerDtos(List<LeaderboardEntry> leaders) {
         List<GlobalStatisticsDto.TopPlayerDto> topPlayers = new ArrayList<>();
 
-        for (int i = 0; i < leaders.size(); i++) {
+        for (LeaderboardEntry entry : leaders) {
             GlobalStatisticsDto.TopPlayerDto p = new GlobalStatisticsDto.TopPlayerDto();
-            p.setUsername((String) leaders.get(i)[0]);
-            p.setWins(((Long) leaders.get(i)[1]).intValue());
-            p.setPoints(((Long) leaders.get(i)[2]).intValue());
+            p.setUsername(entry.getUsername());
+            p.setWins(entry.getWins().intValue());
+            p.setPoints(entry.getPoints().intValue());
             topPlayers.add(p);
         }
         return topPlayers;
