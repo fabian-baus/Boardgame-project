@@ -11,8 +11,8 @@ public class GlobalStatisticsDto {
     private Integer activePlayers;
     private Double avgGameDurationMins;
 
-    private String mostPlayedCard;
-    private String mostContestedSector;
+    private int currentPage;
+    private int totalPages;
 
     private List<ColorWinRateDto> colorWinRates;
     private List<TopPlayerDto> topPlayers;

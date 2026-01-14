@@ -315,27 +315,27 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
     (10, 'Ranked Match #10', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-01 10:00:00', '2025-10-01 10:45:00', 0); -- 45 mins
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (101, 10, 2, 20, 'RED', 0, 0, false),   -- Player 1 Loses
-                                                                                                             (102, 10, 3, 60, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +1)
-                                                                                                             (103, 10, 4, 15, 'PURPLE', 2, 0, false);
+                                                                                                             (901, 10, 2, 20, 'RED', 0, 0, false),   -- Player 1 Loses
+                                                                                                             (902, 10, 3, 60, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +1)
+                                                                                                             (903, 10, 4, 15, 'PURPLE', 2, 0, false);
 
 -- Match 11: Player 2 wins again
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
     (11, 'Ranked Match #11', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-02 14:00:00', '2025-10-02 14:50:00', 0); -- 50 mins
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (111, 11, 2, 35, 'RED', 0, 0, false),   -- Player 1 Loses
-                                                                                                             (112, 11, 3, 55, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +2)
-                                                                                                             (113, 11, 5, 20, 'YELLOW', 2, 0, false);
+                                                                                                             (911, 11, 2, 35, 'RED', 0, 0, false),   -- Player 1 Loses
+                                                                                                             (912, 11, 3, 55, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +2)
+                                                                                                             (913, 11, 5, 20, 'YELLOW', 2, 0, false);
 
 -- Match 12: Player 2 wins yet again
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
     (12, 'Ranked Match #12', 3, NULL, 'FINISHED', 8, 0, 0, 0, '2025-10-05 18:00:00', '2025-10-05 18:40:00', 0); -- 40 mins
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (121, 12, 2, 10, 'RED', 0, 0, false),   -- Player 1 Loses
-                                                                                                             (122, 12, 3, 45, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +3)
-                                                                                                             (123, 12, 6, 12, 'GREEN', 2, 0, false);
+                                                                                                             (921, 12, 2, 10, 'RED', 0, 0, false),   -- Player 1 Loses
+                                                                                                             (922, 12, 3, 45, 'BLUE', 1, 0, true),    -- Player 2 Wins (Nemesis +3)
+                                                                                                             (923, 12, 6, 12, 'GREEN', 2, 0, false);
 
 
 -- 2. GLORY MOMENTS: Matches where Player 1 (id=2) shines
@@ -344,18 +344,18 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
     (13, 'Speed Run Match', 2, NULL, 'FINISHED', 6, 0, 0, 0, '2025-10-08 09:00:00', '2025-10-08 09:20:00', 0); -- 20 mins (Fastest Win)
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (131, 13, 2, 95, 'RED', 0, 0, true),    -- Player 1 Wins BIG (95 pts)
-                                                                                                             (132, 13, 4, 20, 'PURPLE', 1, 0, false),
-                                                                                                             (133, 13, 5, 10, 'YELLOW', 2, 0, false);
+                                                                                                             (931, 13, 2, 95, 'RED', 0, 0, true),    -- Player 1 Wins BIG (95 pts)
+                                                                                                             (932, 13, 4, 20, 'PURPLE', 1, 0, false),
+                                                                                                             (933, 13, 5, 10, 'YELLOW', 2, 0, false);
 
 -- Match 14: Standard Win for Activity Graph
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
     (14, 'Evening Casual', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-15 20:00:00', '2025-10-15 21:00:00', 0); -- 1 hour
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (141, 14, 2, 50, 'RED', 0, 0, true),    -- Player 1 Wins
-                                                                                                             (142, 14, 3, 48, 'BLUE', 1, 0, false),
-                                                                                                             (143, 14, 6, 30, 'GREEN', 2, 0, false);
+                                                                                                             (941, 14, 2, 50, 'RED', 0, 0, true),    -- Player 1 Wins
+                                                                                                             (942, 14, 3, 48, 'BLUE', 1, 0, false),
+                                                                                                             (943, 14, 6, 30, 'GREEN', 2, 0, false);
 
 
 -- 3. GLOBAL STATS FILLER: Matches without Player 1 to diversify global data
@@ -364,37 +364,228 @@ INSERT INTO match (id, name, creator_id, password, phase, round, start_player_in
     (15, 'Global Stats A', 5, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-16 12:00:00', '2025-10-16 13:15:00', 0);
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (151, 15, 5, 10, 'YELLOW', 0, 0, false),
-                                                                                                             (152, 15, 4, 70, 'PURPLE', 1, 0, true),  -- Purple Win
-                                                                                                             (153, 15, 6, 25, 'GREEN', 2, 0, false);
+                                                                                                             (951, 15, 5, 10, 'YELLOW', 0, 0, false),
+                                                                                                             (952, 15, 4, 70, 'PURPLE', 1, 0, true),  -- Purple Win
+                                                                                                             (953, 15, 6, 25, 'GREEN', 2, 0, false);
 
 -- Match 16: Green Win
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
     (16, 'Global Stats B', 6, NULL, 'FINISHED', 9, 0, 0, 0, '2025-10-18 15:00:00', '2025-10-18 16:30:00', 0);
 
 INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
-                                                                                                             (161, 16, 6, 65, 'GREEN', 0, 0, true),   -- Green Win
-                                                                                                             (162, 16, 3, 40, 'BLUE', 1, 0, false),
-                                                                                                             (163, 16, 5, 30, 'YELLOW', 2, 0, false);
+                                                                                                             (961, 16, 6, 65, 'GREEN', 0, 0, true),   -- Green Win
+                                                                                                             (962, 16, 3, 40, 'BLUE', 1, 0, false),
+                                                                                                             (963, 16, 5, 30, 'YELLOW', 2, 0, false);
+
+-- ... [Your existing data goes here] ...
+
+-- =================================================================================
+--  WEEKLY ACTIVITY DATA (User 2 - player1)
+--  Target Date: 14.01.2026 | Looking back 7 Weeks
+-- =================================================================================
+
+-- WEEK 7: (Nov 20 - Nov 26, 2025) -> 3 Games Played, 1 Win
+-- Match 17: Win
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (17, 'Week 7 Match A', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-11-22 10:00:00', '2025-11-22 11:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (200, 17, 2, 80, 'RED', 0, 0, true),
+                                                                                                             (201, 17, 3, 40, 'BLUE', 1, 0, false);
+
+-- Match 18: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (18, 'Week 7 Match B', 3, NULL, 'FINISHED', 9, 0, 0, 0, '2025-11-23 14:00:00', '2025-11-23 15:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (202, 18, 2, 30, 'RED', 0, 0, false),
+                                                                                                             (203, 18, 3, 75, 'BLUE', 1, 0, true);
+
+-- Match 19: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (19, 'Week 7 Match C', 4, NULL, 'FINISHED', 9, 0, 0, 0, '2025-11-24 18:00:00', '2025-11-24 19:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (204, 19, 2, 20, 'RED', 0, 0, false),
+                                                                                                             (205, 19, 4, 60, 'PURPLE', 1, 0, true);
 
 
--- 4. PLANS (To populate "Most Played Card")
--- We insert some dummy history plans for these finished games
--- Heavily favoring 'EXPAND' and 'EXTERMINATE'
+-- WEEK 6: (Nov 27 - Dec 3, 2025) -> 1 Game Played, 1 Win (100% Win Rate)
+-- Match 20: Win
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (20, 'Week 6 Tactical Win', 2, NULL, 'FINISHED', 7, 0, 0, 0, '2025-11-30 09:00:00', '2025-11-30 09:45:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (206, 20, 2, 90, 'RED', 0, 0, true),
+                                                                                                             (207, 20, 5, 10, 'YELLOW', 1, 0, false);
 
--- Plans for Match 10
-INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
-                                                                       (101, 0, 'EXPAND'), (101, 1, 'EXPLORE'), (101, 2, 'EXTERMINATE'),
-                                                                       (102, 0, 'EXPAND'), (102, 1, 'EXPAND'), (102, 2, 'EXTERMINATE'), -- Winner used double Expand
-                                                                       (103, 0, 'EXPLORE'), (103, 1, 'EXPLORE'), (103, 2, 'EXPAND');
 
--- Plans for Match 13 (High Score P1)
-INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
-                                                                       (131, 0, 'EXTERMINATE'), (131, 1, 'EXTERMINATE'), (131, 2, 'EXPAND'), -- Aggressive P1
-                                                                       (132, 0, 'EXPLORE'), (132, 1, 'EXPAND'), (132, 2, 'EXPLORE'),
-                                                                       (133, 0, 'EXPAND'), (133, 1, 'EXPAND'), (133, 2, 'EXPLORE');
+-- WEEK 5: (Dec 4 - Dec 10, 2025) -> 2 Games Played, 0 Wins (Bad week)
+-- Match 21: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (21, 'Week 5 Struggle A', 6, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-05 20:00:00', '2025-12-05 21:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (208, 21, 2, 45, 'RED', 0, 0, false),
+                                                                                                             (209, 21, 6, 50, 'GREEN', 1, 0, true);
 
--- Plans for Match 15
-INSERT INTO game_player_plans(game_player_id, plan_order, command) VALUES
-                                                                       (152, 0, 'EXPAND'), (152, 1, 'EXPAND'), (152, 2, 'EXPAND'); -- Purple Expand Strategy
+-- Match 22: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (22, 'Week 5 Struggle B', 3, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-08 12:00:00', '2025-12-08 13:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (210, 22, 2, 20, 'RED', 0, 0, false),
+                                                                                                             (211, 22, 3, 80, 'BLUE', 1, 0, true);
+
+
+-- WEEK 4: (Dec 11 - Dec 17, 2025) -> 4 Games Played, 2 Wins (High Activity)
+-- Match 23: Win
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (23, 'Week 4 Marathon A', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-12 10:00:00', '2025-12-12 11:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (212, 23, 2, 65, 'RED', 0, 0, true),
+                                                                                                             (213, 23, 4, 60, 'PURPLE', 1, 0, false);
+
+-- Match 24: Win
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (24, 'Week 4 Marathon B', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-13 15:00:00', '2025-12-13 16:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (214, 24, 2, 70, 'RED', 0, 0, true),
+                                                                                                             (215, 24, 5, 20, 'YELLOW', 1, 0, false);
+
+-- Match 25: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (25, 'Week 4 Marathon C', 4, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-14 18:00:00', '2025-12-14 19:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (216, 25, 2, 30, 'RED', 0, 0, false),
+                                                                                                             (217, 25, 4, 55, 'PURPLE', 1, 0, true);
+
+-- Match 26: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (26, 'Week 4 Marathon D', 3, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-15 21:00:00', '2025-12-15 22:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (218, 26, 2, 10, 'RED', 0, 0, false),
+                                                                                                             (219, 26, 3, 90, 'BLUE', 1, 0, true);
+
+
+-- WEEK 3: (Dec 18 - Dec 24, 2025) -> 0 Games Played
+-- (Holiday break - this gap is important for testing the graph logic for empty weeks)
+
+
+-- WEEK 2: (Dec 25 - Dec 31, 2025) -> 1 Game Played, 1 Win
+-- Match 27: Win
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (27, 'New Years Eve Eve Match', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-30 14:00:00', '2025-12-30 15:30:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (220, 27, 2, 88, 'RED', 0, 0, true),
+                                                                                                             (221, 27, 3, 40, 'BLUE', 1, 0, false),
+                                                                                                             (222, 27, 4, 30, 'PURPLE', 2, 0, false);
+
+
+-- WEEK 1: (Jan 1 - Jan 7, 2026) -> 3 Games Played, 0 Wins (Rough start to the year)
+-- Match 28: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (28, 'Jan 2nd Match', 5, NULL, 'FINISHED', 9, 0, 0, 0, '2026-01-02 10:00:00', '2026-01-02 11:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (223, 28, 2, 20, 'RED', 0, 0, false),
+                                                                                                             (224, 28, 5, 50, 'YELLOW', 1, 0, true);
+
+-- Match 29: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (29, 'Jan 4th Match', 6, NULL, 'FINISHED', 9, 0, 0, 0, '2026-01-04 14:00:00', '2026-01-04 15:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (225, 29, 2, 35, 'RED', 0, 0, false),
+                                                                                                             (226, 29, 6, 60, 'GREEN', 1, 0, true);
+
+-- Match 30: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (30, 'Jan 6th Match', 3, NULL, 'FINISHED', 9, 0, 0, 0, '2026-01-06 20:00:00', '2026-01-06 21:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (227, 30, 2, 15, 'RED', 0, 0, false),
+                                                                                                             (228, 30, 3, 95, 'BLUE', 1, 0, true);
+
+
+-- WEEK 0: (Jan 8 - Jan 14, 2026) -> 2 Games Played, 1 Win (Current Week)
+-- Match 31: Win
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (31, 'Current Week Win', 2, NULL, 'FINISHED', 9, 0, 0, 0, '2026-01-10 18:00:00', '2026-01-10 19:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (229, 31, 2, 75, 'RED', 0, 0, true),
+                                                                                                             (230, 31, 4, 40, 'PURPLE', 1, 0, false);
+
+-- Match 32: Loss
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (32, 'Current Week Loss', 3, NULL, 'FINISHED', 9, 0, 0, 0, '2026-01-12 12:00:00', '2026-01-12 13:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (231, 32, 2, 55, 'RED', 0, 0, false),
+                                                                                                             (232, 32, 3, 60, 'BLUE', 1, 0, true);
+
+-- =================================================================================
+--  PAGINATION TESTING DATA
+--  Adding 6 new users and ensuring they all satisfy the leaderboard condition
+--  (is_winner = true) so they populate multiple pages.
+--  FIX: All matches now have 3 players.
+-- =================================================================================
+
+-- 1. Create New Users (Ids 10-15)
+INSERT INTO appusers (age, authority, id, join_date, email_adress, nationality, password, username) VALUES
+                                                                                                        (30, 2, 10, '2025-11-01', 'starlord@galaxy.com', 'terran', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'StarLord'),
+                                                                                                        (45, 2, 11, '2025-11-01', 'vader@empire.com', 'imperial', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'DarthVader'),
+                                                                                                        (28, 2, 12, '2025-11-02', 'ripley@nostromo.com', 'usa', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'Ripley'),
+                                                                                                        (120, 2, 13, '2025-11-03', 'spock@vulcan.com', 'vulcan', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'Spock'),
+                                                                                                        (35, 2, 14, '2025-11-03', 'kirk@enterprise.com', 'usa', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'Kirk'),
+                                                                                                        (60, 2, 15, '2025-11-04', 'picard@enterprise.com', 'france', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'Picard');
+
+
+-- 2. Create Matches to populate leaderboard (Ids 40-45)
+
+-- Match 40: DarthVader dominates (High Score)
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (40, 'Death Star Test', 11, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-01 10:00:00', '2025-12-01 11:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (400, 40, 11, 120, 'RED', 0, 0, true),    -- Vader Wins
+                                                                                                             (401, 40, 14, 20, 'BLUE', 1, 0, false),  -- Kirk Loses
+                                                                                                             (4001, 40, 3, 10, 'GREEN', 2, 0, false); -- Filler (Player2) Loses
+
+-- Match 41: StarLord gets a win
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (41, 'Guardians Game', 10, NULL, 'FINISHED', 8, 0, 0, 0, '2025-12-02 12:00:00', '2025-12-02 12:45:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (402, 41, 10, 65, 'PURPLE', 0, 0, true), -- StarLord Wins
+                                                                                                             (403, 41, 11, 50, 'RED', 1, 0, false),   -- Vader Loses
+                                                                                                             (4002, 41, 3, 10, 'GREEN', 2, 0, false); -- Filler Loses
+
+-- Match 42: Ripley survives and wins
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (42, 'Nostromo Escape', 12, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-03 14:00:00', '2025-12-03 15:30:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (404, 42, 12, 45, 'GREEN', 0, 0, true),   -- Ripley Wins
+                                                                                                             (405, 42, 10, 40, 'PURPLE', 1, 0, false), -- StarLord Loses
+                                                                                                             (4003, 42, 3, 5, 'RED', 2, 0, false);     -- Filler Loses
+
+-- Match 43: Spock calculates victory
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (43, 'Logic Puzzle', 13, NULL, 'FINISHED', 7, 0, 0, 0, '2025-12-04 09:00:00', '2025-12-04 09:40:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (406, 43, 13, 70, 'BLUE', 0, 0, true),     -- Spock Wins
+                                                                                                             (407, 43, 14, 60, 'YELLOW', 1, 0, false),  -- Kirk Loses
+                                                                                                             (4004, 43, 3, 15, 'RED', 2, 0, false);     -- Filler Loses
+
+-- Match 44: Kirk fights back
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (44, 'Kobayashi Maru', 14, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-05 16:00:00', '2025-12-05 17:15:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (408, 44, 14, 55, 'YELLOW', 0, 0, true),  -- Kirk Wins
+                                                                                                             (409, 44, 15, 50, 'RED', 1, 0, false),    -- Picard Loses
+                                                                                                             (4005, 44, 3, 10, 'BLUE', 2, 0, false);   -- Filler Loses
+
+-- Match 45: Picard diplomacy win
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (45, 'Ten Forward', 15, NULL, 'FINISHED', 9, 0, 0, 0, '2025-12-06 18:00:00', '2025-12-06 19:00:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (410, 45, 15, 80, 'RED', 0, 0, true),     -- Picard Wins
+                                                                                                             (411, 45, 12, 30, 'GREEN', 1, 0, false),  -- Ripley Loses
+                                                                                                             (4006, 45, 3, 10, 'BLUE', 2, 0, false);   -- Filler Loses
+
+-- Match 46: Vader wins again (To boost him to Page 1)
+INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES
+    (46, 'Empire Strikes Back', 11, NULL, 'FINISHED', 5, 0, 0, 0, '2025-12-07 20:00:00', '2025-12-07 20:30:00', 0);
+INSERT INTO game_player (id, match_id, user_id, score, colour, perform_index, moves_commited, is_winner) VALUES
+                                                                                                             (412, 46, 11, 100, 'RED', 0, 0, true),    -- Vader Wins (2nd Win)
+                                                                                                             (413, 46, 13, 20, 'BLUE', 1, 0, false),   -- Spock Loses
+                                                                                                             (4007, 46, 3, 5, 'GREEN', 2, 0, false);   -- Filler Loses
 

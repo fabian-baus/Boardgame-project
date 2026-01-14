@@ -1,4 +1,4 @@
-package es.us.dp1.lx_yy_25_26.my_game.strategies;
+package es.us.dp1.lx_yy_25_26.my_game.services.strategies;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.BoardHex;

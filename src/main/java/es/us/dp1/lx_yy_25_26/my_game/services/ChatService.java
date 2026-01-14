@@ -6,6 +6,7 @@ import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.ChatMessageRepository;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import org.jpatterns.jee.ModelViewController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,17 +22,17 @@ import java.util.List;
 public class ChatService {
 
     private final ChatMessageRepository chatMessageRepository;
-    private final UserRepository userRepository;
-    private final MatchService matchService; // todo for match chats
+    private final UserService userService;
+    private final MatchService matchService;
     private final SimpMessagingTemplate messagingTemplate;
 
     @Autowired
     public ChatService(ChatMessageRepository chatMessageRepository,
-            UserRepository userRepository,
-            MatchService matchService,
-            SimpMessagingTemplate messagingTemplate) {
+                       UserRepository userRepository, UserService userService,
+                       MatchService matchService,
+                       SimpMessagingTemplate messagingTemplate) {
         this.chatMessageRepository = chatMessageRepository;
-        this.userRepository = userRepository;
+        this.userService = userService;
         this.matchService = matchService;
         this.messagingTemplate = messagingTemplate;
     }
@@ -46,8 +47,7 @@ public class ChatService {
 
     @Transactional
     public ChatMessage sendGlobalMessage(String username, String content) {
-        User sender = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User sender = userService.findUser(username);
 
         ChatMessage msg = new ChatMessage();
         msg.setSender(sender);
@@ -65,21 +65,16 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public List<ChatMessage> getPrivateMessages(String me, String other) {
-        User u1 = userRepository.findByUsername(me)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + me));
-        User u2 = userRepository.findByUsername(other)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + other));
-
+        User u1 = userService.findUser(me);
+        User u2 = userService.findUser(other);
         return chatMessageRepository.findDirectMessages(u1, u2);
     }
 
     @Transactional
     public ChatMessage sendPrivateMessage(String me, String other, String content) {
-        User sender = userRepository.findByUsername(me)
-                .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
+        User sender = userService.findUser(me);
 
-        User recipient = userRepository.findByUsername(other)
-                .orElseThrow(() -> new ResourceNotFoundException("Recipient not found"));
+        User recipient = userService.findUser(other);
 
         ChatMessage msg = new ChatMessage();
         msg.setSender(sender);
@@ -100,8 +95,7 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public List<ChatMessage> getMatchMessages(int matchId, String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = userService.findUser(username);
         Match match = matchService.getMatchWithoutAuthenticationById(matchId);
         if (match.checkIfUserIsViewer(user) || match.checkIfPlayerInMatch(user.getUsername())) {
             return chatMessageRepository.findChatMessagesByMatchId(matchId);
@@ -112,8 +106,7 @@ public class ChatService {
 
     @Transactional
     public ChatMessage sendMatchMessage(int matchId, String username, String content) {
-        User sender = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
+        User sender = userService.findUser(username);
         Match match = matchService.getMatchAsPlayerById(matchId, username);
         ChatMessage msg = new ChatMessage();
         msg.setSender(sender);

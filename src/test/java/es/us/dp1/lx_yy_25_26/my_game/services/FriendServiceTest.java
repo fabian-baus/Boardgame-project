@@ -24,7 +24,7 @@ import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
-class FriendServiceTests {
+class FriendServiceTest {
 
     @Mock
     private FriendRequestRepository friendRequestRepository;
