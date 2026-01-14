@@ -352,12 +352,9 @@ export function useHexActions(game, user, isPlacing) {
         const distanceX = parseInt(hex2.hexDefGlobalX) - parseInt(hex1.hexDefGlobalX);
         const distanceY = parseInt(hex2.hexDefGlobalY) - parseInt(hex1.hexDefGlobalY);
 
-        if ((Math.abs(distanceX) + Math.abs(distanceY)) === 2) { // in theory unnecessary check
-            return adjacentOffsets.some(
-                ([ox, oy]) => ox === distanceX && oy === distanceY
-            );
-        };
-        return false;
+        return adjacentOffsets.some(
+            ([ox, oy]) => ox === distanceX && oy === distanceY
+        );
     };
 
     return {

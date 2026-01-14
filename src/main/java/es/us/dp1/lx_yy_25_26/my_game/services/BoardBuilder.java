@@ -53,28 +53,29 @@ public class BoardBuilder {
 
             BoardSector newSector = new BoardSector();
             newSector.setMatch(match);
-            newSector.setBoardIndex(boardIndexes[i]);
+            newSector.setBoardIndex(i);
             newSector.setTemplateName(templateToInstall.getName());
             newSector.setFlippable(templateToInstall.isFlippable()); // unnecessary now bc we cut hexes before we store sectors
 
             List<SectorTemplate.HexDef> hexesList = new ArrayList<>(templateToInstall.getHexes());
             // preprocess the list and remove unneeded hexes according to the board index
             // sectors with 6 hexes, only left middle removed
-            if(newSector.getBoardIndex() == 0 || newSector.getBoardIndex() == 5 || newSector.getBoardIndex() == 6){
+            if(newSector.getBoardIndex() == 0 || newSector.getBoardIndex() == 6){
                 //sectors with 6 hexes
                 hexesList.removeIf(hexDef -> (hexDef.getX() == 0 && hexDef.getY() == 1));
             }
             // sectors with 6 hexes, only right middle removed
-            if (newSector.getBoardIndex() == 2 || newSector.getBoardIndex() == 3 || newSector.getBoardIndex() == 8){
+            if (newSector.getBoardIndex() == 2 || newSector.getBoardIndex() == 8){
                 hexesList.removeIf(hexDef -> (hexDef.getX() == 2 && hexDef.getY() == 1));
             }
             // sectors with 5 hexes, remove both middle hexes
             if (newSector.getBoardIndex() == 1 || newSector.getBoardIndex() == 7){
-                hexesList.removeIf(hexDef -> (hexDef.getX() == 0 && hexDef.getY() == 1) || (hexDef.getX() == 2 && hexDef.getY() == 1));
+                hexesList.removeIf(hexDef -> (hexDef.getX() == 0 && hexDef.getY() == 1));
+                hexesList.removeIf(hexDef -> (hexDef.getX() == 2 && hexDef.getY() == 1));
             }
 
             List<BoardHex> hexEntities = new ArrayList<>();
-            for (SectorTemplate.HexDef hexDef : templateToInstall.getHexes()) {
+            for (SectorTemplate.HexDef hexDef : hexesList) {
                 BoardHex hexEntity = new BoardHex();
                 hexEntity.setSector(newSector);
                 hexEntity.setHexDefX(hexDef.getX());
