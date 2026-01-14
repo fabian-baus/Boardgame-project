@@ -17,14 +17,8 @@ import org.jpatterns.jee.ModelViewController;
 @ModelViewController.Model
 public class BoardHex extends BaseEntity {
 
-    private static final int[][] EVEN_ROW_OFFSETS = {
-        {+1,  0}, { 0, +1}, {-1, +1},
-        {-1,  0}, {-1, -1}, { 0, -1}
-    };
-
-    private static final int[][] ODD_ROW_OFFSETS = {
-        {+1,  0}, {+1, +1}, { 0, +1},
-        {-1,  0}, { 0, -1}, {+1, -1}
+    private static final int[][] ADJACENT_OFFSETS = {
+        {+1,  +1}, { +1, -1}, {-1, -1}, {-1, +1}, {+2, 0}, {-2, 0}
     };
 
     @ManyToOne
@@ -32,6 +26,9 @@ public class BoardHex extends BaseEntity {
 
     private int hexDefX;
     private int hexDefY;
+
+    private int hexDefGlobalX;
+    private int hexDefGlobalY;
 
     @ManyToOne
     @JoinColumn(name = "owner_player_id")
@@ -52,19 +49,21 @@ public class BoardHex extends BaseEntity {
         if (other == null) return false;
         if (this.getId() != null && this.getId().equals(other.getId())) return false;
 
-        int distanceX = other.getHexDefX() - this.getHexDefX();
-        int distanceY = other.getHexDefY() - this.getHexDefY();
+        int distanceX = other.getHexDefGlobalX() - this.getHexDefGlobalX();
+        int distanceY = other.getHexDefGlobalY() - this.getHexDefGlobalY();
 
-        boolean isEvenRow = Math.abs(this.getHexDefY()) % 2 == 0;
-        int[][] offsets = isEvenRow ? EVEN_ROW_OFFSETS : ODD_ROW_OFFSETS;
-
-        for (int[] offset : offsets) {
-            if (offset[0] == distanceX && offset[1] == distanceY) {
-                return true;
+        // sum of absolute distances must be 2 for adjacent hexes, then check if in set of legal offsets to avoid two rows distance
+        if (Math.abs(distanceX) + Math.abs(distanceY) == 2) {
+            for (int[] offset : ADJACENT_OFFSETS) {
+                if (offset[0] == distanceX && offset[1] == distanceY) {
+                    return true;
+                }
             }
         }
         return false;
     }
+
+
     public boolean checkOwnerOrEmptyHex(GamePlayer user){
         return (checkOwnerHex(user) || this.owner == null);
     }

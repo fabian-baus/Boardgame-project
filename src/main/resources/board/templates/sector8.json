@@ -1,9 +1,9 @@
 {
     "name": "SECTOR8",
-    "flippable": true,
+    "flippable": false,
     "hexes": [
-      {"x": 4, "y": 6, "level": 0}, {"x": 5, "y": 6, "level": 0},
-      {"x": 3, "y": 7, "level": 0}, {"x": 4, "y": 7, "level": 2},
-      {"x": 4, "y": 8, "level": 1}, {"x": 5, "y": 8, "level": 1}
+      {"x": 0, "y": 0, "level": 0}, {"x": 1, "y": 0, "level": 0},
+      {"x": 0, "y": 1, "level": 0}, {"x": 1, "y": 1, "level": 2}, {"x": 2, "y": 1, "level": 0},
+      {"x": 0, "y": 2, "level": 1}, {"x": 1, "y": 2, "level": 1}
     ]
   }
