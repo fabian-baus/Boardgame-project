@@ -91,8 +91,10 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.DELETE,"/api/v1/achievements/**").hasAuthority(PLAYER)
 
                 // API restringida para administradores
-                .requestMatchers(HttpMethod.GET, "/api/v1/users/**").hasAnyAuthority(PLAYER, ADMIN)
-                .requestMatchers(HttpMethod.POST, "/api/v1/users/**").hasAnyAuthority(PLAYER, ADMIN)
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/users/**").hasAuthority(ADMIN)
+                .requestMatchers(HttpMethod.PUT, "/api/v1/users/**").hasAuthority(ADMIN)
+                .requestMatchers(HttpMethod.POST, "/api/v1/users").hasAuthority(ADMIN)
+                .requestMatchers(HttpMethod.GET, "/api/v1/users/**").hasAuthority(ADMIN)
                 .requestMatchers("/api/v1/matches/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers(HttpMethod.GET, "/api/v1/statistics/**").hasAnyAuthority(PLAYER, ADMIN)
 

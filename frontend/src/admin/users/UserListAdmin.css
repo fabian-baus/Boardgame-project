@@ -1,0 +1,37 @@
+/* 
+ * Admin Users Table - Dark Theme Override
+ * Scoped styles to fix Bootstrap's default white backgrounds
+ */
+
+/* Override Bootstrap's table background */
+.admin-users-table {
+  background-color: transparent !important;
+}
+
+/* Override Bootstrap's thead background */
+.admin-users-table > thead {
+  background-color: transparent !important;
+}
+
+/* Override Bootstrap's tbody background */
+.admin-users-table > tbody {
+  background-color: transparent !important;
+}
+
+/* Override Bootstrap's row backgrounds - targets .table > :not(caption) > * > * */
+.admin-users-table > thead > tr,
+.admin-users-table > tbody > tr {
+  background-color: transparent !important;
+}
+
+/* Override Bootstrap's cell backgrounds */
+.admin-users-table > thead > tr > th,
+.admin-users-table > tbody > tr > td {
+  background-color: transparent !important;
+}
+
+/* Override any Bootstrap color variants */
+.admin-users-table > :not(caption) > * > * {
+  background-color: transparent !important;
+  --bs-table-bg: transparent !important;
+}
