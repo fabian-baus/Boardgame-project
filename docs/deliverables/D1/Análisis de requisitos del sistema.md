@@ -416,6 +416,50 @@ Below are all the user stories to be implemented:
 |------------|
 |The system calculates ship limits based on system levels (Sustain) and automatically removes excess ships. The system then highlights occupied sectors. The player selects which sectors to score. The system calculates points based on controlled systems and updates the global score.|
 
+---
+
+### HU-26: Expand Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/125)
+|Description|
+|-----------|
+|As a Player, I want to execute the Expand command so that I can deploy new ships to the systems I currently control.|
+
+|Mockups|
+|--------|
+|-|
+
+|Interactions|
+|------------|
+|The system highlights all System Hexes currently controlled by the player. The player selects a number of system and for each one chooses the number of ships to add (limited by the value of the played Expand card). The system updates the board with the new ships.|
+
+---
+
+### HU-27: Explore Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/126)
+|Description|
+|-----------|
+|As a Player, I want to execute the Explore command so that I can move my fleets to new hexes according to movement rules.|
+
+|Mockups|
+|--------|
+|-|
+
+|Interactions|
+|------------|
+|The system highlights the player's fleets on his occupied system hexes. The player selects a fleet to move and adds the amount of ships he wants to move. Then he can move in a path of up to three hexes, leaving or picking up ships along the way. When the player has 1-3 steps moving more than 0 ships he can decide to finish this explore move. This process repeats until all explore moves the player has according to the number of explore cards choosen in this round are exhausted.|
+
+---
+
+### HU-27: Exterminate Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/127)
+|Description|
+|-----------|
+|As a Player, I want to execute the Exterminate command so that I can invade systems controlled by other players or neutralize enemy fleets.|
+
+|Mockups|
+|--------|
+|-|
+
+|Interactions|
+|------------|
+|The system highlights valid invasion targets (systems or hexes occupied by opponents that are within range of the player's ships). The player selects their attacking fleet and the target enemy system. The system calculates the battle results based on the ship counts, removing destroyed ships from the board and updating control of the system if applicable.|
 
 ## Conceptual Systems Diagram
 
