@@ -418,7 +418,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-26: Expand Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/125)
+### HU-26: Expand Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/155)
 |Description|
 |-----------|
 |As a Player, I want to execute the Expand command so that I can deploy new ships to the systems I currently control.|
@@ -433,7 +433,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-27: Explore Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/126)
+### HU-27: Explore Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/156)
 |Description|
 |-----------|
 |As a Player, I want to execute the Explore command so that I can move my fleets to new hexes according to movement rules.|
@@ -448,7 +448,7 @@ Below are all the user stories to be implemented:
 
 ---
 
-### HU-27: Exterminate Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/127)
+### HU-28: Exterminate Phase (https://github.com/gii-is-DP1/dp1-2025-2026-li-1/issues/157)
 |Description|
 |-----------|
 |As a Player, I want to execute the Exterminate command so that I can invade systems controlled by other players or neutralize enemy fleets.|
