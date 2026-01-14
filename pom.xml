@@ -188,6 +188,12 @@
 			<version>3.9.4</version>
 		</dependency>
 
+		<!-- Websockets -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-websocket</artifactId>
+		</dependency>
+
 	</dependencies>
 
 	<build>
@@ -447,4 +453,5 @@
 			<url>https://www.apache.org/licenses/LICENSE-2.0</url>
 		</license>
 	</licenses>
+	
 </project>
