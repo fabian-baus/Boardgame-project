@@ -29,8 +29,8 @@ const Hexagon = ({ left, top, children, hex, hexLevel}) => {
     const selectable = isSelectable(player, hex);
 
     const getInnerBackgroundColor = () => {
-        if (ownerId && playerColor) return playerColor;
         if (isSelected) return COLORS.emerald;
+        if (ownerId && playerColor) return playerColor;
         return COLORS.appBackground;
     };
 

@@ -7,6 +7,7 @@ import { useHexActions } from "../../hooks/useHexActions";
 import GamePresentation from "./GamePresentation";
 import GameActionSideboard from "../ActionSideBoard/GameActionSideboard";
 import {EMPTY_GAME, COLORS} from "../../static/StaticResources";
+import HintPanel from "../ActionSideBoard/HintPanel";
 
 
 export default function GamePlayingContainer() {
@@ -221,6 +222,17 @@ export default function GamePlayingContainer() {
             />
         )
     }
+
+    const renderHintPanel = () => {
+        return (
+            <HintPanel
+                game={game}
+                disabled={false}
+                colorClass={"text-white"}
+            />
+        )
+    }
+
     const [isChatOpen, setIsChatOpen] = useState(false);
     return (
         <GamePresentation
@@ -234,6 +246,7 @@ export default function GamePlayingContainer() {
             contextValue={gameContext}
             fleetActions={{ addShipsToFleet, removeShipsFromFleet }}
             actionPanel={renderActionBoard()}
+            hintPanel={renderHintPanel()}
         />
     );
 }
