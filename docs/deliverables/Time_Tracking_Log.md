@@ -111,3 +111,25 @@
 - Luc finalized the **Friend System** and documentation of applied patterns.
 - Anca completed **UML and Layer Diagrams** toward the end of the sprint.
 - Final integration and testing occurred on **2 Nov**, with Fabian leading the merge and review session.
+
+---
+
+# Sprint 4 – Time Tracking Log
+
+**Project:** DP1 2025/2026  
+**Sprint Duration:** 1 December 2025 - 15 January 2026
+**Team Members:** Anca Stanoev, Kim Sacher, Tyler Kelsey, Fabian Baus, Luc Henry Hirte
+
+---
+
+## Summary
+
+| Member | Total Hours | Main Focus                                                      |
+|:--|:-----------:|:----------------------------------------------------------------|
+| Fabian Baus |    41.0     | Game logic, command handling, tests, and interface support, debugging |
+| Kim Sacher |    37,5     | Command logic, tests, and debugging across the project          |
+| Luc Henry Hirte |    34.5     | Game logic, Tests, Bot system (not in final version), documentation      |
+| Tyler Kelsey |    33.0     | UI, Game logic and design, game mechanics                             |
+| Anca Stanoev |    31.5     | Tests, documentation, score system                                    |
+
+
