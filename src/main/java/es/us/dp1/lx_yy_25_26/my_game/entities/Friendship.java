@@ -22,7 +22,6 @@ import org.jpatterns.jee.ModelViewController;
 @Table(name = "friendships", uniqueConstraints={
     @UniqueConstraint(columnNames = {"user_id", "friend_id"})
 })
-
 @Getter
 @Setter
 @ModelViewController.Model

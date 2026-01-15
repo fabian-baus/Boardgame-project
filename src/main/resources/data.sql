@@ -162,7 +162,7 @@ INSERT INTO match (
              2,
              NULL,
              'PERFORM_EXPAND',
-             3,
+             9,
              0,
              2,
              0,

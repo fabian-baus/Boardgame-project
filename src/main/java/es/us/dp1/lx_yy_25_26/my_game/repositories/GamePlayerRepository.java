@@ -27,6 +27,9 @@ public interface GamePlayerRepository extends CrudRepository<GamePlayer, Integer
     List<UserActivity> findUserActivityAfter(@Param("userId") int userId,
                                              @Param("cutoffDate") LocalDateTime cutoffDate);
 
+    @Query("select count(DISTINCT gp1) from GamePlayer gp1, GamePlayer gp2 where gp1.user.id = ?1 and gp1.isWinner = true and gp1.match.id = gp2.match.id and gp2.isWinner = false and (gp1.score - gp2.score) <= 5")
+    int countCloseCalls(int userId);
+
     @Query("select new es.us.dp1.lx_yy_25_26.my_game.repositories.returnTypes.GamePlayer.UserColourStatistics(gp.colour, count(gp)) from GamePlayer gp where gp.user.id = :userId group by gp.colour order by count(gp) desc")
     List<UserColourStatistics> findFavoriteColorByUserId(@Param("userId") int userId);
 

@@ -99,7 +99,11 @@ public class StatisticsService {
         }
 
         stats.setWeeklyActivity(weeklyData);
-
+        int closeCalls = gamePlayerRepository.countCloseCalls(userId);
+        double result = Math.round(
+            (closeCalls / (totalWins > 0 ? (double) totalWins : 1.0)) * 1000
+        ) / 1000.0 * 100;
+        stats.setCloseCallRatio(result);
         return stats;
     }
 
