@@ -36,7 +36,7 @@ function formatGamePhase(phase) {
                     </div>
                     </>);
 
-        case "PLANNING":
+        case "PLAN":
             return (<>
                     <CardTitle tag="h3" className="fw-bold text-white mb-4 text-center">
                         Planning
