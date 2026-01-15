@@ -28,6 +28,7 @@ import GameViewContainer from "./Game/View/GameViewContainer";
 import StatisticsPage from "./statistics/StatisticsPage";
 import NotificationsPage from "./notifications/NotificationsPage";
 import GameInvitesPage from "./invites/GameInvitesPage";
+import { Toaster } from 'sonner';
 
 
 function ErrorFallback({error, resetErrorBoundary}) {
@@ -112,6 +113,13 @@ function App() {
 
     return (
         <div>
+            <Toaster richColors position="top-right" 
+                    toastOptions={{
+                        style: {
+                            width: '400px',   
+                            fontSize: '18px',  
+                            padding: '20px',   
+                        },}}/>
             <ErrorBoundary FallbackComponent={ErrorFallback}>
                 <GameLayout roles={roles}>
                     <Routes>

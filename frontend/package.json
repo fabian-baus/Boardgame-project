@@ -42,10 +42,11 @@
     "nth-check": "^2.1.1",
     "prettier": "^2.8.8",
     "react-scripts": "^5.0.1",
-    "source-map-loader": "^4.0.1"
+    "source-map-loader": "^4.0.1",
+    "sonner": "^2.0.7"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "npm install && react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "coverage": "react-scripts test --coverage --watchAll --collectCoverageFrom='!src/{index,reportWebVitals,error-page,App}.{js,jsx}'",
