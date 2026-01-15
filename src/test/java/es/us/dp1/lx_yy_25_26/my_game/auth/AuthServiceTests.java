@@ -66,6 +66,9 @@ public class AuthServiceTests {
 		request.setPassword("prueba");
 		request.setTelephone("123123123");
 		request.setUsername(username);
+		request.setAge("25");
+		request.setNationality("prueba");
+		request.setEmail("test123@gmail.com");
 
 		if(auth == "PLAYER") {
 			User playerUser = new User();
