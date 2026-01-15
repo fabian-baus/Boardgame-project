@@ -39,7 +39,7 @@ It is **based on the conceptual model** from our requirements document but exten
 
 The model has been **verified against the database schema**, ensuring that every class and relationship shown corresponds to actual persisted entities or validated DTOs.
 
-![Domain Design Diagram](../../diagrams/DomainModel (2).png)
+![Domain Design Diagram](../../diagrams/DomainModelFinal.png)
 
 ## Layer Diagram (including Controllers, Services and Repositories)
 
