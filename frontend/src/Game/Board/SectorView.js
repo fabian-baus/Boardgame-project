@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
-import tokenService from "../../services/token.service";
 import {useGameContext} from "../../context/GameContext";
 
 // --- Constants ---
-const HEX_WIDTH_PX = 62; 
-const HEX_HEIGHT_PX = 73; 
+const HEX_WIDTH_PX = 62;
+const HEX_HEIGHT_PX = 73;
 const HORIZ_SPACING_PX = HEX_WIDTH_PX;
-const VERT_SPACING_PX = HEX_HEIGHT_PX * 0.75; 
-const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2; 
+const VERT_SPACING_PX = HEX_HEIGHT_PX * 0.75;
+const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2;
 
 const Hexagon = ({ left, top, children, hex, hexLevel}) => {
-    const { globalHexStates, selectedHexesForExpand, movingFleet, onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
-    
-    // Track hover state locally for instant feedback
+    const { selectedHexesForExpand, movingFleet, onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
+
     const [isHovered, setIsHovered] = useState(false);
 
     const isSelected = selectedHexes?.some(h => h.id === hex.id);
@@ -30,33 +28,27 @@ const Hexagon = ({ left, top, children, hex, hexLevel}) => {
     const playerColor = player?.colour;
     const selectable = isSelectable(player, hex);
 
-    // This now only calculates the INNER fill color
     const getInnerBackgroundColor = () => {
-        if (ownerId && playerColor) return playerColor; 
-        if (isSelected) return COLORS.emerald; 
-        return COLORS.appBackground; 
+        if (ownerId && playerColor) return playerColor;
+        if (isSelected) return COLORS.emerald;
+        return COLORS.appBackground;
     };
 
-    // Determine the BORDER color
-    // If hovered => Emerald. If not => Indigo.
-    const borderColor = isHovered ? COLORS.emerald : COLORS.appBackground;
+    const borderColor = isHovered ? COLORS.emerald : COLORS.borderGray;
 
-    return ( 
-        <div 
-            // 1. POSITIONING CONTAINER (Invisible)
+    return (
+        <div
             style={{
                 position: 'absolute',
                 width: `${HEX_WIDTH_PX}px`,
                 height: `${HEX_HEIGHT_PX}px`,
                 left: `${left}px`,
                 top: `${top}px`,
-                pointerEvents: 'none', // Allow clicks to pass through empty corners
-                zIndex: isHovered ? 100 : 1, // Pop to front on hover
+                pointerEvents: 'none',
+                zIndex: isHovered ? 100 : 1,
             }}
-        >   
-            <div 
-                // 2. BORDER HEXAGON (The "Outer" Shape)
-                // We color this div to create the "Border" effect
+        >
+            <div
                 onClick={() => onHexClick(hex, hexLevel)}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
@@ -64,27 +56,22 @@ const Hexagon = ({ left, top, children, hex, hexLevel}) => {
                     width: '100%',
                     height: '100%',
                     clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-                    
-                    // THIS IS THE FIX: We change background color instead of using a filter
-                    backgroundColor: borderColor, 
-                    
+                    backgroundColor: borderColor,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: selectable ? 'pointer' : 'default',
-                    pointerEvents: 'all', 
-                    
-                    // Scale effect
+                    pointerEvents: 'all',
                     transform: isHovered ? 'scale(1.05)' : 'scale(1)',
                     transition: 'transform 0.1s ease-out, background-color 0.1s ease-out',
                 }}
             >
-                <div 
-                    // 3. CONTENT HEXAGON (The "Inner" Fill)
-                    // Slightly smaller to reveal the parent div behind it (creating the border)
+                <div
                     style={{
-                        width: 'calc(100% - 4px)', // Adjust this number to make border thicker/thinner
-                        height: 'calc(100% - 4px)', 
+                        // FIX: Changed to -1px.
+                        // 1px total reduction = 0.5px border on each side.
+                        width: 'calc(100% - 1px)',
+                        height: 'calc(100% - 1px)',
                         clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
                         backgroundColor: getInnerBackgroundColor(),
                         display: 'flex',
@@ -112,59 +99,17 @@ const Hexagon = ({ left, top, children, hex, hexLevel}) => {
     )
 }
 
-// ... SectorView component remains exactly the same ...
 const SectorView = ({ fixedSector, randomlyOrderedSector }) => {
-    // (Keep your existing SectorView code unchanged)
     const {COLORS} = useGameContext();
-    if (!fixedSector || !fixedSector.hexes) {
-      return <div style={{ color: COLORS.lightGrayText }}>No sector data</div>;
+
+    const sectorData = randomlyOrderedSector || fixedSector;
+
+    if (!sectorData || !sectorData.hexes) {
+        return <div style={{ color: COLORS.lightGrayText }}>No sector data</div>;
     }
-  
-    const { hexes } = fixedSector;
-    const { hexes: levelHexes } = randomlyOrderedSector;
-  
-    const getCoreHexes = (hexList) => {
-      const minX = Math.min(...hexList.map(h => h.hexDefX));
-      const maxX = Math.max(...hexList.map(h => h.hexDefX));
-      const medY = Math.min(...hexList.map(h => h.hexDefY)) + 1;
-  
-      let filteredHexList = [...hexList];
-  
-      if (fixedSector.templateName == "SECTOR4") {return filteredHexList;}
-      if (fixedSector.templateName == "SECTOR3") {return filteredHexList;}
-      if (fixedSector.templateName == "SECTOR5") {return filteredHexList;}
-  
-      if (hexList.filter(h => h.hexDefX == minX).length == 1) 
-      {
-        filteredHexList = filteredHexList.filter(h => h.hexDefX != minX);
-      }
-      if (hexList.filter(h => h.hexDefX == maxX).length == 3) 
-      {
-        filteredHexList = filteredHexList.filter(h => h.hexDefX != maxX || h.hexDefY != medY);
-      }
-      return filteredHexList;
-    };
-  
-    const getHexLevel = (hex) => {
-      const coreHexes = getCoreHexes(hexes);
-      const coreLevelHexes = getCoreHexes(levelHexes);
-  
-      if (coreHexes.filter(h => h.hexDefX == hex.hexDefX && h.hexDefY == hex.hexDefY).length == 0) { return 0; }
-  
-      const corePosX = Math.min(...coreHexes.map(h => h.hexDefX));
-      const corePosY = Math.min(...coreHexes.map(h => h.hexDefY));
-      const coreLevelPosX = Math.min(...coreLevelHexes.map(h => h.hexDefX));
-      const coreLevelPosY = Math.min(...coreLevelHexes.map(h => h.hexDefY));
-  
-      const targetHex = coreLevelHexes.filter(
-        h => h.hexDefX - coreLevelPosX == hex.hexDefX - corePosX &&
-             h.hexDefY - coreLevelPosY == hex.hexDefY - corePosY
-      );
-  
-      if (targetHex.length != 1) {return <div style={{ color: COLORS.redText }}>Possible duplicate sectors, values could not be attributed</div>;}
-      return targetHex[0].level;
-    }
-  
+
+    const { hexes } = sectorData;
+
     const displayLevel = (level) => {
         switch (level) {
             case 1: return "I";
@@ -173,57 +118,41 @@ const SectorView = ({ fixedSector, randomlyOrderedSector }) => {
             default: return "";
         }
     };
-  
-    const minX = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefX)) : 0;
-    const minY = hexes.length > 0 ? Math.min(...hexes.map(h => h.hexDefY)) : 0;
-  
-    let maxPixelLeft = 0;
-    let maxPixelTop = 0;
-  
+
     const positionedHexes = hexes.map((hex, i) => {
-      const normX = (hex.hexDefX || 0) - minX;
-      const normY = (hex.hexDefY || 0) - minY;
-  
-      const pixelLeft = (normX * HORIZ_SPACING_PX) + (normY % 2 === 1 ? HORIZ_OFFSET_PX : 0);
-      const pixelTop = normY * VERT_SPACING_PX;
-  
-      if (pixelLeft > maxPixelLeft) maxPixelLeft = pixelLeft;
-      if (pixelTop > maxPixelTop) maxPixelTop = pixelTop;
-  
-      return { hex, i, pixelLeft, pixelTop };
+        const globalX = hex.hexDefX || 0;
+        const globalY = hex.hexDefY || 0;
+
+        const pixelLeft = (globalX * HORIZ_SPACING_PX) + (globalY % 2 === 1 ? HORIZ_OFFSET_PX : 0);
+        const pixelTop = globalY * VERT_SPACING_PX;
+
+        return { hex, i, pixelLeft, pixelTop };
     });
-  
-    const containerWidth = (maxPixelLeft || 0) + HEX_WIDTH_PX;
-    const containerHeight = (maxPixelTop || 0) + HEX_HEIGHT_PX;
-  
-    if (isNaN(containerWidth) || isNaN(containerHeight)) {
-        console.error("SectorView Crash Detected:", { fixedSector, maxPixelLeft, maxPixelTop, containerWidth, containerHeight });
-    }
-    
+
     return (
-      <div
-        style={{
-          position: 'relative',
-          width: `${containerWidth}px`,
-          height: `${containerHeight}px`,
-          overflow: 'visible',
-          boxSizing: 'border-box',
-        }}
-      >
-        {positionedHexes.map(({ hex, i, pixelLeft, pixelTop }) => {
-          return (
-            <Hexagon
-              key={hex.id || i}
-              left={pixelLeft}
-              top={pixelTop}
-              hex={hex}
-              hexLevel={getHexLevel(hex)}
-            >
-              {displayLevel(getHexLevel(hex))}
-            </Hexagon>
-          );
-        })}
-      </div>
+        <div
+            style={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
+                overflow: 'visible',
+                pointerEvents: 'none',
+            }}
+        >
+            {positionedHexes.map(({ hex, i, pixelLeft, pixelTop }) => {
+                return (
+                    <Hexagon
+                        key={hex.id || i}
+                        left={pixelLeft}
+                        top={pixelTop}
+                        hex={hex}
+                        hexLevel={hex.level}
+                    >
+                        {displayLevel(hex.level)}
+                    </Hexagon>
+                );
+            })}
+        </div>
     );
 };
 

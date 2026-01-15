@@ -2,8 +2,8 @@
     "name": "SECTOR5",
     "flippable": true,
     "hexes": [
-      {"x": 4, "y": 3, "level": 0}, {"x": 5, "y": 3, "level": 1},
+      {"x": 3, "y": 3, "level": 0}, {"x": 4, "y": 3, "level": 1},
       {"x": 4, "y": 4, "level": 0}, {"x": 5, "y": 4, "level": 2},
-      {"x": 4, "y": 5, "level": 0}, {"x": 5, "y": 5, "level": 1}
+      {"x": 3, "y": 5, "level": 0}, {"x": 4, "y": 5, "level": 1}
     ]
   }
