@@ -12,7 +12,6 @@ const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2;
 const Hexagon = ({ left, top, children, hex, hexLevel}) => {
     const { globalHexStates, selectedHexesForExpand, movingFleet, onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
     
-    // Track hover state locally for instant feedback
     const [isHovered, setIsHovered] = useState(false);
 
     const isSelected = selectedHexes?.some(h => h.id === hex.id);
@@ -32,31 +31,28 @@ const Hexagon = ({ left, top, children, hex, hexLevel}) => {
 
     // This now only calculates the INNER fill color
     const getInnerBackgroundColor = () => {
-        if (ownerId && playerColor) return playerColor; 
-        if (isSelected) return COLORS.emerald; 
+        if (isSelected) return COLORS.emerald;
+        if (ownerId && playerColor) return playerColor;  
         return COLORS.appBackground; 
     };
 
-    // Determine the BORDER color
-    // If hovered => Emerald. If not => Indigo.
     const borderColor = isHovered ? COLORS.emerald : COLORS.appBackground;
 
     return ( 
         <div 
-            // 1. POSITIONING CONTAINER (Invisible)
+            // POSITIONING CONTAINER
             style={{
                 position: 'absolute',
                 width: `${HEX_WIDTH_PX}px`,
                 height: `${HEX_HEIGHT_PX}px`,
                 left: `${left}px`,
                 top: `${top}px`,
-                pointerEvents: 'none', // Allow clicks to pass through empty corners
-                zIndex: isHovered ? 100 : 1, // Pop to front on hover
+                pointerEvents: 'none',
+                zIndex: isHovered ? 100 : 1,
             }}
         >   
             <div 
-                // 2. BORDER HEXAGON (The "Outer" Shape)
-                // We color this div to create the "Border" effect
+                // BORDER HEXAGON
                 onClick={() => onHexClick(hex, hexLevel)}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
@@ -65,7 +61,6 @@ const Hexagon = ({ left, top, children, hex, hexLevel}) => {
                     height: '100%',
                     clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
                     
-                    // THIS IS THE FIX: We change background color instead of using a filter
                     backgroundColor: borderColor, 
                     
                     display: 'flex',
@@ -80,10 +75,10 @@ const Hexagon = ({ left, top, children, hex, hexLevel}) => {
                 }}
             >
                 <div 
-                    // 3. CONTENT HEXAGON (The "Inner" Fill)
-                    // Slightly smaller to reveal the parent div behind it (creating the border)
+                    // CONTENT HEXAGON 
+                    // slightly smaller to reveal the parent div behind
                     style={{
-                        width: 'calc(100% - 4px)', // Adjust this number to make border thicker/thinner
+                        width: 'calc(100% - 4px)',
                         height: 'calc(100% - 4px)', 
                         clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
                         backgroundColor: getInnerBackgroundColor(),
