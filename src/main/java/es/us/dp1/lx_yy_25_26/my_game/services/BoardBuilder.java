@@ -21,7 +21,7 @@ public class BoardBuilder {
         new Integer[]{3, 7}
     );
 
-    private Map<String, Integer[]> fixedHexLevels = Map.of(
+    private final Map<String, Integer[]> fixedHexLevels = Map.of(
         "SECTOR0", new Integer[]{2, 0, 1, 0, 1},
         "SECTOR1", new Integer[]{1, 0, 1, 2, 0},
         "SECTOR2", new Integer[]{1, 1, 0, 0, 2},
