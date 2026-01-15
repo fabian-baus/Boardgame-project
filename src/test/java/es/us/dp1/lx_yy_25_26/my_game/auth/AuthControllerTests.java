@@ -97,6 +97,9 @@ class AuthControllerTests {
 		signupRequest.setLastName("Test");
 		signupRequest.setTelephone("999999999");
 		signupRequest.setAuthority("OWNER");
+		signupRequest.setAge("30");
+		signupRequest.setNationality("TestNationality");
+		signupRequest.setEmail("test123@gmail.com");
 
 		userDetails = new UserDetailsImpl(1, loginRequest.getUsername(), loginRequest.getPassword(),
 				List.of(new SimpleGrantedAuthority("OWNER")));

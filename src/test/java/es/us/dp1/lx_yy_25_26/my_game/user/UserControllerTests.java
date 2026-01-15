@@ -215,8 +215,13 @@ class UserControllerTests {
 	void shouldCreateUser() throws Exception {
 		User aux = new User();
 		aux.setUsername("Prueba");
-		aux.setPassword("Prueba");
+		aux.setPassword("Prueba123$@o21k");
+		aux.setAge(10);
+		aux.setNationality("bavarian");
+		aux.setEmailAdress("test123@gmail.com");
 		aux.setAuthority(auth);
+
+		when(this.userService.saveUser(any(User.class))).thenReturn(aux);
 
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(aux))).andExpect(status().isCreated());
