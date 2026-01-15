@@ -23,7 +23,10 @@ export default function MyAchievements() {
         const data = await achievementMeService.getMyAchievements();
         if (mounted) setItems(Array.isArray(data) ? data : []);
       } catch (e) {
-        if (mounted) setErr(e?.message || "Failed to load achievements");
+        if (mounted) {
+          setErr(e?.message || "Failed to load achievements");
+          setItems([]);
+        }
       } finally {
         if (mounted) setLoading(false);
       }

@@ -58,7 +58,11 @@ public class AchievementServiceImpl implements AchievementService {
     public List<UserAchievementDto> getMyAchievements(String username) {
         User user = userRepository.findByUsername(username).orElseThrow();
 
-        evaluator.evaluateForUser(user);
+        try {
+            evaluator.evaluateForUser(user);
+        } catch (Exception e) {
+            // Log error but continue - return existing achievements even if evaluation fails
+        }
 
         List<UserAchievement> userAchievements = userAchievementRepository.findAllByUser(user);
 
