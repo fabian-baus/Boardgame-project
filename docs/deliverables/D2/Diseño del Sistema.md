@@ -51,7 +51,7 @@ The **Service Layer** encapsulates the business logic and coordinates between th
 Additionally, cross-cutting infrastructure components such as `AuthTokenFilter` (responsible for authentication filtering) and `MessageResponse` (used for consistent exception handling) are represented separately to illustrate their supporting role across layers.  
 This structure ensures a clear separation of concerns, promotes maintainability, and allows each layer to evolve independently while maintaining consistent communication between them.
 
-![Layer Diagram](../../diagrams/LayerDiagram.png)
+![Layer Diagram](../../diagrams/LayerDiagram(2).png)
 
 ## Decomposition of the game board mockups into components
 
