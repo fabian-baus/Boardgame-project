@@ -25,97 +25,99 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import es.us.dp1.lx_yy_25_26.my_game.configuration.jwt.AuthEntryPointJwt;
 import es.us.dp1.lx_yy_25_26.my_game.configuration.jwt.AuthTokenFilter;
 import es.us.dp1.lx_yy_25_26.my_game.configuration.services.UserDetailsServiceImpl;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
 
-	@Autowired
-	UserDetailsServiceImpl userDetailsService;
+    @Autowired
+    UserDetailsServiceImpl userDetailsService;
 
-	@Autowired
-	private AuthEntryPointJwt unauthorizedHandler;
+    @Autowired
+    private AuthEntryPointJwt unauthorizedHandler;
 
-	@Autowired
-	DataSource dataSource;
+    @Autowired
+    DataSource dataSource;
 
-	private static final String ADMIN = "ADMIN";
-	private static final String PLAYER = "PLAYER";
+    private static final String ADMIN = "ADMIN";
+    private static final String PLAYER = "PLAYER";
 
+    @Bean
+    protected SecurityFilterChain configure(HttpSecurity http) throws Exception {
 
-	@Bean
-	protected SecurityFilterChain configure(HttpSecurity http) throws Exception {
+        http
+                .cors(withDefaults())
+                // Si usas H2, conviene ignorar su CSRF:
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorizedHandler))
 
-		http
-            .cors(withDefaults())
-            // Si usas H2, conviene ignorar su CSRF:
-            .csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
-            .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorizedHandler))
+                .authorizeHttpRequests(auth -> auth
+                        // Recursos estáticos comunes (css, js, images, webjars…) públicos
+                        .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                        // H2 Console accesible
+                        .requestMatchers(PathRequest.toH2Console()).permitAll()
+                        .requestMatchers("/h2-console/**").permitAll()
 
-            .authorizeHttpRequests(auth -> auth
-                // Recursos estáticos comunes (css, js, images, webjars…) públicos
-                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                // H2 Console accesible
-                .requestMatchers(PathRequest.toH2Console()).permitAll()
-                .requestMatchers("/h2-console/**").permitAll()
+                        // Raíz / páginas públicas
+                        .requestMatchers("/", "/oups").permitAll()
 
-                // Raíz / páginas públicas
-                .requestMatchers("/", "/oups").permitAll()
+                        // Swagger / OpenAPI accesible
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/swagger-resources/**",
+                                "/api/v1/sector-templates/**")
+                        .permitAll()
 
-                // Swagger / OpenAPI accesible
-                .requestMatchers(
-                    "/v3/api-docs/**",
-                    "/swagger-ui.html",
-                    "/swagger-ui/**",
-                    "/swagger-resources/**",
-                    "/api/v1/sector-templates/**"
-                ).permitAll()
+                        // API pública
+                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/v1/developers").permitAll()
+                        .requestMatchers("/api/v1/plan").permitAll()
+                        .requestMatchers("/api/v1/matches/*/plan").permitAll()
 
-                // API pública
-                .requestMatchers("/api/v1/auth/**").permitAll()
-                .requestMatchers("/api/v1/developers").permitAll()
-                .requestMatchers("/api/v1/plan").permitAll()
-                .requestMatchers("/api/v1/matches/*/plan").permitAll()
+                        // API restringida para usuarios autenticados
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/friends/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/friends/**").authenticated()
 
-                // API restringida para usuarios autenticados
-                .requestMatchers(HttpMethod.GET,"/api/v1/achievements").authenticated()
-                .requestMatchers(HttpMethod.GET,"/api/v1/achievements/**").authenticated()
-                .requestMatchers(HttpMethod.GET,"/api/v1/friends/**").authenticated()
-                .requestMatchers(HttpMethod.POST,"/api/v1/friends/**").authenticated()
+                        // Achievements - player endpoint
+                        .requestMatchers(HttpMethod.GET, "/api/v1/achievements/me").authenticated()
 
-                // API restringida para administradores - Achievement management
-			    .requestMatchers(HttpMethod.POST,"/api/v1/achievements/**").hasAuthority(ADMIN)
-                .requestMatchers(HttpMethod.PUT,"/api/v1/achievements/**").hasAuthority(ADMIN)
-                .requestMatchers(HttpMethod.DELETE,"/api/v1/achievements/**").hasAuthority(ADMIN)
+                        // Achievements - admin management
+                        .requestMatchers(HttpMethod.GET, "/api/v1/achievements").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/achievements/**").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/achievements/**").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/achievements/**").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/achievements/**").hasAuthority(ADMIN)
 
-                // API restringida para administradores
-                .requestMatchers(HttpMethod.DELETE, "/api/v1/users/**").hasAuthority(ADMIN)
-                .requestMatchers(HttpMethod.PUT, "/api/v1/users/**").hasAuthority(ADMIN)
-                .requestMatchers(HttpMethod.POST, "/api/v1/users").hasAuthority(ADMIN)
-                // Allow authenticated users to search and view users (needed for chat and friends)
-                .requestMatchers(HttpMethod.GET, "/api/v1/users/**").authenticated()
-                .requestMatchers("/api/v1/matches/**").hasAnyAuthority(PLAYER, ADMIN)
-                .requestMatchers(HttpMethod.GET, "/api/v1/statistics/**").hasAnyAuthority(PLAYER, ADMIN)
+                        // API restringida para administradores
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/users/**").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/users/**").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users").hasAuthority(ADMIN)
+                        // Allow authenticated users to search and view users (needed for chat and
+                        // friends)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/**").authenticated()
+                        .requestMatchers("/api/v1/matches/**").hasAnyAuthority(PLAYER, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/statistics/**").hasAnyAuthority(PLAYER, ADMIN)
 
-                .requestMatchers("/api/v1/chat/**").hasAnyAuthority(PLAYER, ADMIN)
-                .requestMatchers("/api/v1/chat/**").authenticated()
-                
-                .requestMatchers("/api/v1/notifications/**").authenticated()
-                .requestMatchers("/api/v1/game-invites/**").authenticated()
-                
-                // Websockets
-                .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/api/v1/chat/**").hasAnyAuthority(PLAYER, ADMIN)
+                        .requestMatchers("/api/v1/chat/**").authenticated()
 
-                // El resto denegado
-                .anyRequest().denyAll()
-            )
+                        .requestMatchers("/api/v1/notifications/**").authenticated()
+                        .requestMatchers("/api/v1/game-invites/**").authenticated()
 
+                        // Websockets
+                        .requestMatchers("/ws/**").permitAll()
 
-			.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-		return http.build();
-	}
+                        // El resto denegado
+                        .anyRequest().denyAll())
+
+                .addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -129,22 +131,19 @@ public class SecurityConfiguration {
         return source;
     }
 
-	@Bean
-	public AuthTokenFilter authenticationJwtTokenFilter() {
-		return new AuthTokenFilter();
-	}
+    @Bean
+    public AuthTokenFilter authenticationJwtTokenFilter() {
+        return new AuthTokenFilter();
+    }
 
-	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception{
-		return config.getAuthenticationManager();
-	}
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
 
-
-	@Bean
-	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
-	}
-
-
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
 }

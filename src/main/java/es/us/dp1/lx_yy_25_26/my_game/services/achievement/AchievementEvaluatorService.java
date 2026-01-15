@@ -1,17 +1,20 @@
-package es.us.dp1.lx_yy_25_26.my_game.services;
+package es.us.dp1.lx_yy_25_26.my_game.services.achievement;
 
-import es.us.dp1.lx_yy_25_26.my_game.statistic.AchievementRepository;
-import es.us.dp1.lx_yy_25_26.my_game.repositories.UserAchievementRepository;
-import es.us.dp1.lx_yy_25_26.my_game.statistic.Achievement;
-import es.us.dp1.lx_yy_25_26.my_game.statistic.Metric;
-import es.us.dp1.lx_yy_25_26.my_game.user.User;
-import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.Optional;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.us.dp1.lx_yy_25_26.my_game.repositories.UserAchievementRepository;
+import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
+import es.us.dp1.lx_yy_25_26.my_game.statistic.Achievement;
+import es.us.dp1.lx_yy_25_26.my_game.statistic.AchievementRepository;
+import es.us.dp1.lx_yy_25_26.my_game.statistic.Metric;
 import es.us.dp1.lx_yy_25_26.my_game.statistic.UserAchievement;
+import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
 
 @Service
 public class AchievementEvaluatorService {
@@ -39,17 +42,12 @@ public class AchievementEvaluatorService {
     }
 
     @Transactional
-    public void evaluateForUserId(Integer userId) {
-        User user = userRepository.findById(userId).orElseThrow();
-        evaluateForUser(user);
-    }
-
-    @Transactional
     public void evaluateForUser(User user) {
         List<Achievement> achievements = (List<Achievement>) achievementRepository.findAll();
 
         for (Achievement a : achievements) {
             long current = computeMetricValue(user, a.getMetric());
+
             Optional<UserAchievement> uaOpt = userAchievementRepository.findByUserAndAchievement(user, a);
 
             UserAchievement ua = uaOpt.orElseGet(() -> {
@@ -59,6 +57,7 @@ public class AchievementEvaluatorService {
                 created.setUnlocked(false);
                 created.setProgressValue(0L);
                 created.setLastEvaluatedAt(LocalDateTime.now());
+                created.setUnlockedAt(null);
                 return created;
             });
 
@@ -75,13 +74,12 @@ public class AchievementEvaluatorService {
     }
 
     private long computeMetricValue(User user, Metric metric) {
-        if (metric == null)
-            return 0L;
+        if (metric == null) return 0L;
 
         return switch (metric) {
             case GAMES_PLAYED -> matchService.getCountOfPlayedMatches(user.getId());
-            case VICTORIES -> 0L;
-            case TOTAL_PLAY_TIME -> 0L;
+            case VICTORIES -> 0L;         // später implementieren
+            case TOTAL_PLAY_TIME -> 0L;   // später implementieren
         };
     }
 }

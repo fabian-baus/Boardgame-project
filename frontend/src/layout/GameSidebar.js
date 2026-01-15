@@ -152,6 +152,10 @@ function GameSidebar({ roles = [] }) {
                                 )}
                             </span>
                         </Link>
+                        <Link to="/my-achievements" className={`sidebar-item ${isActive('/my-achievements') ? 'active' : ''}`}>
+                            <TrophyIcon className="sidebar-icon" />
+                            <span className="sidebar-label">My Achievements</span>
+                        </Link>
                         <Link to="/game-invites" className={`sidebar-item ${isActive('/game-invites') ? 'active' : ''}`}>
                             <EnvelopeIcon className="sidebar-icon" />
                             <span className="sidebar-label">

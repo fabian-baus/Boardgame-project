@@ -1,19 +1,17 @@
 package es.us.dp1.lx_yy_25_26.my_game.statistic;
 
+import java.time.LocalDateTime;
+
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.jpatterns.jee.ModelViewController;
 
-import java.time.LocalDateTime;
-
 @Entity
 @Table(
     name = "user_achievements",
-    uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"user_id", "achievement_id"})
-    }
+    uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "achievement_id"})
 )
 @Data
 @NoArgsConstructor
@@ -43,13 +41,4 @@ public class UserAchievement {
 
     @Column(nullable = true)
     private LocalDateTime unlockedAt;
-
-    public UserAchievement(User user, Achievement achievement) {
-        this.user = user;
-        this.achievement = achievement;
-        this.unlocked = false;
-        this.progressValue = 0L;
-        this.lastEvaluatedAt = LocalDateTime.now();
-        this.unlockedAt = null;
-    }
 }
