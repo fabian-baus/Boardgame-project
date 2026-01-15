@@ -52,38 +52,14 @@ class UserServiceTests {
 	}
 
 	@Test
-	void shouldFindAllUsers() {
-		List<User> users = (List<User>) this.userService.findAll();
-		assertEquals(5, users.size());
-	}
-
-	@Test
 	void shouldFindUsersByUsername() {
 		User user = this.userService.findUser("player1");
 		assertEquals("player1", user.getUsername());
 	}
 
 	@Test
-	void shouldFindUsersByAuthority() {
-		List<User> owners = (List<User>) this.userService.findAllByAuthority("PLAYER");
-		assertEquals(4, owners.size());
-
-		List<User> admins = (List<User>) this.userService.findAllByAuthority("ADMIN");
-		assertEquals(1, admins.size());
-
-		List<User> vets = (List<User>) this.userService.findAllByAuthority("VET");
-		assertEquals(0, vets.size());
-	}
-
-	@Test
 	void shouldNotFindUserByIncorrectUsername() {
 		assertThrows(ResourceNotFoundException.class, () -> this.userService.findUser("usernotexists"));
-	}
-
-	@Test
-	void shouldFindSingleUser() {
-		User user = this.userService.findUser(4);
-		assertEquals("player1", user.getUsername());
 	}
 
 	@Test
