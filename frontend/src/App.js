@@ -25,6 +25,7 @@ import GameLobby from "./Game/PreGame/gameLobby";
 import ChatPage from "./chat/ChatPage";
 import Friends from "./friends/Friends";
 import GameViewContainer from "./Game/View/GameViewContainer";
+import { Toaster } from 'sonner';
 
 
 function ErrorFallback({error, resetErrorBoundary}) {
@@ -104,7 +105,13 @@ function App() {
         <div>
             <ErrorBoundary FallbackComponent={ErrorFallback}>
                 <AppNavbar roles={roles}/>
-
+                <Toaster richColors position="top-right" 
+                    toastOptions={{
+                        style: {
+                            width: '400px',   
+                            fontSize: '18px',  
+                            padding: '20px',   
+                        },}}/>
                 <Routes>
                     <Route path="/" exact={true} element={<Home/>}/>
                     <Route path="/plans" element={<PlanList/>}/>
