@@ -9,8 +9,8 @@ const VERT_SPACING_PX = HEX_HEIGHT_PX * 0.75;
 const HORIZ_OFFSET_PX = HEX_WIDTH_PX / 2;
 
 const Hexagon = ({ left, top, children, hex, hexLevel}) => {
-    const { selectedHexesForExpand, movingFleet, onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
-
+    const { globalHexStates, selectedHexesForExpand, movingFleet, onHexClick, COLORS, isSelectable, game, selectedHexes } = useGameContext();
+    
     const [isHovered, setIsHovered] = useState(false);
 
     const isSelected = selectedHexes?.some(h => h.id === hex.id);
