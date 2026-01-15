@@ -17,7 +17,7 @@ public class UserAchievementDto {
     private Metric metric;
     private double threshold;
 
-    private long progress;
+    private long progressValue;
     private boolean unlocked;
     private LocalDateTime unlockedAt;
 }

@@ -2,13 +2,13 @@ package es.us.dp1.lx_yy_25_26.my_game.services.achievement;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
+import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.UserAchievementRepository;
-import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import es.us.dp1.lx_yy_25_26.my_game.statistic.Achievement;
 import es.us.dp1.lx_yy_25_26.my_game.statistic.AchievementRepository;
 import es.us.dp1.lx_yy_25_26.my_game.statistic.Metric;
@@ -22,17 +22,20 @@ public class AchievementEvaluatorService {
     private final AchievementRepository achievementRepository;
     private final UserAchievementRepository userAchievementRepository;
     private final UserRepository userRepository;
-    private final MatchService matchService;
+    private final MatchRepository matchRepository;
+    private final GamePlayerRepository gamePlayerRepository;
 
     public AchievementEvaluatorService(
             AchievementRepository achievementRepository,
             UserAchievementRepository userAchievementRepository,
             UserRepository userRepository,
-            MatchService matchService) {
+            MatchRepository matchRepository,
+            GamePlayerRepository gamePlayerRepository) {
         this.achievementRepository = achievementRepository;
         this.userAchievementRepository = userAchievementRepository;
         this.userRepository = userRepository;
-        this.matchService = matchService;
+        this.matchRepository = matchRepository;
+        this.gamePlayerRepository = gamePlayerRepository;
     }
 
     @Transactional
@@ -45,26 +48,19 @@ public class AchievementEvaluatorService {
     public void evaluateForUser(User user) {
         List<Achievement> achievements = (List<Achievement>) achievementRepository.findAll();
 
-        for (Achievement a : achievements) {
-            long current = computeMetricValue(user, a.getMetric());
+        for (Achievement achievement : achievements) {
+            double currentValue = getCurrentMetricValue(user.getId(), achievement.getMetric());
+            boolean shouldUnlock = currentValue >= achievement.getThreshold();
 
-            Optional<UserAchievement> uaOpt = userAchievementRepository.findByUserAndAchievement(user, a);
+            UserAchievement ua = userAchievementRepository
+                    .findByUserAndAchievement(user, achievement)
+                    .orElseGet(() -> createNewUserAchievement(user, achievement));
 
-            UserAchievement ua = uaOpt.orElseGet(() -> {
-                UserAchievement created = new UserAchievement();
-                created.setUser(user);
-                created.setAchievement(a);
-                created.setUnlocked(false);
-                created.setProgressValue(0L);
-                created.setLastEvaluatedAt(LocalDateTime.now());
-                created.setUnlockedAt(null);
-                return created;
-            });
-
-            ua.setProgressValue(current);
+            long progress = Math.round(currentValue);
+            ua.setProgressValue(Math.max(0L, progress));
             ua.setLastEvaluatedAt(LocalDateTime.now());
 
-            if (!Boolean.TRUE.equals(ua.getUnlocked()) && current >= (long) a.getThreshold()) {
+            if (shouldUnlock && !Boolean.TRUE.equals(ua.getUnlocked())) {
                 ua.setUnlocked(true);
                 ua.setUnlockedAt(LocalDateTime.now());
             }
@@ -73,13 +69,24 @@ public class AchievementEvaluatorService {
         }
     }
 
-    private long computeMetricValue(User user, Metric metric) {
-        if (metric == null) return 0L;
+    private UserAchievement createNewUserAchievement(User user, Achievement achievement) {
+        UserAchievement ua = new UserAchievement();
+        ua.setUser(user);
+        ua.setAchievement(achievement);
+        ua.setUnlocked(false);
+        ua.setProgressValue(0L);
+        ua.setLastEvaluatedAt(LocalDateTime.now());
+        return ua;
+    }
 
+    private double getCurrentMetricValue(int userId, Metric metric) {
         return switch (metric) {
-            case GAMES_PLAYED -> matchService.getCountOfPlayedMatches(user.getId());
-            case VICTORIES -> 0L;         // später implementieren
-            case TOTAL_PLAY_TIME -> 0L;   // später implementieren
+            case GAMES_PLAYED -> matchRepository.countMatchByUserId(userId);
+            case VICTORIES -> gamePlayerRepository.countUserWinnings(userId);
+            case TOTAL_PLAY_TIME -> {
+                Long seconds = matchRepository.getUserTotalPlayTimeSeconds(userId);
+                yield seconds != null ? Math.round(seconds / 3600.0 * 10) / 10.0 : 0.0;
+            }
         };
     }
 }

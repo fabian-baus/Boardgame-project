@@ -19,8 +19,8 @@ VALUES (1, 'Beginner', 'Play 10 matches', 10.0, 'https://cdn-icons-png.flaticon.
 INSERT INTO achievement(id, name, description, threshold, badge_image, metric)
 VALUES (2, 'Explorer', 'Play 25 matches', 25.0, 'https://cdn-icons-png.flaticon.com/512/603/603855.png', 'GAMES_PLAYED');
 
-INSERT INTO achievement(id, name, description, threshold, metric)
-VALUES (3, 'Expert', 'Win 20 matches', 20.0, 'VICTORIES');
+INSERT INTO achievement(id, name, description, threshold, badge_image, metric)
+VALUES (3, 'Expert', 'Win 20 matches', 20.0, 'https://...png', 'VICTORIES');
 
 -- Updated match inserts with new fields: phase, round, start_player_index, current_perform_index
 INSERT INTO match (id, name, creator_id, password, phase, round, start_player_index, current_perform_index, placement_round, start, finish, card_index) VALUES

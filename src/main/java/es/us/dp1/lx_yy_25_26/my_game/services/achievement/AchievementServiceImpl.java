@@ -58,15 +58,14 @@ public class AchievementServiceImpl implements AchievementService {
     public List<UserAchievementDto> getMyAchievements(String username) {
         User user = userRepository.findByUsername(username).orElseThrow();
 
-        // lazy evaluation -> erzeugt fehlende UserAchievement rows + updated progress
         evaluator.evaluateForUser(user);
 
-        List<UserAchievement> rows = userAchievementRepository.findAllByUser(user);
+        List<UserAchievement> userAchievements = userAchievementRepository.findAllByUser(user);
 
-        List<UserAchievementDto> out = new ArrayList<>();
-        for (UserAchievement ua : rows) {
+        List<UserAchievementDto> result = new ArrayList<>();
+        for (UserAchievement ua : userAchievements) {
             Achievement a = ua.getAchievement();
-            out.add(new UserAchievementDto(
+            result.add(new UserAchievementDto(
                     a.getId(),
                     a.getName(),
                     a.getDescription(),
@@ -78,6 +77,6 @@ public class AchievementServiceImpl implements AchievementService {
                     ua.getUnlockedAt()
             ));
         }
-        return out;
+        return result;
     }
 }
