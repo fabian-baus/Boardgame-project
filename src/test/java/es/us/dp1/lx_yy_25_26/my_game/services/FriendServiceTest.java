@@ -8,6 +8,7 @@ import static org.mockito.Mockito.*;
 import java.util.List;
 import java.util.Optional;
 
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,10 +31,13 @@ class FriendServiceTest {
     private FriendRequestRepository friendRequestRepository;
 
     @Mock
+    private NotificationService notificationService;
+
+    @Mock
     private FriendshipRepository friendshipRepository;
 
     @Mock
-    private UserRepository userRepository;
+    private UserService userService;
 
     @InjectMocks
     private FriendService friendService;
@@ -63,8 +67,8 @@ class FriendServiceTest {
     @Test
     @DisplayName("Should send a friend request")
     void shouldSendFriendRequest() {
-        when(userRepository.findById(1)).thenReturn(Optional.of(sender));
-        when(userRepository.findById(2)).thenReturn(Optional.of(receiver));
+        when(userService.findUser(1)).thenReturn(sender);
+        when(userService.findUser(2)).thenReturn(receiver);
         when(friendshipRepository.existsByUserAndFriend(sender, receiver)).thenReturn(false);
         when(friendRequestRepository.findBySenderAndReceiver(sender, receiver)).thenReturn(Optional.empty());
 
@@ -84,8 +88,8 @@ class FriendServiceTest {
     @Test
     @DisplayName("Should not send request if already friends")
     void shouldNotSendRequestIfAlreadyFriends() {
-        when(userRepository.findById(1)).thenReturn(Optional.of(sender));
-        when(userRepository.findById(2)).thenReturn(Optional.of(receiver));
+        when(userService.findUser(1)).thenReturn(sender);
+        when(userService.findUser(2)).thenReturn(receiver);
         when(friendshipRepository.existsByUserAndFriend(sender, receiver)).thenReturn(true);
 
         assertThatThrownBy(() -> friendService.sendFriendRequest(1, 2))
@@ -96,8 +100,8 @@ class FriendServiceTest {
     @Test
     @DisplayName("Should not send request if already sent")
     void shouldNotSendRequestIfAlreadySent() {
-        when(userRepository.findById(1)).thenReturn(Optional.of(sender));
-        when(userRepository.findById(2)).thenReturn(Optional.of(receiver));
+        when(userService.findUser(1)).thenReturn(sender);
+        when(userService.findUser(2)).thenReturn(receiver);
         when(friendshipRepository.existsByUserAndFriend(sender, receiver)).thenReturn(false);
         when(friendRequestRepository.findBySenderAndReceiver(sender, receiver)).thenReturn(Optional.of(request));
 
@@ -158,7 +162,7 @@ class FriendServiceTest {
     @DisplayName("Should return user's friend list")
     void shouldReturnFriendsList() {
         Friendship f1 = new Friendship(sender, receiver);
-        when(userRepository.findById(1)).thenReturn(Optional.of(sender));
+        when(userService.findUser(1)).thenReturn(sender);
         when(friendshipRepository.findByUser(sender)).thenReturn(List.of(f1));
 
         List<User> result = friendService.getFriendsList(1);
@@ -170,7 +174,7 @@ class FriendServiceTest {
     @Test
     @DisplayName("Should return pending friend requests")
     void shouldReturnPendingRequests() {
-        when(userRepository.findById(2)).thenReturn(Optional.of(receiver));
+        when(userService.findUser(2)).thenReturn(receiver);
         when(friendRequestRepository.findByReceiverAndStatus(receiver, FriendRequest.RequestStatus.PENDING))
                 .thenReturn(List.of(request));
 
@@ -184,8 +188,8 @@ class FriendServiceTest {
     @Test
     @DisplayName("Should remove a friend")
     void shouldRemoveFriend() {
-        when(userRepository.findById(1)).thenReturn(Optional.of(sender));
-        when(userRepository.findById(2)).thenReturn(Optional.of(receiver));
+        when(userService.findUser(1)).thenReturn(sender);
+        when(userService.findUser(2)).thenReturn(receiver);
         when(friendshipRepository.existsByUserAndFriend(sender, receiver)).thenReturn(true);
 
         friendService.removeFriend(1, 2);
@@ -197,8 +201,8 @@ class FriendServiceTest {
     @Test
     @DisplayName("Should not remove if users are not friends")
     void shouldNotRemoveIfNotFriends() {
-        when(userRepository.findById(1)).thenReturn(Optional.of(sender));
-        when(userRepository.findById(2)).thenReturn(Optional.of(receiver));
+        when(userService.findUser(1)).thenReturn(sender);
+        when(userService.findUser(2)).thenReturn(receiver);
         when(friendshipRepository.existsByUserAndFriend(sender, receiver)).thenReturn(false);
 
         assertThatThrownBy(() -> friendService.removeFriend(1, 2))
