@@ -84,10 +84,20 @@ Repeat this subsection for Sprints 2, 3 and 4.
 
 | # | Date and Time | Sprint | Member(s) | **Tool & Version** | **Access** | **Link to Conversation / Prompt** | **Purpose** | **Affected Artifacts** | **Human Verification** | **Risks & Mitigations** | **Result** |
 |---:|--------------|:-----:|---------------|----------------------------|------------|------------------------------------|---------------|---------------------------|--------------------------|-----------------------------|---------------|
-| 4.1 | <!-- 04/09/2025 18:40 --> | 4 | <!-- Name --> | <!-- e.g., ChatGPT (GPT-5, OpenAI, 2025) --> | <!-- web/plugin/integration --> | <!-- URL to chat or summarized prompt --> | <!-- idea / code / debugging / tests / technical documentation* --> | <!-- files, issue, PR, commit --> | <!-- tests, peer review, own reasoning --> | <!-- plagiarism, licenses, personal data; mitigation --> | <!-- accepted / rejected / accepted with partial changes --> |
+| 4.1 | 12/12/2025 19:30 | 4 | Fabian Baus | ChatGPT (GPT-5, OpenAI, 2025) | web | – | Fixing Test Errors | `test/` | Manual review | Wrong test cases; manually verified | Accepted |
+| 4.2 | 21/12/2025 20:40 | 4 | Kim Sacher | ChatGPT (GPT-5, OpenAI, 2025) | web | – | Testing and modifying Friends module | `friends/`, `tests/` | Tested in-game | None; manually reviewed after changes| Accepted |
+| 4.3 | 28/12/2025 11:00 | 4 | Tyler Kelsey & Kim Sacher| ChatGPT (GPT-5, OpenAI, 2025) | web | – | Rework of Frontend | `frontend/` | Tested in-game | None; manually reviewed after changes| Accepted |
+| 4.4 | 04/01/2025 16:00 | 4 | Tyler Kelsey & Anca Stanoev | ChatGPT (GPT-5, OpenAI, 2025) | web | – | debugging notifications | `controller/`, `frontend/` | Tested in-game | Manually reviewed after changes| Accepted |
+| 4.5 | 10/01/2025 13:00 | 4 | Luc Henry Hirte & Fabian Baus| ChatGPT (GPT-5, OpenAI, 2025) | web | – | refactoring of map + fixing some bugs | `entities/`, `model/`, `services/`  | Checked manually | Ideating and strategical advice | Accepted |
+
 
 ## Final Conclusions on the Use of AI in the Project
-Here you should reflect on the role AI played in completing your project and the ways you consider most appropriate for its use in this context. If you have any curiosity or case that is noteworthy and may be useful for professors to know in order to guide other students in this regard, you may also include it here.
+<!-- Here you should reflect on the role AI played in completing your project and the ways you consider most appropriate for its use in this context. If you have any curiosity or case that is noteworthy and may be useful for professors to know in order to guide other students in this regard, you may also include it here. -->
+
+In this project AI was mainly use to provide basic functionalities such as basic code implementation tasks as well as ideating for general concepts of the project. It is to note that - eventhough AI was used to generate Ideas - the general conception of the code and the structure of the project has been done by humans, as AI is not capable of actually understanding context and making decisions but rather just continue the conversation in a logical way.
+
+That being said AI was proven to be useful in summarizing large chunks of code und understand it as well as offering ideas, which then could be further develoed by the team.
+All in all is the use of AI useful, but every proposal or snipped of code generated still has to be checked manually which reduces its overall value by a lot.
 
 ## Annex A) Inventory of AI Tools
 |Tool|Version/Model|Provider|Access (web/plugin/API)| License/Plan | Notes|
