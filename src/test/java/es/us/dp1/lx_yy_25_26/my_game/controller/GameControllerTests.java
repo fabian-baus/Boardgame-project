@@ -33,10 +33,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(
     controllers = GameController.class,
-    excludeFilters = @ComponentScan.Filter(
-        type = FilterType.ASSIGNABLE_TYPE,
-        classes = WebSecurityConfigurer.class
-    ),
     excludeAutoConfiguration = SecurityConfiguration.class
 )
 class GameControllerTests {
@@ -88,7 +84,7 @@ class GameControllerTests {
     void testSubmitPlan() throws Exception {
         PlanRequest planRequest = new PlanRequest(
             1,
-            List.of(CommandType.EXPAND, CommandType.EXPLORE)
+            List.of(CommandType.EXPAND, CommandType.EXPLORE, CommandType.EXTERMINATE)
         );
 
         when(matchService.submitPlan(TEST_MATCH_ID, 1, planRequest.commands()))
@@ -101,6 +97,26 @@ class GameControllerTests {
             .andExpect(status().isOk());
 
         verify(matchService).submitPlan(TEST_MATCH_ID, 1, planRequest.commands());
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USERNAME)
+    void testSubmitInvalidPlan() throws Exception {
+        PlanRequest planRequest = new PlanRequest(
+            1,
+            List.of(CommandType.EXPAND, CommandType.EXPLORE)
+        );
+
+        when(matchService.submitPlan(TEST_MATCH_ID, 1, planRequest.commands()))
+            .thenReturn(validMatchDto);
+
+        mockMvc.perform(post("/api/v1/matches/{matchId}/plan", TEST_MATCH_ID)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(planRequest)))
+            .andExpect(status().isBadRequest());
+
+        verify(matchService, never()).submitPlan(TEST_MATCH_ID, 1, planRequest.commands());
     }
 
     @Test

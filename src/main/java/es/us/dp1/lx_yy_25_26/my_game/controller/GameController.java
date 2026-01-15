@@ -9,6 +9,7 @@ import es.us.dp1.lx_yy_25_26.my_game.api.dto.SectorSelectionDto;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.services.MatchService;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
+import jakarta.validation.Valid;
 import org.jpatterns.jee.ModelViewController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -37,7 +38,7 @@ public class GameController {
     }
 
     @PostMapping("/{matchId}/plan")
-    public MatchDto submitPlan(@PathVariable int matchId, @RequestBody PlanRequest req, Principal requester) {
+    public MatchDto submitPlan(@PathVariable int matchId, @Valid @RequestBody PlanRequest req, Principal requester) {
         return matchService.submitPlan(matchId, req.playerId(), req.commands());
     }
 

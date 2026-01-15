@@ -136,7 +136,7 @@ public class MatchEntityTests{
         fillAndStartMatch();
         match.setCardIndex(1);
         match.updatePlayerOrder();
-
+        //EXPLORE -> EXPAND -> EXPAND, startPlayer 1
         assertThat(match.getPlayers().get(0).getPerformIndex()).isEqualTo(2);
         assertThat(match.getPlayers().get(1).getPerformIndex()).isEqualTo(0);
         assertThat(match.getPlayers().get(2).getPerformIndex()).isEqualTo(1);
@@ -353,19 +353,12 @@ public class MatchEntityTests{
     @Test
     @DisplayName("Get Command Size calculates correct size based on plans")
     void getCommandSizeCalculatesCorrectly() {
-        fillAndStartMatch(); // All 3 players added
-        // user1 plan: EXPAND, EXPLORE, EXTERMINATE
-        // user2 plan: EXPLORE, EXPAND, EXTERMINATE
-        // user3 plan: EXTERMINATE, EXPAND, EXPLORE
+        fillAndStartMatch();
 
         match.setCardIndex(0);
-        // Index 0: EXPAND (u1), EXPLORE (u2), EXTERMINATE (u3)
-        // Count for EXPAND = 1. Formula: 4 - 1 = 3.
         assertThat(match.getCommandSize(CommandType.EXPAND)).isEqualTo(3);
 
         match.setCardIndex(1);
-        // Index 1: EXPLORE (u1), EXPAND (u2), EXPAND (u3)
-        // Count for EXPAND = 2. Formula: 4 - 2 = 2.
         assertThat(match.getCommandSize(CommandType.EXPAND)).isEqualTo(2);
     }
 
@@ -376,8 +369,6 @@ public class MatchEntityTests{
         match.setCardIndex(0);
         match.updatePlayerOrder();
         // Order at index 0: EXPAND(u1) -> EXPLORE(u2) -> EXTERMINATE(u3)
-        // Current player is u1 (PerformIndex 0)
-
         assertThat(match.isCurrentCommand(CommandType.EXPAND)).isTrue();
         assertThat(match.isCurrentCommand(CommandType.EXPLORE)).isFalse();
     }
@@ -395,14 +386,13 @@ public class MatchEntityTests{
         assertThat(match.allPlansSubmitted()).isTrue();
     }
 
-    //-- TESTS FOR ROUND TRANSITIONS
     @Test
     @DisplayName("Update Perform Index transitions to EXPLOIT_SUSTAIN when cards finished")
     void updatePerformIndexTransitionsToSustain() {
         fillAndStartMatch();
         match.setRound(1);
-        match.setCardIndex(Match.COMMAND_COUNT - 1); // Last card (index 2)
-        match.setCurrentPerformIndex(Match.MAX_PERFORM_INDEX); // Last player (index 2)
+        match.setCardIndex(Match.COMMAND_COUNT - 1);
+        match.setCurrentPerformIndex(Match.MAX_PERFORM_INDEX);
 
         match.updatePerformIndex();
 
@@ -439,7 +429,6 @@ public class MatchEntityTests{
         assertThrows(IllegalStateException.class, () -> match.startNewRound());
     }
 
-    //-- TESTS FOR TRI-PRIME & UTILS
     @Test
     @DisplayName("Is TriPrime Sector identifies sector with level 3 hex")
     void isTriPrimeSectorIdentifiesCorrectly() {
