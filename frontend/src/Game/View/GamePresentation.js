@@ -6,6 +6,7 @@ import { GameProvider } from "../../context/GameContext";
 import BoardView from "../Board/BoardView";
 import FleetControlPanel from "../ActionSideBoard/MovingFleetPanel";
 import GameChatSidebar from "../Chat/ChatSidebar";
+import ScoreboardPanel from "../ActionSideBoard/ScoreboardPanel";
 
 
 export default function GamePresentation({
@@ -116,6 +117,10 @@ export default function GamePresentation({
                             COLORS={COLORS}
                         />
                         {actionPanel}
+                        <ScoreboardPanel
+                            game={game}
+                            COLORS={COLORS}
+                        />
                         {hintPanel}
                     </Col>
                 </Row>

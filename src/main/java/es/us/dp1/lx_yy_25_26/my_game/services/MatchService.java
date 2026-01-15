@@ -335,7 +335,7 @@ public class MatchService {
 
         Map<String, Integer> score = new HashMap<>();
         for (var entry : match.getPlayers()) {
-            score.put(entry.getUser().toString(), entry.getScore());
+            score.put(entry.getUser().getUsername(), entry.getScore());
         }
 
         List<String> players = new ArrayList<>();

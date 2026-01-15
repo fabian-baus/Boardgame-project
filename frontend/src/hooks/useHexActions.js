@@ -259,6 +259,15 @@ export function useHexActions(game, user, isPlacing) {
             } else {
                 if (uniqueSelectedSectorIds.length < requiredSelections) {
                     setSelectedHexes(prev => [...prev, hex]);
+                } else {
+                    setSelectedHexes(prev => {
+                        if (requiredSelections === 1) {
+                            return [hex];
+                        }
+                        const oldestSectorId = prev[0]?.sectorId;
+                        const remaining = prev.filter(h => h.sectorId !== oldestSectorId);
+                        return [...remaining, hex];
+                    });
                 }
             }
             return;

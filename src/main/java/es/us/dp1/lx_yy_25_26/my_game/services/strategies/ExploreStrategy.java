@@ -99,9 +99,7 @@ public class ExploreStrategy implements CommandExecution<ExploreDto> {
                 if (shipsRemainingOnHex > 0) {
                     curHex.setOwner(player);
                 } else {
-                    if (curHex.getOwner() == null) {
-                        curHex.setOwner(null);
-                    }
+                    curHex.setOwner(null);
                 }
             }
         } else {
