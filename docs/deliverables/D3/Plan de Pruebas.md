@@ -22,6 +22,8 @@ The scope of this test plan includes:
 - Unit tests.
     - Backend unit tests, including service and repository tests.
     - Controller tests executed using JUnit and MockMvc.
+- Integration tests.
+    - Integration tests for critical business logic, especially the core game functionality (Perform Phase)
   
 ## 3. Testing Strategy
 

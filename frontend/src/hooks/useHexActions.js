@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from 'sonner';
 
 export function useHexActions(game, user, isPlacing) {
     const [selectedHexes, setSelectedHexes] = useState([]);
@@ -56,6 +57,7 @@ export function useHexActions(game, user, isPlacing) {
         }
 
         if (isPlacing && game.phase === "PERFORM_EXPLORE") {
+            
             if (selectedHexes.some((h) => h.id === hex.id)) return;
 
             if (selectedHexes.length === 0 && isOwned) {
@@ -75,24 +77,34 @@ export function useHexActions(game, user, isPlacing) {
 
                 if (movingFleet.ships <= 0) {
                     clearSelection();
-                    console.warn("Cannot move: No ships loaded.");
+                    toast.error("No ships added to fleet!", {
+                        description: "Add ships to the active fleet before attempting to move.",
+                        duration: 2000,
+                    });
                     return;
                 }
                 if (movingFleet.movesLeft <= 0) {
-                    clearSelection();
-                    console.warn("Cannot move: No moves left.");
+                    undoLastSelection();
+                    toast.error("Fleet can't move any further!", {
+                        description: "Each fleet may only move two tiles per turn.",
+                        duration: 2000,
+                    });
                     return;
                 }
                 if (!isOwned && !isEmpty) {
                     clearSelection();
-                    console.warn(
-                        "Cannot move: Target hex is owned by another player."
-                    );
+                    toast.error("Target hex is owned by another player!", {
+                        description: "Select a different tile to move to.",
+                        duration: 2000,
+                    });
                     return;
                 }
                 if (!isAdjacent(lastHex, hex)) {
                     clearSelection();
-                    console.warn("Cannot move: Hexes are not adjacent.");
+                    toast.error("Selected hexes are not adjacent!", {
+                    description: "Each hex in a path must be adjacent.",
+                    duration: 2000,
+                    });
                     return;
                 }
 
@@ -115,9 +127,30 @@ export function useHexActions(game, user, isPlacing) {
             }
 
             if (selectedHexes.length > 2) {
+
+                if (!isAdjacent(selectedHexes[selectedHexes.length - 1], hex)) {
+                    clearSelection();
+                    toast.error("Selected hexes are not adjacent!", {
+                    description: "Each hex in a path must be adjacent.",
+                    duration: 2000,
+                    });
+                    return;
+                }
+
+                if (selectedHexes.length === 3) {
+                    undoLastSelection();
+                    toast.error("Fleets can only move two tiles!", {
+                        description: "Each fleet may only move two tiles per turn.",
+                        duration: 2000,
+                    });
+                return;
+            }
                 if (movingFleet.ships <= 0) {
                         clearSelection();
-                        console.warn("Cannot move: No ships loaded.");
+                        toast.error("No ships added to fleet!", {
+                        description: "Add ships to the active fleet before attempting to move.",
+                        duration: 2000,
+                    });
                         return;
                 }
                 if (true) {
@@ -146,13 +179,17 @@ export function useHexActions(game, user, isPlacing) {
 
             if (!targetSelected) {
                 if (hex.level <= 0) {
-                    console.warn("The objective must be a system.");
+                    toast.error("You cannot invade a level 0 hex!", {
+                        description: "You may only invade hexes that are atleast level I.",
+                        duration: 2000,
+                    });
                     return;
                 }
                 if (isOwned) {
-                    console.warn(
-                        "You cannot exterminate a system you already control."
-                    );
+                    toast.error("You cannot exterminate a system you already control!", {
+                        description: "You may only hexes that are not already under your control.",
+                        duration: 2000,
+                    });
                     return;
                 }
 
@@ -169,11 +206,19 @@ export function useHexActions(game, user, isPlacing) {
 
             if (!isSourceValid) {
                 if (!isOwned) {
-                    console.warn("You can only attack from your own systems.");
+                    toast.error("You may only attack from hexes you control!", {
+                        description: "Each ship can only invade once per turn.",
+                        duration: 2000,
+                    });
                 } else if (hex.ships <= 0) {
-                    console.warn("No ships in this system to attack.");
+                    toast.error("You don't have any ships in this hex!", {
+                        description: "You may only attack from hexes that have your ships.",
+                        duration: 2000,
+                    });
                 } else if (!isAdjacent(currentTarget, hex)) {
-                    console.warn("The attacking system must be adjacent to the objective.");
+                    toast.error("You may only attack from hexes that are adjacent to the target!", {
+                        duration: 2000,
+                    });
                 }
                 return;
             }
@@ -300,7 +345,9 @@ export function useHexActions(game, user, isPlacing) {
         setMovingFleet((prev) => {
             const currentHexShips = prev.hexStates[prev.hexId] || 0;
             if (currentHexShips <= 0 && movingFleet.hexOwner !== null) {
-                console.warn("No ships to move");
+                toast.error("All ships have been added!", {
+                        duration: 2000,
+                    });
                 return prev;
             }
             return {
@@ -317,7 +364,6 @@ export function useHexActions(game, user, isPlacing) {
     const removeShipsFromFleet = () => {
         setMovingFleet((prev) => {
             if (prev.ships <= 0) {
-                console.warn("No ships in fleet to remove.");
                 return prev;
             }
             const currentHexShips = prev.hexStates[prev.hexId] || 0;
@@ -344,10 +390,17 @@ export function useHexActions(game, user, isPlacing) {
         });
     };
 
+    const undoLastSelection = () => {
+        setSelectedHexes((prev) => prev);
+
+        setSelectedHexesForExpand((prev) => prev);
+    };
+
+
     const evenRowOffsets = [
         [+1, 0],
         [0, +1],
-        [-1, +1],
+        [-1, 1],
         [-1, 0],
         [-1, -1],
         [0, -1],
@@ -367,6 +420,14 @@ export function useHexActions(game, user, isPlacing) {
         const distanceY = parseInt(hex2.hexDefY) - parseInt(hex1.hexDefY);
         const offsets =
             parseInt(hex1.hexDefY) % 2 === 0 ? evenRowOffsets : oddRowOffsets;
+
+        console.log(parseInt(hex2.hexDefX))
+        console.log(parseInt(hex2.hexDefY))
+        console.log(parseInt(hex1.hexDefX))
+        console.log(parseInt(hex1.hexDefY))
+        console.log(distanceX)
+        console.log(distanceY)
+        console.log(offsets)
 
         return offsets.some(
             ([offsetX, offsetY]) =>

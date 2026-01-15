@@ -5,6 +5,7 @@ import es.us.dp1.lx_yy_25_26.my_game.repositories.ChatMessageRepository;
 import es.us.dp1.lx_yy_25_26.my_game.services.ChatService;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import es.us.dp1.lx_yy_25_26.my_game.user.UserRepository;
+import es.us.dp1.lx_yy_25_26.my_game.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ class ChatServiceTests {
     private ChatMessageRepository chatMessageRepository;
 
     @Mock
-    private UserRepository userRepository;
+    private UserService userService;
 
     @InjectMocks
     private ChatService chatService;
@@ -73,7 +74,7 @@ class ChatServiceTests {
     @Test
     @DisplayName("Should send a global message")
     void shouldSendGlobalMessage() {
-        when(userRepository.findByUsername("player1")).thenReturn(Optional.of(sender));
+        when(userService.findUser("player1")).thenReturn(sender);
         when(chatMessageRepository.save(any(ChatMessage.class)))
             .thenAnswer(inv -> {
                 ChatMessage m = inv.getArgument(0);
@@ -85,7 +86,7 @@ class ChatServiceTests {
 
         assertThat(result.getSender().getUsername()).isEqualTo("player1");
         assertThat(result.getContent()).isEqualTo("hi");
-        verify(userRepository).findByUsername("player1");
+        verify(userService).findUser("player1");
         verify(chatMessageRepository).save(any(ChatMessage.class));
     }
 
@@ -94,8 +95,8 @@ class ChatServiceTests {
     @Test
     @DisplayName("Should return private messages between two users")
     void shouldReturnPrivateMessages() {
-        when(userRepository.findByUsername("player1")).thenReturn(Optional.of(sender));
-        when(userRepository.findByUsername("player2")).thenReturn(Optional.of(recipient));
+        when(userService.findUser("player1")).thenReturn(sender);
+        when(userService.findUser("player2")).thenReturn(recipient);
         when(chatMessageRepository.findDirectMessages(sender, recipient))
             .thenReturn(List.of(message));
 
@@ -110,8 +111,8 @@ class ChatServiceTests {
     @Test
     @DisplayName("Should send a private message")
     void shouldSendPrivateMessage() {
-        when(userRepository.findByUsername("player1")).thenReturn(Optional.of(sender));
-        when(userRepository.findByUsername("player2")).thenReturn(Optional.of(recipient));
+        when(userService.findUser("player1")).thenReturn(sender);
+        when(userService.findUser("player2")).thenReturn(recipient);
         when(chatMessageRepository.save(any(ChatMessage.class)))
             .thenAnswer(inv -> {
                 ChatMessage m = inv.getArgument(0);
@@ -124,8 +125,8 @@ class ChatServiceTests {
         assertThat(result.getSender().getUsername()).isEqualTo("player1");
         assertThat(result.getRecipient().getUsername()).isEqualTo("player2");
         assertThat(result.getContent()).isEqualTo("hi");
-        verify(userRepository).findByUsername("player1");
-        verify(userRepository).findByUsername("player2");
+        verify(userService).findUser("player1");
+        verify(userService).findUser("player2");
         verify(chatMessageRepository).save(any(ChatMessage.class));
     }
 }
