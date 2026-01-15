@@ -1,5 +1,6 @@
 package es.us.dp1.lx_yy_25_26.my_game.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.MatchFullException;
 import es.us.dp1.lx_yy_25_26.my_game.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_yy_25_26.my_game.model.NamedEntity;
@@ -40,6 +41,7 @@ public class Match extends NamedEntity {
     LocalDateTime start;
     LocalDateTime finish;
     @Nullable
+        @JsonIgnore
     String password;
     @ManyToOne
     @JoinColumn(name = "creator_id")

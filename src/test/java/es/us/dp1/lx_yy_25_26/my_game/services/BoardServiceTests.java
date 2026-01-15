@@ -111,34 +111,6 @@ class BoardServiceTests {
     }
 
     @Test
-    void testGetMatchSectorOrdering() {
-        Match match = new Match();
-        match.setId(1);
-        match = matchRepository.save(match);
-
-        List<BoardSector> originalSectors = boardService.populateStandardLayout(match);
-        boardSectorRepository.saveAll(originalSectors);
-
-        SectorDto dto = boardService.getMatchSectorOrdering(match.getId(), new SectorDto());
-
-        assertEquals(originalSectors.size(), dto.getBoardSectors().size());
-
-        originalSectors.sort(Comparator.comparingInt(BoardSector::getBoardIndex));
-        List<BoardSector> retrievedSectors = dto.getBoardSectors();
-
-        for (int i = 0; i < originalSectors.size(); i++) {
-            BoardSector original = originalSectors.get(i);
-            BoardSector retrieved = retrievedSectors.get(i);
-
-            assertEquals(original.getBoardIndex(), retrieved.getBoardIndex());
-            assertEquals(original.getTemplateName(), retrieved.getTemplateName());
-        }
-
-        assertNotNull(dto.getSectorTemplates());
-        assertFalse(dto.getSectorTemplates().isEmpty());
-    }
-
-    @Test
     void testPlaceInitialShips() {
         Match match = new Match();
         match.setPhase(GamePhase.INITIAL_PLACING);

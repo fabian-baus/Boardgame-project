@@ -83,7 +83,7 @@ public class BoardService {
         }
     }
 
-    @Transactional //TODO to be deleted when i find out how to move the tests
+    @Transactional
     public void placeExpandShips(PlacingDto placingDto, GamePlayer player){
         for (BoardHex hex : placingDto.hexes()) {
             BoardHex hexx = boardHexRepository.getById(hex.getId());
