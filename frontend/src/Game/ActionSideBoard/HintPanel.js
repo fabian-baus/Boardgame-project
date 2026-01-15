@@ -16,11 +16,10 @@ export default function HintPanel({ game, disabled = false, colorClass = "emeral
                 boxShadow: "0 20px 25px -5px rgba(0,0,0,0.3)",
                 color: "white",
                 marginTop: '20px',
-            }}
-        >
-            <CardBody className="p-4">
-                {formatGamePhase(game?.phase)}
-            </CardBody>
+        }}>
+        <CardBody className="p-4">
+            {formatGamePhase(game?.phase)}
+        </CardBody>
         </Card>
     );
 }
@@ -50,7 +49,7 @@ function formatGamePhase(phase) {
         case "PERFORM_EXPAND":
             return (<>
                     <CardTitle tag="h3" className="fw-bold text-white mb-4 text-center">
-                        Expand Phase
+                        Expand
                     </CardTitle>
                     <div className="d-flex flex-column gap-4 align-items-center text-center">
                         Select one or more hexes to add ships to. Add one ship per click. Remember, each hex can only support an amount of ships equal to its level plus one!
@@ -60,17 +59,17 @@ function formatGamePhase(phase) {
         case "PERFORM_EXPLORE":
             return (<>
                     <CardTitle tag="h3" className="fw-bold text-white mb-4 text-center">
-                        Explore Phase
+                        Explore
                     </CardTitle>
                     <div className="d-flex flex-column gap-4 align-items-center text-center">
-                        Choose a hex containing atleast one of your ships to explore. Add ships to the fleet, then select a hex to explore into. That hex may be up to two hexes away. You may drop off or pick up ships in any hex along the way.
+                        Select a hex with your ships. Form a fleet, then click each hex along your path (up to 2 hexes). You can pick up or drop off ships at any stop.
                     </div>
                     </>);
 
         case "PERFORM_EXTERMINATE":
             return (<>
                     <CardTitle tag="h3" className="fw-bold text-white mb-4 text-center">
-                        Exterminate Phase
+                        Exterminate
                     </CardTitle>
                     <div className="d-flex flex-column gap-4 align-items-center text-center">
                         Choose a hex of atleast level I to exterminate. Then, choose any amount of surrounding hexes containing your ships to assist in the extermination.
@@ -84,7 +83,7 @@ function formatGamePhase(phase) {
         case "EXPLOIT_SELECT":
             return (<>
                     <CardTitle tag="h3" className="fw-bold text-white mb-4 text-center">
-                        Exploit Phase
+                        Exploit
                     </CardTitle>
                     <div className="d-flex flex-column gap-4 align-items-center text-center">
                         Select a sector to score points from. You may select two sectors if you control the tri-prime.
@@ -94,7 +93,7 @@ function formatGamePhase(phase) {
         case "EXPLOIT_SCORE":
             return (<>
                     <CardTitle tag="h3" className="fw-bold text-white mb-4 text-center">
-                        Exploit Phase
+                        Exploit Scoring
                     </CardTitle>
                     <div className="d-flex flex-column gap-4 align-items-center text-center">
                         The player with the most points after 9 rounds wins.
