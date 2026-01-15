@@ -400,7 +400,7 @@ export function useHexActions(game, user, isPlacing) {
     const evenRowOffsets = [
         [+1, 0],
         [0, +1],
-        [-1, +1],
+        [-1, 1],
         [-1, 0],
         [-1, -1],
         [0, -1],
@@ -420,6 +420,14 @@ export function useHexActions(game, user, isPlacing) {
         const distanceY = parseInt(hex2.hexDefY) - parseInt(hex1.hexDefY);
         const offsets =
             parseInt(hex1.hexDefY) % 2 === 0 ? evenRowOffsets : oddRowOffsets;
+
+        console.log(parseInt(hex2.hexDefX))
+        console.log(parseInt(hex2.hexDefY))
+        console.log(parseInt(hex1.hexDefX))
+        console.log(parseInt(hex1.hexDefY))
+        console.log(distanceX)
+        console.log(distanceY)
+        console.log(offsets)
 
         return offsets.some(
             ([offsetX, offsetY]) =>
