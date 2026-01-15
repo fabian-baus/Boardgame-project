@@ -12,7 +12,7 @@ import java.util.List;
 
 @ModelViewController.Model
 @DataAccessObjectPattern.Dao
-public interface BoardHexRepository extends CrudRepository<BoardHex, Long> {
+public interface BoardHexRepository extends CrudRepository<BoardHex, Integer> {
     BoardHex getById(Integer id);
     List<BoardHex> findByIdIn(Collection<Integer> ids);
 }
