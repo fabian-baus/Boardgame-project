@@ -247,8 +247,8 @@ INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_pla
 INSERT INTO board_hex (id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships)VALUES
                           (3030, 303, 0, 3, 2, 1, 11, 0),
                           (3031, 303, 1, 3, 0, 0, NULL, 0),
-                          (3032, 303, -1, 4, 1, 2, 12, 0),
-                          (3033, 303, 0, 4, 0, 0, NULL, 0),
+                          (3032, 303, 0, 4, 1, 2, 12, 0),
+                          (3033, 303, 1, 4, 0, 0, NULL, 0),
                           (3034, 303, 0, 5, 1, 1, 13, 0),
                           (3035, 303, 1, 5, 0, 0, NULL, 0);
 
@@ -257,7 +257,7 @@ INSERT INTO board_hex (id, sector_id, hex_defx, hex_defy, level, ships, owner_pl
 -- =========================
 INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
                           (3040, 304, 2, 3, 3, 4, 11, 0),
-                          (3041, 304, 1, 4, 3, 1, 11, 0),
+                          (3041, 304, 3, 4, 3, 1, 11, 0),
                           (3042, 304, 2, 4, 3, 1, 11, 0),
                           (3043, 304, 2, 5, 3, 1, 11, 0);
 
@@ -266,11 +266,11 @@ INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_pla
 -- =========================
 INSERT INTO board_hex(id, sector_id, hex_defx, hex_defy, level, ships, owner_player_id, already_moved_ships) VALUES
                           (3050, 305, 4, 3, 0, 0, NULL, 0),
-                          (3051, 305, 5, 3, 0, 0, NULL, 0),
+                          (3051, 305, 3, 3, 0, 0, NULL, 0),
                           (3052, 305, 4, 4, 0, 0, NULL, 0),
                           (3053, 305, 5, 4, 2, 2, 13, 0),
-                          (3054, 305, 4, 5, 1, 2, 13, 0),
-                          (3055, 305, 5, 5, 1, 1, 13, 0);
+                          (3054, 305, 3, 5, 1, 2, 13, 0),
+                          (3055, 305, 4, 5, 1, 1, 13, 0);
 
 -- =========================
 -- SECTOR6 (Sparse)
