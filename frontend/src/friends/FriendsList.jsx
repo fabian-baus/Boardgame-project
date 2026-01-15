@@ -1,22 +1,12 @@
 import React from "react";
 import { Card, ListGroup, Button } from "react-bootstrap";
 import tokenService from "../services/token.service";
-
-const COLORS = {
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    borderGray: '#374151',
-    danger: '#ef4444',
-    dangerHover: '#dc2626',
-};
+import { COLORS } from "../static/StaticResources";
 
 const jwt = tokenService.getLocalAccessToken();
 const user = tokenService.getUser();
 
 export default function FriendsList({ friends }) {
-
-
     const handleRemoveFriend = async (friendId) => {
         try {
             await fetch(`/api/v1/friends/remove?userId=${user.id}&friendId=${friendId}`, {
@@ -27,10 +17,7 @@ export default function FriendsList({ friends }) {
                 },
             });
             window.location.reload();
-        // } catch (error) {
-        //     console.error("Error removing friend:", error);
-        // }
-        }catch (error) {
+        } catch (error) {
             const backendMessage = error.response?.data || "Unexpected error.";
             console.error("Error removing friend:", backendMessage);
         }

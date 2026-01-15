@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button } from 'reactstrap';
+import { PlusCircleIcon, UserGroupIcon, PlayIcon } from '@heroicons/react/24/outline';
 import {COLORS} from "../../static/StaticResources";
 
 
@@ -43,8 +44,13 @@ export default function GameDashboard() {
                    }}
         >
             <header className="text-center mb-5">
-                <h1 className="fw-bolder text-white mb-2" style={{ fontSize: '3rem', fontWeight: '900' }}>
-                    Chose your <span style={{ color: COLORS.emerald }}>Action</span>
+                <h1 className="fw-bolder mb-2" style={{ 
+                    fontSize: '2.5rem', 
+                    fontWeight: '700',
+                    color: COLORS.textPrimary,
+                    fontFamily: 'var(--font-heading)'
+                }}>
+                    Choose Your <span style={{ color: COLORS.emerald }}>Action</span>
                 </h1>
             </header>
 
@@ -54,7 +60,7 @@ export default function GameDashboard() {
                         title="Create New Game"
                         description="Start a new private or public game and invite your friends to play."
                         buttonText="Create Game"
-                        icon="➕"
+                        IconComponent={PlusCircleIcon}
                         colorClass="emerald"
                         onClick={handleCreateGame}
                     />
@@ -62,9 +68,9 @@ export default function GameDashboard() {
                 <Col xs="12" sm="6" lg="5" className="d-flex p-0">
                     <ActionCard
                         title="Join Existing Game"
-                        description="Join an Existing Game."
+                        description="Join an existing game and compete with other players."
                         buttonText="Join Game"
-                        icon="🧑‍🤝‍🧑"
+                        IconComponent={UserGroupIcon}
                         colorClass="indigo"
                         onClick={handleJoinGame}
                     />
@@ -74,15 +80,16 @@ export default function GameDashboard() {
             <footer className="mt-5" style={{ color: COLORS.footerText }}>
                 <Button
                     onClick={handleViewMatches}
-                    className="p-0 border-0 bg-transparent text-white-50 d-flex align-items-center"
+                    className="p-0 border-0 bg-transparent d-flex align-items-center gap-2"
                     style={{
                         textDecoration: 'none',
                         cursor: 'pointer',
                         transition: 'color 0.3s',
-                        color: COLORS.footerText
+                        color: COLORS.textSecondary || COLORS.lightGrayText,
+                        fontFamily: 'var(--font-body)'
                     }}
                 >
-                    <span className="me-2" role="img" aria-label="play">▶️</span>
+                    <PlayIcon style={{ width: '20px', height: '20px' }} />
                     View My Ongoing Matches
                 </Button>
             </footer>
@@ -90,7 +97,7 @@ export default function GameDashboard() {
     );
 }
 
-function ActionCard({ title, description, buttonText, icon, colorClass, onClick }) {
+function ActionCard({ title, description, buttonText, IconComponent, colorClass, onClick }) {
     const [isCardHovered, setIsCardHovered] = useState(false);
     const [isButtonHovered, setIsButtonHovered] = useState(false);
 
@@ -102,7 +109,7 @@ function ActionCard({ title, description, buttonText, icon, colorClass, onClick 
         <Card
             className="flex-grow-1 border-2"
             style={{
-                borderRadius: '1.5rem',
+                borderRadius: '1rem',
                 maxWidth: '450px',
                 width: '100%',
                 backgroundColor: COLORS.cardBackground,
@@ -120,21 +127,46 @@ function ActionCard({ title, description, buttonText, icon, colorClass, onClick 
 
                 <div className="rounded-circle d-flex align-items-center justify-content-center mb-4"
                      style={{
-                         width: '128px',
-                         height: '128px',
-                         backgroundColor: COLORS.iconBackground
+                         width: '96px',
+                         height: '96px',
+                         backgroundColor: COLORS.iconBackground,
+                         border: `2px solid ${borderColor}`
                      }}
                 >
-                    <span style={{ fontSize: '4rem' }} role="img" aria-label={title}>
-                        {icon}
-                    </span>
+                    {IconComponent && (
+                        <IconComponent 
+                            style={{ 
+                                width: '48px', 
+                                height: '48px',
+                                color: borderColor,
+                                strokeWidth: 2
+                            }} 
+                        />
+                    )}
                 </div>
 
-                <CardTitle tag="h2" className="fw-bold text-white mb-3 text-center" style={{ fontSize: '1.875rem' }}>
+                <CardTitle 
+                    tag="h2" 
+                    className="fw-bold mb-3 text-center" 
+                    style={{ 
+                        fontSize: '1.5rem',
+                        color: COLORS.textPrimary,
+                        fontFamily: 'var(--font-heading)',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em'
+                    }}
+                >
                     {title}
                 </CardTitle>
 
-                <CardText className="text-center mb-4 flex-grow-1" style={{ color: COLORS.lightGrayText, lineHeight: '1.6' }}>
+                <CardText 
+                    className="text-center mb-4 flex-grow-1" 
+                    style={{ 
+                        color: COLORS.lightGrayText, 
+                        lineHeight: '1.6',
+                        fontFamily: 'var(--font-body)'
+                    }}
+                >
                     {description}
                 </CardText>
 
@@ -142,16 +174,20 @@ function ActionCard({ title, description, buttonText, icon, colorClass, onClick 
                     onClick={onClick}
                     onMouseEnter={() => setIsButtonHovered(true)}
                     onMouseLeave={() => setIsButtonHovered(false)}
-                    className="w-100 fw-bold text-white border-0"
+                    className="w-100 fw-bold border-0"
                     style={{
-                        padding: '1rem 1.5rem',
-                        borderRadius: '0.75rem',
-                        fontSize: '1.125rem',
+                        padding: '0.875rem 1.5rem',
+                        borderRadius: '0.5rem',
+                        fontSize: '1rem',
                         transition: 'all 0.3s',
                         transform: isButtonHovered ? customStyles.hoverTransformScale : customStyles.baseTransformScale,
                         boxShadow: customStyles.buttonShadow,
                         backgroundColor: isButtonHovered ? hoverBgColor : bgColor,
-                        cursor: 'pointer'
+                        color: '#0a0e27',
+                        cursor: 'pointer',
+                        fontFamily: 'var(--font-body)',
+                        fontWeight: '600',
+                        letterSpacing: '0.025em'
                     }}
                 >
                     {buttonText}

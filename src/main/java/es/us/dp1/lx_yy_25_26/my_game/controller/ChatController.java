@@ -11,6 +11,7 @@ import lombok.Setter;
 import org.jpatterns.jee.ModelViewController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -25,12 +26,13 @@ import java.util.List;
 public class ChatController {
 
     private final ChatService chatService;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Autowired
-    public ChatController(ChatService chatService) {
+    public ChatController(ChatService chatService, SimpMessagingTemplate messagingTemplate) {
         this.chatService = chatService;
+        this.messagingTemplate = messagingTemplate;
     }
-
 
     @Getter
     @Setter
@@ -57,8 +59,6 @@ public class ChatController {
         }
     }
 
-    //GLOBAL
-
     @GetMapping
     public List<ChatMessageResponse> getGlobalMessages() {
         return chatService.getGlobalMessages()
@@ -71,12 +71,10 @@ public class ChatController {
     public ResponseEntity<ChatMessageResponse> sendGlobalMessage(
         @Valid @RequestBody ChatMessageRequest request,
         Principal principal) {
-        ChatMessage saved =
-            chatService.sendGlobalMessage(principal.getName(), request.getContent());
-        return ResponseEntity.ok(ChatMessageResponse.fromEntity(saved));
+        ChatMessage saved = chatService.sendGlobalMessage(principal.getName(), request.getContent());
+        ChatMessageResponse dto = ChatMessageResponse.fromEntity(saved);
+        return ResponseEntity.ok(dto);
     }
-
-    // PRIVATE
 
     @GetMapping("/private/{username}")
     public List<ChatMessageResponse> getDirectMessages(
@@ -93,13 +91,17 @@ public class ChatController {
         @PathVariable String username,
         @Valid @RequestBody ChatMessageRequest request,
         Principal principal) {
-        ChatMessage saved =
-            chatService.sendPrivateMessage(principal.getName(), username, request.getContent());
-        return ResponseEntity.ok(ChatMessageResponse.fromEntity(saved));
+        ChatMessage saved = chatService.sendPrivateMessage(principal.getName(), username, request.getContent());
+        ChatMessageResponse dto = ChatMessageResponse.fromEntity(saved);
+        messagingTemplate.convertAndSendToUser(username, "/queue/dm", dto);
+        messagingTemplate.convertAndSendToUser(principal.getName(), "/queue/dm", dto);
+        return ResponseEntity.ok(dto);
     }
 
     @GetMapping("/match/{matchId}")
-    public List<ChatMessageResponse> getMatchMessages(@PathVariable Integer matchId, Principal principal) {
+    public List<ChatMessageResponse> getMatchMessages(
+        @PathVariable Integer matchId,
+        Principal principal) {
         return chatService.getMatchMessages(matchId, principal.getName())
             .stream()
             .map(ChatMessageResponse::fromEntity)
@@ -111,8 +113,9 @@ public class ChatController {
         @PathVariable Integer matchId,
         @Valid @RequestBody ChatMessageRequest request,
         Principal principal) {
-        ChatMessage saved =
-            chatService.sendMatchMessage(matchId, principal.getName(), request.getContent());
-        return ResponseEntity.ok(ChatMessageResponse.fromEntity(saved));
+        ChatMessage saved = chatService.sendMatchMessage(matchId, principal.getName(), request.getContent());
+        ChatMessageResponse dto = ChatMessageResponse.fromEntity(saved);
+        messagingTemplate.convertAndSend("/topic/chat/match." + matchId, dto);
+        return ResponseEntity.ok(dto);
     }
 }

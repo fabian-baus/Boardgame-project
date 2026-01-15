@@ -6,6 +6,8 @@ import es.us.dp1.lx_yy_25_26.my_game.exceptions.AccessDeniedException;
 import es.us.dp1.lx_yy_25_26.my_game.model.BaseEntity;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.Setter;
 import org.jpatterns.jee.ModelViewController;
@@ -37,7 +39,11 @@ public class BoardHex extends BaseEntity {
     @JoinColumn(name = "owner_player_id")
     private GamePlayer owner;
 
+    @Min(0)
+    @Max(15)
     private int ships;
+    @Min(0)
+    @Max(3)
     private int level;
     private int alreadyMovedShips;
 

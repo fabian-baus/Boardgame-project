@@ -139,15 +139,18 @@ function FinishButton({ submitExpand, submitExplore, submitExterminate, skipExte
                     className="fw-bold border-0"
                     style={{
                         backgroundColor: COLORS.emerald,
+                        color: COLORS.appBackground,
                         boxShadow: "0 10px 15px -3px rgba(0,0,0,0.3)",
                         padding: "0.25rem 0.75rem",
                         flexGrow: 1,
                     }}
                     onMouseEnter={e => {
                         e.currentTarget.style.backgroundColor = COLORS.emeraldHover;
+                        e.currentTarget.style.color = COLORS.appBackground;
                     }}
                     onMouseLeave={e => {
                         e.currentTarget.style.backgroundColor = COLORS.emerald;
+                        e.currentTarget.style.color = COLORS.appBackground;
                     }}
                 >
                     {label}

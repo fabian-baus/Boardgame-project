@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
-import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button } from 'reactstrap';
+import { Container, Row, Col, Card, CardBody, CardTitle, CardText, Button, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem } from 'reactstrap';
+import { ArrowLeftOnRectangleIcon } from '@heroicons/react/24/outline';
 import getIdFromUrl from "../../util/getIdFromUrl";
 import useFetchState from "../../util/useFetchState";
 import tokenService from "../../services/token.service";
 import {COLORS} from "../../static/StaticResources";
+import gameInviteService from "../../services/gameInvite.service";
 
 
 const customStyles = {
@@ -20,6 +22,9 @@ export default function GameLobby() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [dId, setdId] = useState(Date.now().toString())
+    const [showInviteModal, setShowInviteModal] = useState(false);
+    const [friends, setFriends] = useState([]);
+    const [loadingFriends, setLoadingFriends] = useState(false);
     const navigate = useNavigate();
     const id = getIdFromUrl(2);
     const [match, setMatch] = useFetchState(
@@ -121,6 +126,35 @@ export default function GameLobby() {
             }
         })
     }
+
+    const handleOpenInviteModal = async () => {
+        setLoadingFriends(true);
+        setShowInviteModal(true);
+        try {
+            const response = await fetch(`/api/v1/friends/list?userId=${user.id}`, {
+                headers: { "Authorization": `Bearer ${jwt}` }
+            });
+            const data = await response.json();
+            setFriends(data);
+        } catch (error) {
+            console.error("Failed to load friends", error);
+            setFriends([]);
+        } finally {
+            setLoadingFriends(false);
+        }
+    };
+
+    const handleInviteFriend = async (friendUsername) => {
+        try {
+            await gameInviteService.sendInvite(friendUsername, parseInt(id), match.password || null);
+            setMessage(`Invite sent to ${friendUsername}`);
+            setVisible(true);
+            setShowInviteModal(false);
+        } catch (error) {
+            setMessage("Failed to send invite: " + error.message);
+            setVisible(true);
+        }
+    };
     const playerText = match.players.length === 2 ? "Player" : "Players"
     const matchText = match.players.length === 3 ? "Game Full" : `Waiting for ${3-match.players.length} ${playerText}`
     return (
@@ -159,20 +193,41 @@ export default function GameLobby() {
             {/* Start-Game- und Exit-Button-Sektion */}
             <div className="w-100 d-flex flex-column align-items-center" style={{ maxWidth: '400px' }}>
                 {startButton({user, match, handleStartGame})}
+                
+                {user.username === match.creator.username && (
+                    <Button
+                        onClick={handleOpenInviteModal}
+                        className="w-100 fw-bold border-0 mb-3"
+                        style={{
+                            padding: '0.75rem 1.5rem',
+                            borderRadius: '0.75rem',
+                            fontSize: '1rem',
+                            transition: 'all 0.3s',
+                            boxShadow: customStyles.buttonShadow,
+                            backgroundColor: COLORS.indigo,
+                            color: 'white',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Invite Friends
+                    </Button>
+                )}
+
                 <Row className="justify-content-center w-100 mb-5" style={{ maxWidth: '1200px', gap: '2rem' }}>
                     <Col>
                         <Button
                             onClick={handleExitLobby}
-                            className="p-0 border-0 bg-transparent text-white-50"
+                            className="p-0 border-0 bg-transparent d-flex align-items-center gap-2"
                             style={{
                                 textDecoration: 'none',
                                 cursor: 'pointer',
                                 transition: 'color 0.3s',
-                                color: COLORS.footerText,
-                                marginTop: '1rem'
+                                color: COLORS.lightGrayText,
+                                marginTop: '1rem',
+                                fontFamily: 'var(--font-body)'
                             }}
                         >
-                            <span className="me-2" role="img" aria-label="exit-game">🚪</span>
+                            <ArrowLeftOnRectangleIcon style={{ width: '20px', height: '20px' }} />
                             Leave Lobby
                         </Button>
                     </Col>
@@ -207,6 +262,48 @@ export default function GameLobby() {
                     </Col>
                 </Row>
             </div>
+
+            <Modal isOpen={showInviteModal} toggle={() => setShowInviteModal(false)} style={{ backgroundColor: COLORS.cardBackground }}>
+                <ModalHeader toggle={() => setShowInviteModal(false)} style={{ backgroundColor: COLORS.cardBackground, color: COLORS.emerald, borderBottom: `1px solid ${COLORS.borderGray}` }}>
+                    Invite Friends to Match
+                </ModalHeader>
+                <ModalBody style={{ backgroundColor: COLORS.cardBackground }}>
+                    {loadingFriends ? (
+                        <p style={{ color: COLORS.lightGrayText }}>Loading friends...</p>
+                    ) : friends.length === 0 ? (
+                        <p style={{ color: COLORS.lightGrayText }}>No friends available to invite</p>
+                    ) : (
+                        <ListGroup>
+                            {friends.map(friend => (
+                                <ListGroupItem 
+                                    key={friend.id}
+                                    style={{
+                                        backgroundColor: COLORS.cardBackground,
+                                        color: COLORS.lightGrayText,
+                                        borderColor: COLORS.borderGray,
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center'
+                                    }}
+                                >
+                                    <span>{friend.username}</span>
+                                    <Button
+                                        size="sm"
+                                        onClick={() => handleInviteFriend(friend.username)}
+                                        style={{
+                                            backgroundColor: COLORS.emerald,
+                                            borderColor: COLORS.emerald,
+                                            color: 'white'
+                                        }}
+                                    >
+                                        Invite
+                                    </Button>
+                                </ListGroupItem>
+                            ))}
+                        </ListGroup>
+                    )}
+                </ModalBody>
+            </Modal>
         </Container>
     );
 }
@@ -217,7 +314,7 @@ function startButton ({user, match, handleStartGame}) {
         showValue = (
             <Button
                 onClick={handleStartGame}
-                className="w-100 fw-bold text-white border-0 mb-3"
+                className="w-100 fw-bold border-0 mb-3"
                 style={{
                     padding: '1rem 1.5rem',
                     borderRadius: '0.75rem',
@@ -225,6 +322,7 @@ function startButton ({user, match, handleStartGame}) {
                     transition: 'all 0.3s',
                     boxShadow: customStyles.buttonShadow,
                     backgroundColor: COLORS.emerald,
+                    color: COLORS.appBackground,
                     cursor: 'pointer'
                 }}
             >
@@ -236,7 +334,7 @@ function startButton ({user, match, handleStartGame}) {
             (
                 <Button
                     disabled={true}
-                    className="w-100 fw-bold text-white border-0 mb-3"
+                    className="w-100 fw-bold border-0 mb-3"
                     style={{
                         padding: '1rem 1.5rem',
                         borderRadius: '0.75rem',
@@ -244,6 +342,7 @@ function startButton ({user, match, handleStartGame}) {
                         transition: 'all 0.3s',
                         boxShadow: customStyles.buttonShadow,
                         backgroundColor: COLORS.emerald,
+                        color: COLORS.appBackground,
                         cursor: 'pointer'
                     }}
                 >

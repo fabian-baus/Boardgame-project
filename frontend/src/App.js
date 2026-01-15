@@ -2,7 +2,7 @@ import React from "react";
 import {Route, Routes} from "react-router-dom";
 import jwt_decode from "jwt-decode";
 import {ErrorBoundary} from "react-error-boundary";
-import AppNavbar from "./AppNavbar";
+import GameLayout from "./layout/GameLayout";
 import Home from "./home";
 import PrivateRoute from "./privateRoute";
 import Register from "./auth/register";
@@ -25,6 +25,9 @@ import GameLobby from "./Game/PreGame/gameLobby";
 import ChatPage from "./chat/ChatPage";
 import Friends from "./friends/Friends";
 import GameViewContainer from "./Game/View/GameViewContainer";
+import StatisticsPage from "./statistics/StatisticsPage";
+import NotificationsPage from "./notifications/NotificationsPage";
+import GameInvitesPage from "./invites/GameInvitesPage";
 import { Toaster } from 'sonner';
 
 
@@ -55,25 +58,30 @@ function App() {
     let vetRoutes = <></>;
     let publicRoutes = <></>;
 
+    console.log("AppNavbar Roles:", roles);
+
     roles.forEach((role) => {
         if (role === "ADMIN") {
             adminRoutes = (
                 <>
                     <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin/></PrivateRoute>}/>
-                    <Route path="/users/:username" exact={true}
+                    <Route path="/users/new" exact={true}
+                           element={<PrivateRoute><UserEditAdmin/></PrivateRoute>}/>
+                    <Route path="/users/:id" exact={true}
                            element={<PrivateRoute><UserEditAdmin/></PrivateRoute>}/>
                     <Route path="/developers" exact={true} element={<PrivateRoute><DeveloperList/></PrivateRoute>}/>
+                    <Route path="/achievements" exact={true} element={<PrivateRoute><AchievementList/></PrivateRoute>}/>
+                    <Route path="/achievements/:achievementId" exact={true}
+                           element={<PrivateRoute><AchievementEdit/></PrivateRoute>}/>
                     <Route path={"/game-lobby/:id"} exact={true} element={<PrivateRoute><GameLobby /></PrivateRoute>} />
                 </>)
         }
         if (role === "PLAYER") {
             playerRoutes = (
                 <>
-                    <Route path="/achievements" exact={true} element={<PrivateRoute><AchievementList/></PrivateRoute>}/>
-                    <Route path="/achievements/:achievementId" exact={true}
-                           element={<PrivateRoute><AchievementEdit/></PrivateRoute>}/>
                     <Route path={"/matches/new"} exact={true} element={<PrivateRoute><CreateGame/></PrivateRoute>}/>
                     <Route path={"/game-lobby/:id"} exact={true} element={<PrivateRoute><GameLobby /></PrivateRoute>} />
+                    <Route path="/statistics" exact={true} element={<PrivateRoute><StatisticsPage /></PrivateRoute>} />
                 </>)
         }
     })
@@ -96,32 +104,35 @@ function App() {
                 <Route path="/game/:id" element={<GamePlayingContainer />} />
                 <Route path="/viewMatch/:id" element={<GameViewContainer />} />
                 <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
-                <Route path="/friends" element={<PrivateRoute><Friends/></PrivateRoute>}/>  
+                <Route path="/friends" element={<PrivateRoute><Friends/></PrivateRoute>}/>
+                <Route path="/notifications" element={<PrivateRoute><NotificationsPage /></PrivateRoute>}/>
+                <Route path="/game-invites" element={<PrivateRoute><GameInvitesPage /></PrivateRoute>}/>
             </>
         )
     }
 
     return (
         <div>
-            <ErrorBoundary FallbackComponent={ErrorFallback}>
-                <AppNavbar roles={roles}/>
-                <Toaster richColors position="top-right" 
+            <Toaster richColors position="top-right" 
                     toastOptions={{
                         style: {
                             width: '400px',   
                             fontSize: '18px',  
                             padding: '20px',   
                         },}}/>
-                <Routes>
-                    <Route path="/" exact={true} element={<Home/>}/>
-                    <Route path="/plans" element={<PlanList/>}/>
-                    <Route path="/docs" element={<SwaggerDocs/>}/>
-                    {publicRoutes}
-                    {userRoutes}
-                    {adminRoutes}
-                    {playerRoutes}
-                    {vetRoutes}
-                </Routes>
+            <ErrorBoundary FallbackComponent={ErrorFallback}>
+                <GameLayout roles={roles}>
+                    <Routes>
+                        <Route path="/" exact={true} element={<Home/>}/>
+                        <Route path="/plans" element={<PlanList/>}/>
+                        <Route path="/docs" element={<SwaggerDocs/>}/>
+                        {publicRoutes}
+                        {userRoutes}
+                        {adminRoutes}
+                        {playerRoutes}
+                        {vetRoutes}
+                    </Routes>
+                </GameLayout>
             </ErrorBoundary>
         </div>
     );

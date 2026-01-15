@@ -7,7 +7,10 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.Colour;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.user.User;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.Setter;
 import org.jpatterns.gof.StatePattern;
@@ -36,6 +39,7 @@ public class Match extends NamedEntity {
 
     LocalDateTime start;
     LocalDateTime finish;
+    @Nullable
     String password;
     @ManyToOne
     @JoinColumn(name = "creator_id")
@@ -59,10 +63,16 @@ public class Match extends NamedEntity {
 
     @Enumerated(EnumType.STRING)
     private GamePhase phase;
+    @Min(0)
+    @Max(MAX_ROUND)
     private int round;
+    @Min(0)
+    @Max(MAX_INITIAL_ROUNDS)
     private int placementRound;
     private int startPlayerIndex;
     private int currentPerformIndex;
+    @Min(0)
+    @Max(MAX_CARD_INDEX)
     private int cardIndex = 0;
 
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL)

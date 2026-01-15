@@ -85,19 +85,29 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET,"/api/v1/friends/**").authenticated()
                 .requestMatchers(HttpMethod.POST,"/api/v1/friends/**").authenticated()
 
-                // API restringida para jugadores
-			    .requestMatchers(HttpMethod.POST,"/api/v1/achievements/**").hasAuthority(PLAYER)
-                .requestMatchers(HttpMethod.PUT,"/api/v1/achievements/**").hasAuthority(PLAYER)
-                .requestMatchers(HttpMethod.DELETE,"/api/v1/achievements/**").hasAuthority(PLAYER)
+                // API restringida para administradores - Achievement management
+			    .requestMatchers(HttpMethod.POST,"/api/v1/achievements/**").hasAuthority(ADMIN)
+                .requestMatchers(HttpMethod.PUT,"/api/v1/achievements/**").hasAuthority(ADMIN)
+                .requestMatchers(HttpMethod.DELETE,"/api/v1/achievements/**").hasAuthority(ADMIN)
 
                 // API restringida para administradores
-                .requestMatchers(HttpMethod.GET, "/api/v1/users/**").hasAnyAuthority(PLAYER, ADMIN)
-                .requestMatchers(HttpMethod.POST, "/api/v1/users/**").hasAnyAuthority(PLAYER, ADMIN)
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/users/**").hasAuthority(ADMIN)
+                .requestMatchers(HttpMethod.PUT, "/api/v1/users/**").hasAuthority(ADMIN)
+                .requestMatchers(HttpMethod.POST, "/api/v1/users").hasAuthority(ADMIN)
+                // Allow authenticated users to search and view users (needed for chat and friends)
+                .requestMatchers(HttpMethod.GET, "/api/v1/users/**").authenticated()
                 .requestMatchers("/api/v1/matches/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers(HttpMethod.GET, "/api/v1/statistics/**").hasAnyAuthority(PLAYER, ADMIN)
 
                 .requestMatchers("/api/v1/chat/**").hasAnyAuthority(PLAYER, ADMIN)
                 .requestMatchers("/api/v1/chat/**").authenticated()
+                
+                .requestMatchers("/api/v1/notifications/**").authenticated()
+                .requestMatchers("/api/v1/game-invites/**").authenticated()
+                
+                // Websockets
+                .requestMatchers("/ws/**").permitAll()
+
                 // El resto denegado
                 .anyRequest().denyAll()
             )

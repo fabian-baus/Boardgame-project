@@ -3,7 +3,7 @@
     "flippable": true,
     "hexes": [
       {"x": 4, "y": 6, "level": 0}, {"x": 5, "y": 6, "level": 0},
-      {"x": 3, "y": 7, "level": 0}, {"x": 4, "y": 7, "level": 2},
+      {"x": 4, "y": 7, "level": 2},
       {"x": 4, "y": 8, "level": 1}, {"x": 5, "y": 8, "level": 1}
     ]
   }

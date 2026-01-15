@@ -70,8 +70,8 @@ export default function BoardView({ sectors, error }) {
                     transform: `translateX(${ADJUST_GRID_X}px) translateY(${ADJUST_GRID_Y}px)`,
                 }}
             >
-                {fixedSectors.map((sector, index) => {
-                    if (!sector) return <div key={`empty-${index}`} />;
+                {randomlyOrderedSectors.map((sector, index) => {
+                    if (!sector) return <div ke={`empty-${index}`} />;
 
                     const randomlyOrderedSector = randomlyOrderedSectors.find(
                         s => s.id === sector.id

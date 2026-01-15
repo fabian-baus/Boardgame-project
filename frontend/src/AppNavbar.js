@@ -18,7 +18,6 @@ function AppNavbar({ roles = [] }) {
             setUsername(jwt_decode(jwt).sub);
         }
     }, [jwt])
-
     let adminLinks = <></>;
     let playerLinks = <></>;
     let ownerLinks = <></>;
@@ -36,15 +35,15 @@ function AppNavbar({ roles = [] }) {
                     <NavItem>
                         <NavLink style={{ color: "white" }} tag={Link} to="/developers">Developers</NavLink>
                     </NavItem>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
+                    </NavItem>
                 </>
             )
         }
         if (role === "PLAYER") {
             playerLinks = (
                 <>
-                    <NavItem>
-                        <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
-                    </NavItem>
                 </>
             )
         }

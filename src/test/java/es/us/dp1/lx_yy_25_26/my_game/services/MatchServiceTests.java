@@ -1,4 +1,4 @@
-package es.us.dp1.lx_yy_25_26.my_game.match;
+package es.us.dp1.lx_yy_25_26.my_game.services;
 
 import es.us.dp1.lx_yy_25_26.my_game.api.dto.PlacingDto;
 import es.us.dp1.lx_yy_25_26.my_game.entities.GamePlayer;
@@ -9,7 +9,6 @@ import es.us.dp1.lx_yy_25_26.my_game.model.game.CommandType;
 import es.us.dp1.lx_yy_25_26.my_game.model.game.GamePhase;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.GamePlayerRepository;
 import es.us.dp1.lx_yy_25_26.my_game.repositories.MatchRepository;
-import es.us.dp1.lx_yy_25_26.my_game.services.*;
 import es.us.dp1.lx_yy_25_26.my_game.services.strategies.CommandExecution;
 import es.us.dp1.lx_yy_25_26.my_game.services.strategies.ExpandStrategy;
 import es.us.dp1.lx_yy_25_26.my_game.services.strategies.ExploreStrategy;

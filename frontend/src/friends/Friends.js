@@ -7,17 +7,10 @@ import SearchFriends from "./SearchFriends";
 
 import { Card, Container, Row, Col } from "react-bootstrap";
 import useFetchState from "../util/useFetchState";
+import { COLORS } from "../static/StaticResources";
 
 const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
-
-const COLORS = {
-    appBackground: '#1a1d29',
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-};
 
 export default function Friends() {
     const [message, setMessage] = useState(null);

@@ -4,16 +4,7 @@ import tokenService from "../../services/token.service";
 import "../../static/css/auth/authButton.css";
 import {Container} from "react-bootstrap";
 import {StyledForm} from "../../components/StyledForm";
-
-
-const COLORS = {
-    appBackground: '#1a1d29',
-    cardBackground: '#2d3748',
-    emerald: '#0ce69dff',
-    ivy: '#11b486ff',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-};
+import {COLORS} from "../../static/StaticResources";
 export default function Login() {
     const emptyLogin = {
         username: "",
@@ -57,7 +48,12 @@ export default function Login() {
         setLogin({ ...login, [name]: value });
     }
     return (
-          <Container fluid style={{ backgroundColor: COLORS.appBackground, minHeight: '100vh', padding: '3rem 1rem' }}>
+          <Container fluid style={{ 
+              backgroundColor: COLORS.appBackground, 
+              minHeight: '100vh', 
+              padding: '3rem 1rem',
+              fontFamily: 'var(--font-body)'
+          }}>
               <style>{`
                 .light-gray-placeholder::placeholder {
                     color: ${COLORS.lightGrayText};
@@ -66,21 +62,28 @@ export default function Login() {
             `}</style>
               {message ? (
                   <Alert style={{
-                      backgroundColor: "rgba(16, 185, 129, 0.25)",
+                      backgroundColor: "rgba(0, 255, 198, 0.15)",
                       border: `1px solid ${COLORS.emerald}`,
                       color: COLORS.lightGrayText,
-                      textAlign: "center"
+                      textAlign: "center",
+                      borderRadius: '0.5rem'
                   }}>{message}</Alert>
               ) : (
                   <></>
               )}
               <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-                  <h1 className="text-center mb-4" style={{ color: COLORS.emerald }}>Login</h1>
+                  <h1 className="text-center mb-4" style={{ 
+                      color: COLORS.emerald,
+                      fontFamily: 'var(--font-heading)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em'
+                  }}>Login</h1>
                   <div style={{
-                      backgroundColor: COLORS.iconBackground,
+                      backgroundColor: COLORS.cardBackground,
                       padding: '2rem',
                       borderRadius: '1rem',
-                      border: `2px solid ${COLORS.emerald}`
+                      border: `2px solid ${COLORS.emerald}`,
+                      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)'
                   }}>
                       <StyledForm handleSubmit={handleSubmit} values={login} handleChange={handleChange} inputs={formInputs} successName={"Login"} cancelLink={"/dashboard"}/>
                   </div>

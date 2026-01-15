@@ -3,15 +3,7 @@ import api from "../services/api";
 import useFetchState from "../util/useFetchState";
 import tokenService from "../services/token.service";
 import { Card, ListGroup, Button, Spinner } from "react-bootstrap";
-
-//                 <FriendRequests friendRequests={friendRequests} setFriendRequests={setFriendRequests} jwt={jwt} setMessage={setMessage} setVisible={setVisible} />
-
-const COLORS = {
-    cardBackground: '#2d3748',
-    emerald: '#10b981',
-    lightGrayText: '#d1d5db',
-    iconBackground: '#4a5568',
-};
+import { COLORS } from "../static/StaticResources";
 
 export default function FriendRequests({jwt, setMessage, setVisible }) {
     const [loading, setLoading] = useState(false);
@@ -32,7 +24,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
                 headers: { Authorization: `Bearer ${jwt}` },
             });
             console.log("Pending requests:", response.data);
-
+            setPendingRequests(response.data)
         } catch (error) {
             console.error("Error fetching pending requests:", error);
             setMessage("Error fetching pending requests.");
@@ -55,8 +47,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
             );
             setMessage("Friend request accepted!");
             setVisible(true);
-            fetchPendingRequests();
-            window.location.reload();
+            await fetchPendingRequests();
         } catch (error) {
             const backendMessage = error.response.data || "Unexpected error.";
             console.error("Error accepting friend request:", backendMessage);
@@ -74,8 +65,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
             );
             setMessage("Friend request declined.");
             setVisible(true);
-            fetchPendingRequests();
-            window.location.reload();
+            await fetchPendingRequests();
         } catch (error) {
             console.error("Error declining friend request:", error);
             setMessage("Error declining friend request.");
@@ -83,7 +73,7 @@ export default function FriendRequests({jwt, setMessage, setVisible }) {
         }
     };
 
-return (
+    return (
         <Card
             className="border-0 shadow-sm p-3"
             style={{
@@ -123,6 +113,7 @@ return (
                                     style={{
                                         backgroundColor: COLORS.emerald,
                                         borderColor: COLORS.emerald,
+                                        color: COLORS.appBackground
                                     }}
                                 >
                                     Accept
